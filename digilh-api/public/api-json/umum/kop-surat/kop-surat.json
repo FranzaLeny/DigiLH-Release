@@ -1,0 +1,544 @@
+{
+	"components": {
+		"schemas": {
+			"ErrorResponse": {
+				"properties": { "error": { "type": "string" }, "message": { "type": "string" } },
+				"required": ["error", "message"],
+				"type": "object"
+			},
+			"KopSuratDetail": {
+				"allOf": [
+					{ "$ref": "#/components/schemas/KopSuratRow" },
+					{
+						"properties": {
+							"createdByUser": { "$ref": "#/components/schemas/UserBasic" },
+							"updatedByUser": { "$ref": "#/components/schemas/UserBasic" }
+						},
+						"type": "object"
+					}
+				]
+			},
+			"KopSuratList": {
+				"properties": {
+					"id": { "format": "uuid", "type": "string" },
+					"isDefault": { "type": "integer" },
+					"jenis": { "type": "integer" },
+					"nama": { "maxLength": 255, "type": "string" },
+					"status": { "type": "integer" },
+					"updatedBy": { "format": "uuid", "type": "string" }
+				},
+				"required": ["id", "nama", "jenis", "status", "isDefault"],
+				"type": "object"
+			},
+			"KopSuratRow": {
+				"properties": {
+					"bottomBaris1": { "maxLength": 255, "type": ["string", "null"] },
+					"bottomBaris1Style": { "$ref": "#/components/schemas/TextStyle" },
+					"bottomBaris2": { "maxLength": 255, "type": ["string", "null"] },
+					"bottomBaris2Style": { "$ref": "#/components/schemas/TextStyle" },
+					"bottomBaris3": { "maxLength": 255, "type": ["string", "null"] },
+					"bottomBaris3Style": { "$ref": "#/components/schemas/TextStyle" },
+					"bottomBaris4": { "maxLength": 255, "type": ["string", "null"] },
+					"bottomBaris4Style": { "$ref": "#/components/schemas/TextStyle" },
+					"bottomLogo1": { "maxLength": 511, "type": ["string", "null"] },
+					"bottomLogo1Style": { "$ref": "#/components/schemas/LogoStyle" },
+					"bottomLogo2": { "maxLength": 511, "type": ["string", "null"] },
+					"bottomLogo2Style": { "$ref": "#/components/schemas/LogoStyle" },
+					"bottomPemisah": { "type": ["boolean", "null"] },
+					"createdAt": { "format": "date-time", "type": ["string", "null"] },
+					"createdBy": { "format": "uuid", "type": "string" },
+					"id": { "format": "uuid", "type": "string" },
+					"isDefault": { "type": "integer" },
+					"jenis": { "type": "integer" },
+					"nama": { "maxLength": 255, "type": "string" },
+					"skpdId": { "format": "uuid", "type": ["string", "null"] },
+					"status": { "type": "integer" },
+					"topBaris1": { "maxLength": 255, "type": ["string", "null"] },
+					"topBaris1Style": { "$ref": "#/components/schemas/TextStyle" },
+					"topBaris2": { "maxLength": 255, "type": ["string", "null"] },
+					"topBaris2Style": { "$ref": "#/components/schemas/TextStyle" },
+					"topBaris3": { "maxLength": 255, "type": ["string", "null"] },
+					"topBaris3Style": { "$ref": "#/components/schemas/TextStyle" },
+					"topBaris4": { "maxLength": 255, "type": ["string", "null"] },
+					"topBaris4Style": { "$ref": "#/components/schemas/TextStyle" },
+					"topBaris5": { "maxLength": 255, "type": ["string", "null"] },
+					"topBaris5Style": { "$ref": "#/components/schemas/TextStyle" },
+					"topLogo1": { "maxLength": 511, "type": ["string", "null"] },
+					"topLogo1Style": { "$ref": "#/components/schemas/LogoStyle" },
+					"topLogo2": { "maxLength": 511, "type": ["string", "null"] },
+					"topLogo2Style": { "$ref": "#/components/schemas/LogoStyle" },
+					"topPemisah": { "type": ["boolean", "null"] },
+					"unitId": { "format": "uuid", "type": ["string", "null"] },
+					"updatedAt": { "format": "date-time", "type": ["string", "null"] },
+					"updatedBy": { "format": "uuid", "type": "string" }
+				},
+				"required": ["id", "status", "isDefault", "jenis", "nama"],
+				"type": "object"
+			},
+			"LogoStyle": {
+				"additionalProperties": false,
+				"properties": {
+					"height": { "default": 2, "type": "integer" },
+					"objectFit": { "default": "contain", "enum": ["contain", "cover"], "type": "string" },
+					"width": { "default": 2, "type": "integer" }
+				},
+				"type": ["object", "null"]
+			},
+			"Meta": {
+				"properties": {
+					"currentPage": { "type": "integer" },
+					"limit": { "type": "integer" },
+					"nextPage": { "type": ["integer", "null"] },
+					"prevPage": { "type": ["integer", "null"] },
+					"total": { "type": "integer" },
+					"totalPages": { "type": "integer" }
+				},
+				"required": ["total", "totalPages", "currentPage", "nextPage", "prevPage", "limit"],
+				"type": "object"
+			},
+			"TextStyle": {
+				"additionalProperties": false,
+				"properties": {
+					"fontFamily": { "default": "Arial", "maxLength": 63, "type": "string" },
+					"fontSize": { "default": 12, "type": "integer" },
+					"fontStyle": { "default": "normal", "enum": ["normal", "italic"], "type": "string" },
+					"fontWeight": { "default": "normal", "enum": ["normal", "bold"], "type": "string" },
+					"letterSpacing": { "default": 0, "type": "integer" },
+					"lineHeight": { "default": 1, "type": "integer" },
+					"textAlign": { "default": "left", "enum": ["left", "center", "right"], "type": "string" },
+					"textTransform": { "default": "none", "enum": ["uppercase", "none"], "type": "string" }
+				},
+				"type": ["object", "null"]
+			},
+			"UserBasic": {
+				"properties": { "name": { "type": "string" }, "username": { "type": ["string", "null"] } },
+				"required": ["name"],
+				"type": "object"
+			}
+		},
+		"securitySchemes": { "bearerAuth": { "bearerFormat": "JWT", "scheme": "bearer", "type": "http" } }
+	},
+	"info": {
+		"description": "Referensi API untuk Fitur Umum Kop Surat",
+		"title": "Umum Kop Surat API",
+		"version": "1.0.0"
+	},
+	"openapi": "3.1.0",
+	"paths": {
+		"/umum/kop-surat": {
+			"get": {
+				"description": "Retrieve a paginated list of Kop Surat templates with filtering by SKPD, unit, isDefault, and type.",
+				"parameters": [
+					{ "in": "query", "name": "page", "schema": { "type": "integer" } },
+					{ "in": "query", "name": "limit", "schema": { "type": "integer" } },
+					{ "in": "query", "name": "search", "schema": { "type": "string" } },
+					{ "in": "query", "name": "skpdId", "schema": { "format": "uuid", "type": "string" } },
+					{ "in": "query", "name": "unitId", "schema": { "format": "uuid", "type": "string" } },
+					{ "in": "query", "name": "jenis", "schema": { "type": "integer" } },
+					{ "in": "query", "name": "isDefault", "schema": { "type": "integer" } },
+					{
+						"in": "query",
+						"name": "status",
+						"schema": { "items": { "type": "integer" }, "type": ["integer", "array"] }
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"items": { "items": { "$ref": "#/components/schemas/KopSuratList" }, "type": "array" },
+										"meta": { "$ref": "#/components/schemas/Meta" }
+									},
+									"required": ["items", "meta"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "Paginated list of Kop Surat"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "List Kop Surat",
+				"tags": ["Umum Kop Surat"]
+			},
+			"post": {
+				"description": "Create a new Kop Surat template, including header and footer text styles and logos.",
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"additionalProperties": false,
+								"properties": {
+									"bottomBaris1": { "maxLength": 255, "type": ["string", "null"] },
+									"bottomBaris1Style": { "$ref": "#/components/schemas/TextStyle" },
+									"bottomBaris2": { "maxLength": 255, "type": ["string", "null"] },
+									"bottomBaris2Style": { "$ref": "#/components/schemas/TextStyle" },
+									"bottomBaris3": { "maxLength": 255, "type": ["string", "null"] },
+									"bottomBaris3Style": { "$ref": "#/components/schemas/TextStyle" },
+									"bottomBaris4": { "maxLength": 255, "type": ["string", "null"] },
+									"bottomBaris4Style": { "$ref": "#/components/schemas/TextStyle" },
+									"bottomLogo1": { "maxLength": 511, "type": ["string", "null"] },
+									"bottomLogo1Style": { "$ref": "#/components/schemas/LogoStyle" },
+									"bottomLogo2": { "maxLength": 511, "type": ["string", "null"] },
+									"bottomLogo2Style": { "$ref": "#/components/schemas/LogoStyle" },
+									"bottomPemisah": { "type": ["boolean", "null"] },
+									"jenis": { "type": "integer" },
+									"nama": { "maxLength": 255, "minLength": 1, "type": "string" },
+									"skpdId": { "format": "uuid", "type": ["string", "null"] },
+									"status": { "type": "integer" },
+									"topBaris1": { "maxLength": 255, "minLength": 1, "type": "string" },
+									"topBaris1Style": { "$ref": "#/components/schemas/TextStyle" },
+									"topBaris2": { "type": ["string", "null"] },
+									"topBaris2Style": { "$ref": "#/components/schemas/TextStyle" },
+									"topBaris3": { "type": ["string", "null"] },
+									"topBaris3Style": { "$ref": "#/components/schemas/TextStyle" },
+									"topBaris4": { "type": ["string", "null"] },
+									"topBaris4Style": { "$ref": "#/components/schemas/TextStyle" },
+									"topBaris5": { "type": ["string", "null"] },
+									"topBaris5Style": { "$ref": "#/components/schemas/TextStyle" },
+									"topLogo1": { "maxLength": 511, "type": ["string", "null"] },
+									"topLogo1Style": { "$ref": "#/components/schemas/LogoStyle" },
+									"topLogo2": { "maxLength": 511, "type": ["string", "null"] },
+									"topLogo2Style": { "$ref": "#/components/schemas/LogoStyle" },
+									"topPemisah": { "type": "boolean" },
+									"unitId": { "format": "uuid", "type": ["string", "null"] }
+								},
+								"required": ["jenis", "status", "nama", "topBaris1"],
+								"type": "object"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"201": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/KopSuratRow" } }
+						},
+						"description": "Kop Surat created successfully"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Create Kop Surat",
+				"tags": ["Umum Kop Surat"]
+			}
+		},
+		"/umum/kop-surat/{id}": {
+			"delete": {
+				"description": "Permanently delete a Kop Surat template from the system.",
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": { "deleted": { "type": "boolean" } },
+									"required": ["deleted"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "Kop Surat deleted successfully"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Kop Surat not found"
+					},
+					"422": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Data tidak dapat dihapus karena status data sudah aktif atau lebih tinggi."
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Delete Kop Surat",
+				"tags": ["Umum Kop Surat"]
+			},
+			"get": {
+				"description": "Get full details of a specific Kop Surat template, including all styling and organizational mappings.",
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/KopSuratDetail" } }
+						},
+						"description": "Kop Surat details"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Kop Surat not found"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Get Kop Surat",
+				"tags": ["Umum Kop Surat"]
+			},
+			"patch": {
+				"description": "Update existing Kop Surat template configuration. Only provided fields will be modified.",
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"oneOf": [
+									{
+										"additionalProperties": false,
+										"properties": { "status": { "type": "integer" } },
+										"required": ["status"],
+										"type": "object"
+									},
+									{
+										"additionalProperties": false,
+										"minProperties": 1,
+										"properties": {
+											"bottomBaris1": { "type": ["string", "null"] },
+											"bottomBaris1Style": { "$ref": "#/components/schemas/TextStyle" },
+											"bottomBaris2": { "type": ["string", "null"] },
+											"bottomBaris2Style": { "$ref": "#/components/schemas/TextStyle" },
+											"bottomBaris3": { "type": ["string", "null"] },
+											"bottomBaris3Style": { "$ref": "#/components/schemas/TextStyle" },
+											"bottomBaris4": { "type": ["string", "null"] },
+											"bottomBaris4Style": { "$ref": "#/components/schemas/TextStyle" },
+											"bottomLogo1": { "type": ["string", "null"] },
+											"bottomLogo1Style": { "$ref": "#/components/schemas/LogoStyle" },
+											"bottomLogo2": { "type": ["string", "null"] },
+											"bottomLogo2Style": { "$ref": "#/components/schemas/LogoStyle" },
+											"bottomPemisah": { "type": ["boolean", "null"] },
+											"jenis": { "type": "integer" },
+											"nama": { "minLength": 1, "type": "string" },
+											"skpdId": { "format": "uuid", "type": ["string", "null"] },
+											"topBaris1": { "minLength": 1, "type": "string" },
+											"topBaris1Style": { "$ref": "#/components/schemas/TextStyle" },
+											"topBaris2": { "type": ["string", "null"] },
+											"topBaris2Style": { "$ref": "#/components/schemas/TextStyle" },
+											"topBaris3": { "type": ["string", "null"] },
+											"topBaris3Style": { "$ref": "#/components/schemas/TextStyle" },
+											"topBaris4": { "type": ["string", "null"] },
+											"topBaris4Style": { "$ref": "#/components/schemas/TextStyle" },
+											"topBaris5": { "type": ["string", "null"] },
+											"topBaris5Style": { "$ref": "#/components/schemas/TextStyle" },
+											"topLogo1": { "type": ["string", "null"] },
+											"topLogo1Style": { "$ref": "#/components/schemas/LogoStyle" },
+											"topLogo2": { "type": ["string", "null"] },
+											"topLogo2Style": { "$ref": "#/components/schemas/LogoStyle" },
+											"topPemisah": { "type": "boolean" },
+											"unitId": { "format": "uuid", "type": ["string", "null"] }
+										},
+										"type": "object"
+									}
+								]
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/KopSuratRow" } }
+						},
+						"description": "Kop Surat updated successfully"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Kop Surat not found"
+					},
+					"422": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Data tidak dapat diubah karena status data sudah aktif atau lebih tinggi."
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Update Kop Surat",
+				"tags": ["Umum Kop Surat"]
+			}
+		},
+		"/umum/kop-surat/{id}/default": {
+			"patch": {
+				"description": "Set a specific Kop Surat as the default template.",
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/KopSuratRow" } }
+						},
+						"description": "Kop Surat set as default successfully"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Kop Surat not found"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Update Default Kop Surat",
+				"tags": ["Umum Kop Surat"]
+			}
+		},
+		"/umum/kop-surat/count": {
+			"get": {
+				"parameters": [
+					{ "in": "query", "name": "search", "schema": { "type": "string" } },
+					{ "in": "query", "name": "skpdId", "schema": { "format": "uuid", "type": "string" } },
+					{ "in": "query", "name": "unitId", "schema": { "format": "uuid", "type": "string" } },
+					{ "in": "query", "name": "jenis", "schema": { "type": "integer" } },
+					{ "in": "query", "name": "isDefault", "schema": { "type": "integer" } },
+					{
+						"in": "query",
+						"name": "status",
+						"schema": { "items": { "type": "integer" }, "type": ["integer", "array"] }
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": { "count": { "type": "integer" } },
+									"required": ["count"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "Total number of Kop Surat"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Count Kop Surat",
+				"tags": ["Umum Kop Surat"]
+			}
+		},
+		"/umum/kop-surat/default": {
+			"get": {
+				"description": "Get full details of the Kop Surat currently set with DEFAULT status.",
+				"parameters": [
+					{ "in": "query", "name": "skpdId", "schema": { "format": "uuid", "type": "string" } }
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/KopSuratDetail" } }
+						},
+						"description": "Default Kop Surat details"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Default Kop Surat not found"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Get Default Kop Surat",
+				"tags": ["Umum Kop Surat"]
+			}
+		}
+	},
+	"tags": [{ "description": "Endpoints manajemen kop surat", "name": "Umum Kop Surat" }]
+}

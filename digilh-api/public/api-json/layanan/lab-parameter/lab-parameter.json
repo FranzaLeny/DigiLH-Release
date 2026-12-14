@@ -1,0 +1,756 @@
+{
+	"components": {
+		"schemas": {
+			"ErrorResponse": {
+				"properties": { "error": { "type": "string" }, "message": { "type": "string" } },
+				"required": ["error", "message"],
+				"type": "object"
+			},
+			"LabBakuMutuInput": {
+				"properties": {
+					"bakuMutu": { "type": ["string", "null"] },
+					"jenisRumus": { "enum": ["do", "linear", "range", "none"], "type": "string" },
+					"keterangan": { "type": ["string", "null"] },
+					"nomorRegulasi": { "type": ["string", "null"] }
+				},
+				"required": ["jenisRumus"],
+				"type": "object"
+			},
+			"LabBakuMutuRow": {
+				"properties": {
+					"bakuMutu": { "type": ["string", "null"] },
+					"createdAt": { "format": "date-time", "type": "string" },
+					"createdBy": { "format": "uuid", "type": ["string", "null"] },
+					"id": { "format": "uuid", "type": "string" },
+					"jenisRumus": { "enum": ["do", "linear", "range", "none"], "type": "string" },
+					"keterangan": { "type": ["string", "null"] },
+					"nomorRegulasi": { "type": ["string", "null"] },
+					"parameterId": { "format": "uuid", "type": "string" },
+					"status": { "type": "integer" },
+					"updatedAt": { "format": "date-time", "type": "string" },
+					"updatedBy": { "format": "uuid", "type": ["string", "null"] }
+				},
+				"required": ["id", "parameterId", "jenisRumus", "status", "createdAt", "updatedAt"],
+				"type": "object"
+			},
+			"LabBakuMutuUpdateInput": {
+				"properties": {
+					"bakuMutu": { "type": ["string", "null"] },
+					"jenisRumus": { "enum": ["do", "linear", "range", "none"], "type": "string" },
+					"keterangan": { "type": ["string", "null"] },
+					"nomorRegulasi": { "type": ["string", "null"] },
+					"status": { "type": "integer" }
+				},
+				"type": "object"
+			},
+			"LabMetodeParameterInput": {
+				"properties": {
+					"biaya": { "type": "string" },
+					"dasarHukumBiaya": { "type": ["string", "null"] },
+					"instruksiKerjaDokumenId": { "format": "uuid", "type": ["string", "null"] },
+					"keterangan": { "type": ["string", "null"] },
+					"namaMetode": { "type": "string" }
+				},
+				"required": ["namaMetode", "biaya"],
+				"type": "object"
+			},
+			"LabMetodeParameterRow": {
+				"properties": {
+					"biaya": { "type": "string" },
+					"createdAt": { "format": "date-time", "type": "string" },
+					"createdBy": { "format": "uuid", "type": ["string", "null"] },
+					"dasarHukumBiaya": { "type": ["string", "null"] },
+					"id": { "format": "uuid", "type": "string" },
+					"instruksiKerjaDokumenId": { "format": "uuid", "type": ["string", "null"] },
+					"keterangan": { "type": ["string", "null"] },
+					"namaMetode": { "type": "string" },
+					"parameterId": { "format": "uuid", "type": "string" },
+					"status": { "type": "integer" },
+					"updatedAt": { "format": "date-time", "type": "string" },
+					"updatedBy": { "format": "uuid", "type": ["string", "null"] }
+				},
+				"required": ["id", "parameterId", "namaMetode", "biaya", "status", "createdAt", "updatedAt"],
+				"type": "object"
+			},
+			"LabMetodeParameterUpdateInput": {
+				"properties": {
+					"biaya": { "type": "string" },
+					"dasarHukumBiaya": { "type": ["string", "null"] },
+					"instruksiKerjaDokumenId": { "format": "uuid", "type": ["string", "null"] },
+					"keterangan": { "type": ["string", "null"] },
+					"namaMetode": { "type": "string" },
+					"status": { "type": "integer" }
+				},
+				"type": "object"
+			},
+			"LabParameterDetail": {
+				"allOf": [
+					{ "$ref": "#/components/schemas/LabParameterRow" },
+					{
+						"properties": {
+							"bakuMutu": { "items": { "$ref": "#/components/schemas/LabBakuMutuRow" }, "type": "array" },
+							"metode": {
+								"items": { "$ref": "#/components/schemas/LabMetodeParameterRow" },
+								"type": "array"
+							}
+						},
+						"type": "object"
+					}
+				]
+			},
+			"LabParameterInput": {
+				"properties": {
+					"bakuMutu": { "$ref": "#/components/schemas/LabBakuMutuInput" },
+					"kelompok": { "type": "string" },
+					"metode": { "$ref": "#/components/schemas/LabMetodeParameterInput" },
+					"namaParameter": { "type": "string" },
+					"satuan": { "type": "string" },
+					"urutan": { "type": "integer" }
+				},
+				"required": ["namaParameter", "kelompok", "satuan"],
+				"type": "object"
+			},
+			"LabParameterRow": {
+				"properties": {
+					"createdAt": { "format": "date-time", "type": "string" },
+					"createdBy": { "format": "uuid", "type": ["string", "null"] },
+					"id": { "format": "uuid", "type": "string" },
+					"kelompok": { "type": "string" },
+					"namaParameter": { "type": "string" },
+					"satuan": { "type": "string" },
+					"status": { "type": "integer" },
+					"updatedAt": { "format": "date-time", "type": "string" },
+					"updatedBy": { "format": "uuid", "type": ["string", "null"] },
+					"urutan": { "type": "integer" }
+				},
+				"required": [
+					"id",
+					"namaParameter",
+					"kelompok",
+					"satuan",
+					"urutan",
+					"status",
+					"createdAt",
+					"updatedAt"
+				],
+				"type": "object"
+			},
+			"LabParameterUpdateInput": {
+				"properties": {
+					"kelompok": { "type": "string" },
+					"namaParameter": { "type": "string" },
+					"satuan": { "type": "string" },
+					"status": { "type": "integer" },
+					"urutan": { "type": "integer" }
+				},
+				"type": "object"
+			},
+			"Meta": {
+				"properties": {
+					"currentPage": { "type": "integer" },
+					"limit": { "type": "integer" },
+					"nextPage": { "type": ["integer", "null"] },
+					"prevPage": { "type": ["integer", "null"] },
+					"total": { "type": "integer" },
+					"totalPages": { "type": "integer" }
+				},
+				"required": ["total", "totalPages", "currentPage", "nextPage", "prevPage", "limit"],
+				"type": "object"
+			}
+		},
+		"securitySchemes": { "bearerAuth": { "bearerFormat": "JWT", "scheme": "bearer", "type": "http" } }
+	},
+	"info": {
+		"description": "API untuk Master Parameter, Metode Uji, dan Baku Mutu Laboratorium DLH",
+		"title": "Lab Parameter API",
+		"version": "1.0.0"
+	},
+	"openapi": "3.1.0",
+	"paths": {
+		"/layanan/lab/parameter": {
+			"get": {
+				"parameters": [
+					{ "in": "query", "name": "page", "schema": { "type": "integer" } },
+					{ "in": "query", "name": "limit", "schema": { "type": "integer" } },
+					{ "in": "query", "name": "search", "schema": { "type": "string" } },
+					{ "in": "query", "name": "kelompok", "schema": { "type": "string" } },
+					{ "in": "query", "name": "status", "schema": { "type": "integer" } }
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"items": {
+											"items": { "$ref": "#/components/schemas/LabParameterDetail" },
+											"type": "array"
+										},
+										"meta": { "$ref": "#/components/schemas/Meta" }
+									},
+									"required": ["items", "meta"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "Daftar parameter laboratorium"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "List Parameter",
+				"tags": ["Layanan Lab"]
+			},
+			"post": {
+				"requestBody": {
+					"content": {
+						"application/json": { "schema": { "$ref": "#/components/schemas/LabParameterInput" } }
+					},
+					"required": true
+				},
+				"responses": {
+					"201": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/LabParameterDetail" } }
+						},
+						"description": "Parameter berhasil dibuat"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Create Parameter",
+				"tags": ["Layanan Lab"]
+			}
+		},
+		"/layanan/lab/parameter/{id}": {
+			"delete": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": { "deleted": { "type": "boolean" } },
+									"required": ["deleted"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "Parameter berhasil dihapus"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Parameter Laboratorium not found"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Delete Parameter",
+				"tags": ["Layanan Lab"]
+			},
+			"get": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/LabParameterDetail" } }
+						},
+						"description": "Detail parameter laboratorium"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Parameter Laboratorium not found"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Detail Parameter",
+				"tags": ["Layanan Lab"]
+			},
+			"patch": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": { "schema": { "$ref": "#/components/schemas/LabParameterUpdateInput" } }
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/LabParameterRow" } }
+						},
+						"description": "Parameter berhasil diperbarui"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Parameter Laboratorium not found"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Update Parameter",
+				"tags": ["Layanan Lab"]
+			}
+		},
+		"/layanan/lab/parameter/{id}/baku-mutu": {
+			"post": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": { "schema": { "$ref": "#/components/schemas/LabBakuMutuInput" } }
+					},
+					"required": true
+				},
+				"responses": {
+					"201": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/LabBakuMutuRow" } }
+						},
+						"description": "Baku mutu parameter berhasil dibuat"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Parameter Laboratorium not found"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Create Baku Mutu Parameter",
+				"tags": ["Layanan Lab"]
+			}
+		},
+		"/layanan/lab/parameter/{id}/baku-mutu/{bakuMutuId}": {
+			"delete": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					},
+					{
+						"in": "path",
+						"name": "bakuMutuId",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": { "deleted": { "type": "boolean" } },
+									"required": ["deleted"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "Baku mutu parameter berhasil dihapus"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Baku Mutu Lingkungan not found"
+					},
+					"422": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Data terkunci"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Delete Baku Mutu Parameter",
+				"tags": ["Layanan Lab"]
+			},
+			"patch": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					},
+					{
+						"in": "path",
+						"name": "bakuMutuId",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": { "schema": { "$ref": "#/components/schemas/LabBakuMutuUpdateInput" } }
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/LabBakuMutuRow" } }
+						},
+						"description": "Baku mutu parameter berhasil diperbarui"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Baku Mutu Lingkungan not found"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Update Baku Mutu Parameter",
+				"tags": ["Layanan Lab"]
+			}
+		},
+		"/layanan/lab/parameter/{id}/metode": {
+			"post": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": { "schema": { "$ref": "#/components/schemas/LabMetodeParameterInput" } }
+					},
+					"required": true
+				},
+				"responses": {
+					"201": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/LabMetodeParameterRow" } }
+						},
+						"description": "Metode analisis parameter berhasil dibuat"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Parameter Laboratorium not found"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Create Metode Parameter",
+				"tags": ["Layanan Lab"]
+			}
+		},
+		"/layanan/lab/parameter/{id}/metode/{metodeId}": {
+			"delete": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					},
+					{
+						"in": "path",
+						"name": "metodeId",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": { "deleted": { "type": "boolean" } },
+									"required": ["deleted"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "Metode analisis parameter berhasil dihapus"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Metode Analisis Parameter not found"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Delete Metode Parameter",
+				"tags": ["Layanan Lab"]
+			},
+			"patch": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					},
+					{
+						"in": "path",
+						"name": "metodeId",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": { "$ref": "#/components/schemas/LabMetodeParameterUpdateInput" }
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/LabMetodeParameterRow" } }
+						},
+						"description": "Metode analisis parameter berhasil diperbarui"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Metode Analisis Parameter not found"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Update Metode Parameter",
+				"tags": ["Layanan Lab"]
+			}
+		}
+	},
+	"tags": [{ "description": "Layanan Laboratorium Lingkungan", "name": "Layanan Lab" }]
+}

@@ -1,0 +1,402 @@
+{
+	"components": {
+		"schemas": {
+			"ErrorResponse": {
+				"properties": { "error": { "type": "string" }, "message": { "type": "string" } },
+				"required": ["error", "message"],
+				"type": "object"
+			},
+			"MapSumberDanaTahun": {
+				"properties": {
+					"sumberDanaId": { "format": "uuid", "type": "string" },
+					"tahun": { "type": "integer" }
+				},
+				"required": ["tahun", "sumberDanaId"],
+				"type": "object"
+			},
+			"Meta": {
+				"properties": {
+					"currentPage": { "type": "integer" },
+					"limit": { "type": "integer" },
+					"nextPage": { "type": ["integer", "null"] },
+					"prevPage": { "type": ["integer", "null"] },
+					"total": { "type": "integer" },
+					"totalPages": { "type": "integer" }
+				},
+				"required": ["total", "totalPages", "currentPage", "nextPage", "prevPage", "limit"],
+				"type": "object"
+			},
+			"SumberDanaDetail": {
+				"allOf": [
+					{ "$ref": "#/components/schemas/SumberDanaRow" },
+					{
+						"properties": {
+							"createdByUser": { "$ref": "#/components/schemas/UserBasic" },
+							"tahun": { "items": { "$ref": "#/components/schemas/MapSumberDanaTahun" }, "type": "array" },
+							"updatedByUser": { "$ref": "#/components/schemas/UserBasic" }
+						},
+						"required": ["createdByUser", "updatedByUser", "tahun"],
+						"type": "object"
+					}
+				]
+			},
+			"SumberDanaList": {
+				"properties": {
+					"id": { "format": "uuid", "type": "string" },
+					"kodeDana": { "maxLength": 63, "type": "string" },
+					"level": { "type": "integer" },
+					"namaDana": { "maxLength": 511, "type": "string" },
+					"setInput": { "type": "integer" },
+					"setKabKota": { "type": "integer" },
+					"setProv": { "type": "integer" },
+					"sipdDaerahId": { "type": ["integer", "null"] },
+					"sipdId": { "type": ["integer", "null"] },
+					"sipdJnsDanaId": { "type": ["integer", "null"] },
+					"sipdTypeDanaId": { "type": ["integer", "null"] },
+					"status": { "type": "integer" }
+				},
+				"required": [
+					"id",
+					"kodeDana",
+					"namaDana",
+					"level",
+					"status",
+					"setInput",
+					"setKabKota",
+					"setProv"
+				],
+				"type": "object"
+			},
+			"SumberDanaRow": {
+				"properties": {
+					"createdAt": { "format": "date-time", "type": "string" },
+					"createdBy": { "format": "uuid", "type": "string" },
+					"id": { "format": "uuid", "type": "string" },
+					"kodeDana": { "maxLength": 63, "type": "string" },
+					"level": { "type": "integer" },
+					"namaDana": { "maxLength": 511, "type": "string" },
+					"setInput": { "type": "integer" },
+					"setKabKota": { "type": "integer" },
+					"setProv": { "type": "integer" },
+					"sipdDaerahId": { "type": ["integer", "null"] },
+					"sipdId": { "type": ["integer", "null"] },
+					"sipdJnsDanaId": { "type": ["integer", "null"] },
+					"sipdTypeDanaId": { "type": ["integer", "null"] },
+					"status": { "type": "integer" },
+					"updatedAt": { "format": "date-time", "type": "string" },
+					"updatedBy": { "format": "uuid", "type": "string" }
+				},
+				"required": [
+					"id",
+					"kodeDana",
+					"namaDana",
+					"level",
+					"status",
+					"setInput",
+					"setKabKota",
+					"setProv",
+					"createdAt",
+					"updatedAt",
+					"createdBy",
+					"updatedBy"
+				],
+				"type": "object"
+			},
+			"UserBasic": {
+				"properties": { "name": { "type": "string" }, "username": { "type": ["string", "null"] } },
+				"required": ["name"],
+				"type": "object"
+			}
+		},
+		"securitySchemes": { "bearerAuth": { "bearerFormat": "JWT", "scheme": "bearer", "type": "http" } }
+	},
+	"info": {
+		"description": "Referensi API untuk Fitur Sumber Dana Perencanaan",
+		"title": "Sumber Dana Perencanaan API",
+		"version": "1.0.0"
+	},
+	"openapi": "3.1.0",
+	"paths": {
+		"/perencanaan/sumber-dana": {
+			"get": {
+				"parameters": [
+					{ "in": "query", "name": "page", "schema": { "type": "integer" } },
+					{ "in": "query", "name": "limit", "schema": { "type": "integer" } },
+					{ "in": "query", "name": "search", "schema": { "type": "string" } },
+					{ "in": "query", "name": "tahun", "schema": { "type": "integer" } },
+					{ "in": "query", "name": "level", "schema": { "type": "integer" } },
+					{ "in": "query", "name": "kodeDana", "schema": { "type": "string" } },
+					{ "in": "query", "name": "status", "schema": { "type": "integer" } },
+					{ "in": "query", "name": "setInput", "schema": { "type": "integer" } },
+					{ "in": "query", "name": "setKabKota", "schema": { "type": "integer" } },
+					{ "in": "query", "name": "setProv", "schema": { "type": "integer" } }
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"items": { "items": { "$ref": "#/components/schemas/SumberDanaList" }, "type": "array" },
+										"meta": { "$ref": "#/components/schemas/Meta" }
+									},
+									"required": ["items", "meta"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "Paginated list of Sumber Dana"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "List Sumber Dana",
+				"tags": ["Sumber Dana"]
+			},
+			"post": {
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"properties": {
+									"kodeDana": { "maxLength": 63, "minLength": 1, "type": "string" },
+									"level": { "default": 1, "type": "integer" },
+									"namaDana": { "maxLength": 511, "minLength": 1, "type": "string" },
+									"setInput": { "default": 1, "type": "integer" },
+									"setKabKota": { "default": 1, "type": "integer" },
+									"setProv": { "default": 0, "type": "integer" },
+									"sipdId": { "type": ["integer", "null"] },
+									"tahun": { "items": { "type": "integer" }, "type": ["array", "null"] }
+								},
+								"required": ["kodeDana", "namaDana"],
+								"type": "object"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"201": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/SumberDanaDetail" } }
+						},
+						"description": "Sumber Dana created successfully"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Create Sumber Dana",
+				"tags": ["Sumber Dana"]
+			}
+		},
+		"/perencanaan/sumber-dana/{id}": {
+			"delete": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": { "deleted": { "type": "boolean" } },
+									"required": ["deleted"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "Sumber Dana deleted successfully"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Sumber Dana not found"
+					},
+					"422": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Data locked error"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Delete Sumber Dana",
+				"tags": ["Sumber Dana"]
+			},
+			"get": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/SumberDanaDetail" } }
+						},
+						"description": "Sumber Dana details"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Sumber Dana not found"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Get Sumber Dana",
+				"tags": ["Sumber Dana"]
+			},
+			"patch": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"oneOf": [
+									{
+										"properties": { "status": { "type": "integer" } },
+										"required": ["status"],
+										"type": "object"
+									},
+									{
+										"minProperties": 1,
+										"properties": {
+											"kodeDana": { "maxLength": 63, "type": "string" },
+											"level": { "type": "integer" },
+											"namaDana": { "maxLength": 511, "type": "string" },
+											"setInput": { "type": "integer" },
+											"setKabKota": { "type": "integer" },
+											"setProv": { "type": "integer" },
+											"sipdId": { "type": ["integer", "null"] },
+											"tahun": { "items": { "type": "integer" }, "type": "array" }
+										},
+										"type": "object"
+									}
+								]
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/SumberDanaDetail" } }
+						},
+						"description": "Sumber Dana updated successfully"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Sumber Dana not found"
+					},
+					"422": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Data locked error"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Update Sumber Dana",
+				"tags": ["Sumber Dana"]
+			}
+		},
+		"/perencanaan/sumber-dana/count": {
+			"get": {
+				"parameters": [
+					{ "in": "query", "name": "search", "schema": { "type": "string" } },
+					{ "in": "query", "name": "tahun", "schema": { "type": "integer" } },
+					{ "in": "query", "name": "level", "schema": { "type": "integer" } },
+					{ "in": "query", "name": "kodeDana", "schema": { "type": "string" } },
+					{ "in": "query", "name": "status", "schema": { "type": "integer" } },
+					{ "in": "query", "name": "setInput", "schema": { "type": "integer" } },
+					{ "in": "query", "name": "setKabKota", "schema": { "type": "integer" } },
+					{ "in": "query", "name": "setProv", "schema": { "type": "integer" } }
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": { "count": { "type": "integer" } },
+									"required": ["count"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "Total count of Sumber Dana"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Count Sumber Dana",
+				"tags": ["Sumber Dana"]
+			}
+		}
+	},
+	"tags": [{ "description": "Sumber Dana Perencanaan", "name": "Sumber Dana" }]
+}

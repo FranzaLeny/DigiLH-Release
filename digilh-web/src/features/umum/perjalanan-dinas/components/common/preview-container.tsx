@@ -1,0 +1,732 @@
+'use client';
+
+import {
+	AlertTriangle,
+	ArrowLeft,
+	CopyIcon,
+	FileDown,
+	PencilLine,
+	Printer,
+	RotateCcw,
+	Settings2
+} from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { toast } from 'sonner';
+
+import { useGetKopSuratDetail } from '@/features/umum/kop-surat/hooks';
+import { NumberField } from '@/shared/components/field/number';
+import { SelectField } from '@/shared/components/field/select';
+import { Link } from '@/shared/components/ui/link';
+import { Button } from '@/shared/components/ui/shadcn/button';
+import { Checkbox } from '@/shared/components/ui/shadcn/checkbox';
+import {
+	Dialog,
+	DialogClose,
+	DialogContent,
+	DialogDescription,
+	DialogFooter,
+	DialogHeader,
+	DialogTitle
+} from '@/shared/components/ui/shadcn/dialog';
+import { Label } from '@/shared/components/ui/shadcn/label';
+import {
+	Sheet,
+	SheetContent,
+	SheetDescription,
+	SheetHeader,
+	SheetTitle
+} from '@/shared/components/ui/shadcn/sheet';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/components/ui/tabs';
+import { STATUS } from '@/shared/constants/status';
+import { useIsMobile } from '@/shared/hooks/use-mobile';
+import { type AutoFitResult, measureAndCalculateAutoFit } from '@/shared/utils/auto-fit-print';
+import {
+	formatCSSPage,
+	formatCSSVariable,
+	PAPER_SIZES,
+	type PaperSizeKey
+} from '@/shared/utils/print-css';
+import { toSlug } from '@/shared/utils/text';
+import { PATHNAME } from '../../constants';
+import { useGetManyPelaksana } from '../../hooks';
+import type { PerjalananDinas } from '../../types';
+import { generateSptSrikandi } from '../../utils/generate-spt-srikandi';
+import { PreviewSpd } from './preview-spd';
+import { PreviewSpdBelakang } from './preview-spd-belakang';
+import { PreviewSpt } from './preview-spt';
+
+const FONT_FAMILIES = [
+	{ value: 'arial', label: 'Arial' },
+	{ value: 'arial narrow', label: 'Arial Narrow' },
+	{ value: 'bookman old style', label: 'Bookman Old Style' },
+	{ value: 'times new roman', label: 'Times New Roman' },
+	{ value: 'default', label: 'Default' }
+];
+
+const PAPER_SIZE_OPTIONS = (Object.keys(PAPER_SIZES) as PaperSizeKey[]).map((key) => ({
+	value: key,
+	label: PAPER_SIZES[key].label
+}));
+
+type PreviewContainerProps = { data: PerjalananDinas; canEdit?: boolean };
+
+type MarginConfig = { top: number; bottom: number; left: number; right: number };
+type PageTabs = 'spt' | 'spd' | 'belakang';
+
+const MARGIN_CONFIG: MarginConfig = { top: 1.5, bottom: 1.5, left: 1.5, right: 1.5 };
+
+const generateDocumentTitle = (
+	tab: string,
+	{
+		nama,
+		tanggalBerangkat,
+		tempatTujuan
+	}: { nama?: string; tanggalBerangkat?: string; tempatTujuan?: string }
+) => {
+	const name = toSlug(nama?.substring(0, 40));
+	const lokasi = toSlug(tempatTujuan?.substring(0, 40));
+	const title = `${name}-${toSlug(tanggalBerangkat)}-${lokasi}`;
+	switch (tab) {
+		case 'spd':
+			return `${title} SPD-Depan`;
+		case 'spt':
+			return `${title} SPT`;
+		case 'belakang':
+			return `${title} SPD-Belakang`;
+		default:
+			return `Perjalanan Dinas ${title}`;
+	}
+};
+
+export const PreviewContainer = ({ data, canEdit = true }: PreviewContainerProps) => {
+	const [paperSize, setPaperSize] = useState<PaperSizeKey>('a4');
+	const [autoFitEnabled, setAutoFitEnabled] = useState(true);
+	const [autoFitResult, setAutoFitResult] = useState<AutoFitResult>();
+	const [scale, setScale] = useState<number | null>(100);
+	const [lineHeight, setLineHeight] = useState<number | null>(2);
+	const [fontSize, setFontSize] = useState<number | null>(12);
+	const [fontFamily, setFontFamily] = useState<string | null>('arial');
+	const [tabActive, setTabActive] = useState<PageTabs>('spt');
+	const [isSheetOpen, setIsSheetOpen] = useState(false);
+	const [margin, setMargin] = useState(MARGIN_CONFIG);
+	const isMarginsLoaded = useRef(false);
+	const isPaperSizeLoaded = useRef(false);
+
+	const isMobile = useIsMobile();
+
+	useEffect(() => {
+		try {
+			const storedPaperSize = localStorage.getItem('pd_preview_paper_size') as PaperSizeKey | null;
+			if (storedPaperSize && PAPER_SIZES[storedPaperSize]) {
+				setPaperSize(storedPaperSize);
+			}
+		} catch (err) {
+			console.error('Failed to load paper size setting:', err);
+		} finally {
+			isPaperSizeLoaded.current = true;
+		}
+	}, []);
+
+	const handlePaperSizeChange = (val: PaperSizeKey) => {
+		setPaperSize(val);
+		try {
+			localStorage.setItem('pd_preview_paper_size', val);
+		} catch (err) {
+			console.error('Failed to save paper size setting:', err);
+		}
+	};
+
+	useEffect(() => {
+		try {
+			const storedAutoFit = localStorage.getItem('pd_preview_autofit');
+			if (storedAutoFit !== null) {
+				setAutoFitEnabled(storedAutoFit === 'true');
+			}
+		} catch (err) {
+			console.error('Failed to load autofit setting:', err);
+		}
+	}, []);
+
+	const handleToggleAutoFit = (checked: boolean) => {
+		setAutoFitEnabled(checked);
+		try {
+			localStorage.setItem('pd_preview_autofit', String(checked));
+		} catch (err) {
+			console.error('Failed to save autofit setting:', err);
+		}
+	};
+
+	useEffect(() => {
+		try {
+			const stored = localStorage.getItem('pd_preview_margins');
+			if (stored) {
+				const parsed = JSON.parse(stored);
+				if (parsed && typeof parsed === 'object') {
+					setMargin((prev) => ({ ...prev, ...parsed }));
+				}
+			}
+		} catch (err) {
+			console.error('Failed to load margins from localStorage:', err);
+		} finally {
+			isMarginsLoaded.current = true;
+		}
+	}, []);
+
+	useEffect(() => {
+		if (!isMarginsLoaded.current) return;
+		try {
+			localStorage.setItem('pd_preview_margins', JSON.stringify(margin));
+		} catch (err) {
+			console.error('Failed to save margins to localStorage:', err);
+		}
+	}, [margin]);
+
+	const { back } = useRouter();
+
+	const updateMargin = (field: keyof MarginConfig, val: number | null) => {
+		const num = val === null || val === undefined || Number.isNaN(val) ? 1 : val;
+		setMargin((prev) => ({ ...prev, [field]: num }));
+	};
+
+	const handleResetMargins = () => {
+		setMargin(MARGIN_CONFIG);
+	};
+
+	const { data: defaultKopSurat } = useGetKopSuratDetail({ id: 'default' });
+	const contentRef = useRef<HTMLDivElement>(null);
+	const isAutoFittingRef = useRef(false);
+
+	const currentPaperDimension = PAPER_SIZES[paperSize] || PAPER_SIZES.a4;
+
+	const runAutoFit = useCallback(() => {
+		if (!autoFitEnabled || !contentRef.current) return;
+		if (isAutoFittingRef.current) return;
+
+		isAutoFittingRef.current = true;
+		try {
+			const currentMargin = margin || MARGIN_CONFIG;
+			const currentPaper = PAPER_SIZES[paperSize] || PAPER_SIZES.a4;
+			const result = measureAndCalculateAutoFit(contentRef.current, {
+				marginTop: (currentMargin.top ?? 1.5) * 10,
+				marginBottom: (currentMargin.bottom ?? 1.5) * 10,
+				paperHeightMm: currentPaper.height,
+				paperWidthMm: currentPaper.width,
+				fontFamily: fontFamily
+			});
+
+			setAutoFitResult(result);
+
+			setScale((prev) => (prev === result.zoom ? prev : result.zoom));
+			setLineHeight((prev) => (prev === result.lineHeight ? prev : result.lineHeight));
+			setFontSize((prev) => (prev === result.fontSize ? prev : result.fontSize));
+		} finally {
+			requestAnimationFrame(() => {
+				isAutoFittingRef.current = false;
+			});
+		}
+	}, [autoFitEnabled, margin, fontFamily, paperSize]);
+
+	const setRef = useCallback(
+		(node: HTMLDivElement | null) => {
+			if (node) {
+				contentRef.current = node;
+				if (autoFitEnabled) {
+					requestAnimationFrame(() => {
+						runAutoFit();
+					});
+				}
+			}
+		},
+		[autoFitEnabled, runAutoFit]
+	);
+
+	useEffect(() => {
+		if (!autoFitEnabled) return;
+		let rafId: number | null = null;
+
+		const observer = new ResizeObserver(() => {
+			if (rafId) cancelAnimationFrame(rafId);
+			rafId = requestAnimationFrame(() => {
+				runAutoFit();
+			});
+		});
+
+		if (contentRef.current) {
+			observer.observe(contentRef.current);
+		}
+
+		runAutoFit();
+
+		return () => {
+			if (rafId) cancelAnimationFrame(rafId);
+			observer.disconnect();
+		};
+	}, [autoFitEnabled, runAutoFit]);
+
+	const handlePrint = useCallback(async () => {
+		// setIsSheetOpen(false);
+
+		const waitForImages = (): Promise<void> => {
+			return new Promise<void>((resolve) => {
+				const images = contentRef.current?.querySelectorAll('img');
+				if (!images || images.length === 0) {
+					resolve();
+					return;
+				}
+
+				let loadedCount = 0;
+				const totalImages = images.length;
+
+				const checkImages = () => {
+					loadedCount++;
+					if (loadedCount === totalImages) resolve();
+				};
+
+				images.forEach((img) => {
+					if (img.complete) {
+						checkImages();
+					} else {
+						img.addEventListener('load', checkImages);
+						img.addEventListener('error', checkImages);
+					}
+				});
+			});
+		};
+
+		await waitForImages();
+
+		if (autoFitEnabled) {
+			runAutoFit();
+		}
+
+		const originalTitle = document.title;
+		document.title = generateDocumentTitle(tabActive, {
+			nama: data?.pelaksana?.at(0)?.nama,
+			tanggalBerangkat: data?.tanggalBerangkat,
+			tempatTujuan: data.tempatTujuan
+		});
+
+		window.print();
+
+		document.title = originalTitle;
+	}, [tabActive, data, autoFitEnabled, runAutoFit]);
+
+	const { data: overlapData } = useGetManyPelaksana(
+		{
+			pegawaiIds: data.pelaksana.map((p) => p.pegawaiId).filter((id): id is string => !!id),
+			tanggalBerangkat: data.tanggalBerangkat,
+			tanggalPulang: data.tanggalPulang,
+			excludeId: data.id
+		},
+		{ enabled: !!data.pelaksana.length }
+	);
+
+	const [showOverlapWarning, setShowOverlapWarning] = useState(false);
+	const [isDownloadingSrikandi, setIsDownloadingSrikandi] = useState(false);
+
+	const handleDownloadSrikandi = useCallback(async () => {
+		setIsDownloadingSrikandi(true);
+		try {
+			await generateSptSrikandi(data);
+			toast.success('Berhasil', { description: 'Surat Tugas format SRIKANDI berhasil diunduh' });
+		} catch (error) {
+			toast.error('Gagal', {
+				description:
+					error instanceof Error ? error.message : 'Gagal mengunduh Surat Tugas format SRIKANDI'
+			});
+		} finally {
+			setIsDownloadingSrikandi(false);
+		}
+	}, [data]);
+
+	useEffect(() => {
+		if (overlapData?.items && overlapData.items.length > 0) {
+			setShowOverlapWarning(true);
+		}
+	}, [overlapData]);
+	const hasSpd = !!data.withSpd;
+	return (
+		<>
+			<section className='sticky top-15 left-0 z-10 mx-auto w-full flex-none justify-center backdrop-blur not-md:flex md:w-fit print:hidden'>
+				<div className='flex w-fit flex-wrap items-center justify-center gap-2 rounded-lg border p-1 shadow shadow'>
+					<Button onClick={back} size={isMobile ? 'icon' : 'default'} variant='destructive'>
+						<ArrowLeft className='size-4' />
+						<span className='not-md:hidden'>Kembali</span>
+					</Button>
+
+					{/* Desktop buttons (md screens and above) */}
+					{canEdit ? (
+						<Button
+							nativeButton={false}
+							render={<Link href={`${PATHNAME}/${data.id}/edit`} prefetch={false} />}
+							size={isMobile ? 'icon' : 'default'}
+						>
+							<PencilLine className='size-4' />
+							<span className='not-md:hidden'>Ubah</span>
+						</Button>
+					) : (
+						<Button disabled size={isMobile ? 'icon' : 'default'}>
+							<PencilLine className='size-4' />
+							<span className='not-md:hidden'>Ubah</span>
+						</Button>
+					)}
+					<Button
+						nativeButton={false}
+						render={<Link href={`${PATHNAME}/${data.id}/copy`} prefetch={false} />}
+						size={isMobile ? 'icon' : 'default'}
+					>
+						<CopyIcon className='size-4' />
+						<span className='not-md:hidden'>Salin</span>
+					</Button>
+					<Button onClick={() => setIsSheetOpen(true)} size={isMobile ? 'icon' : 'default'}>
+						<Settings2 className='size-4' />
+						<span className='not-md:hidden'>Pengaturan</span>
+					</Button>
+					<Button onClick={handlePrint} size={isMobile ? 'icon' : 'default'}>
+						<Printer className='size-3' />
+						<span className='not-md:hidden'>Cetak</span>
+					</Button>
+					{tabActive === 'spt' && (
+						<Button
+							disabled={isDownloadingSrikandi}
+							onClick={handleDownloadSrikandi}
+							size={isMobile ? 'icon' : 'default'}
+							variant='outline'
+						>
+							<FileDown className='size-4' />
+							<span className='not-md:hidden'>
+								{isDownloadingSrikandi ? 'Mengunduh...' : 'SRIKANDI (.docx)'}
+							</span>
+						</Button>
+					)}
+					<Button
+						nativeButton={false}
+						render={<Link href={`${PATHNAME}/${data.id}/laporan`} prefetch={false} />}
+						size={isMobile ? 'icon' : 'default'}
+					>
+						<FileDown className='size-4' />
+						<span className='not-md:hidden'>Laporan</span>
+					</Button>
+				</div>
+			</section>
+			<section
+				className='not-print:min-w-max'
+				style={formatCSSVariable({ fontFamily: fontFamily, fontSize, lineHeight, zoom: scale })}
+			>
+				<style>
+					{formatCSSPage({
+						marginBottom: margin?.bottom * 10,
+						marginLeft: margin.left * 10,
+						marginRight: margin.right * 10,
+						marginTop: margin.top * 10,
+						marginPageBottom: 6,
+						paperSize,
+						zoom: scale
+					})}
+				</style>
+
+				<Tabs className='contents' onValueChange={setTabActive} value={tabActive}>
+					<TabsList className='sticky top-27 left-0 my-1 w-fit max-w-svw scroll-m-4 flex-wrap border bg-transparent p-1 shadow backdrop-blur not-md:w-full md:mx-auto print:hidden'>
+						<TabsTrigger value='spt'>Surat Tugas</TabsTrigger>
+						<TabsTrigger disabled={!hasSpd} value='spd'>
+							SPD Depan
+						</TabsTrigger>
+						<TabsTrigger disabled={!hasSpd} value='belakang'>
+							SPD Belakang
+						</TabsTrigger>
+					</TabsList>
+					<div
+						className='flat not-print:bg-muted not-print:text-card-foreground mx-auto w-fit min-w-fit border-red-500 bg-clip-padding not-print:max-w-full not-print:overflow-auto not-print:rounded-md not-print:border not-print:border-dotted not-print:shadow print:p-0! [&_.zoom-print]:border-dashed [&_.zoom-print]:border-green-500 not-print:[&_.zoom-print]:border'
+						style={{
+							padding: `${margin.top ?? 1.5}cm ${margin.right ?? 1.5}cm ${margin.bottom ?? 1.5}cm ${margin.left ?? 1.5}cm`
+						}}
+					>
+						<TabsContent className='mx-auto my-0' keepMounted={false} value='spt'>
+							<div className='print-container' suppressHydrationWarning>
+								<PreviewSpt
+									className='zoom-print'
+									data={data}
+									defaultKopSurat={defaultKopSurat}
+									key={'spt'}
+									ref={setRef}
+								/>
+							</div>
+						</TabsContent>
+						<TabsContent className='mx-auto my-0' keepMounted={false} value='spd'>
+							<div className='print-container' suppressHydrationWarning>
+								<PreviewSpd
+									className='zoom-print'
+									data={data}
+									defaultKopSurat={defaultKopSurat}
+									id={'spd'}
+									key={'spd'}
+									ref={setRef}
+								/>
+							</div>
+						</TabsContent>
+						<TabsContent className='mx-auto my-0' keepMounted={false} value='belakang'>
+							<div className='print-container' suppressHydrationWarning>
+								<PreviewSpdBelakang className='zoom-print' data={data} key={'belakang'} ref={setRef} />
+							</div>
+						</TabsContent>
+					</div>
+				</Tabs>
+			</section>
+			<section
+				className='border-border bg-card/50 text-muted-foreground sticky left-0 mx-auto mt-4 w-full rounded-lg border p-4 text-xs shadow-xs print:hidden'
+				style={{ maxWidth: `${currentPaperDimension.width}mm` }}
+			>
+				<div className='flex flex-wrap items-center justify-between gap-4 px-2'>
+					<div className='border-border/30 flex flex-col gap-1 border-b pb-4 md:border-r md:border-b-0 md:pr-4 md:pb-0'>
+						<span className='text-foreground/80 font-medium'>Dibuat oleh:</span>
+						<span className='text-foreground/90 font-semibold'>
+							{data.createdByUser?.name || data.createdBy || '-'}
+							{data.createdByUser?.username ? ` (${data.createdByUser.username})` : ''}
+						</span>
+						<span className='text-muted-foreground/80 text-[10px]'>
+							{data.createdAt
+								? new Date(data.createdAt).toLocaleString('id-ID', {
+										dateStyle: 'long',
+										timeStyle: 'short'
+									})
+								: '-'}
+						</span>
+					</div>
+					<div className='flex flex-col gap-1'>
+						<span className='text-foreground/80 font-medium'>
+							{data.status === STATUS.REGISTERED ? 'Didaftarkan oleh:' : 'Diubah oleh:'}
+						</span>
+						<span className='text-foreground/90 font-semibold'>
+							{data.updatedByUser?.name || data.updatedBy || '-'}
+							{data.updatedByUser?.username ? ` (${data.updatedByUser.username})` : ''}
+						</span>
+						<span className='text-muted-foreground/80 text-[10px]'>
+							{data.updatedAt
+								? new Date(data.updatedAt).toLocaleString('id-ID', {
+										dateStyle: 'long',
+										timeStyle: 'short'
+									})
+								: '-'}
+						</span>
+					</div>
+				</div>
+			</section>
+			<Dialog onOpenChange={setShowOverlapWarning} open={showOverlapWarning}>
+				<DialogContent className='max-w-md print:hidden'>
+					<DialogHeader>
+						<DialogTitle className='text-destructive flex items-center gap-2'>
+							<AlertTriangle className='size-5' />
+							Peringatan Tumpang Tindih
+						</DialogTitle>
+						<DialogDescription>
+							Ditemukan pegawai yang sedang atau akan melakukan perjalanan dinas lain pada periode ini.
+						</DialogDescription>
+					</DialogHeader>
+
+					<div className='max-h-[40vh] space-y-3 overflow-auto py-2'>
+						{overlapData?.items.map((item) => (
+							<div
+								className='border-destructive/20 bg-destructive/5 rounded-md border p-3'
+								key={`${item.pegawaiId}-${item.id}`}
+							>
+								<p className='text-sm font-semibold'>{item.nama}</p>
+								<div className='text-muted-foreground mt-1 space-y-1 text-xs'>
+									<p>
+										<span className='font-medium'>Maksud:</span> {item.maksudPd}
+									</p>
+									<p>
+										<span className='font-medium'>Tujuan:</span> {item.tempatTujuan}
+									</p>
+									<p>
+										<span className='font-medium'>Periode:</span> {item.tanggalBerangkat} s/d{' '}
+										{item.tanggalPulang}
+									</p>
+								</div>
+							</div>
+						))}
+					</div>
+
+					<DialogFooter className='mt-4'>
+						<DialogClose render={<Button variant='outline' />}>
+							<span className='not-md:hidden'>Tetap Lanjut</span>
+							<span className='md:hidden'>Lanjut</span>
+						</DialogClose>
+						{canEdit && (
+							<Button
+								nativeButton={false}
+								render={<Link href={`${PATHNAME}/${data.id}/edit`} prefetch={false} />}
+							>
+								<PencilLine className='size-4' />
+								Ubah
+							</Button>
+						)}
+					</DialogFooter>
+				</DialogContent>
+			</Dialog>
+
+			<Sheet modal={false} onOpenChange={setIsSheetOpen} open={isSheetOpen}>
+				<SheetContent
+					className='card m-0 overflow-auto p-0 md:max-w-md print:hidden'
+					showOverlay={false}
+					side='left'
+				>
+					<SheetHeader className='border-b p-4 pb-3'>
+						<SheetTitle>Pengaturan Cetak</SheetTitle>
+						<SheetDescription>
+							Sesuaikan ukuran kertas, tata letak, dan margin dokumen sebelum dicetak.
+						</SheetDescription>
+					</SheetHeader>
+					<div className='form-content *:min-w-full'>
+						<div className='border-border bg-muted/40 flex flex-col gap-2 rounded-lg border p-3'>
+							<div className='flex items-center gap-2'>
+								<Checkbox
+									checked={autoFitEnabled}
+									id='auto-fit-toggle'
+									onCheckedChange={(checked) => handleToggleAutoFit(!!checked)}
+								/>
+								<Label className='cursor-pointer text-sm font-medium' htmlFor='auto-fit-toggle'>
+									Otomatis sesuaikan ke 1 halaman {currentPaperDimension.label.split(' ')[0]}
+								</Label>
+							</div>
+							<p className='text-muted-foreground text-xs'>
+								{autoFitEnabled
+									? `Spasi baris, ukuran huruf, dan zoom disesuaikan otomatis agar dokumen pas dalam 1 halaman (${currentPaperDimension.label}).`
+									: 'Mode manual aktif. Anda dapat mengatur zoom, spasi baris, dan ukuran font secara manual.'}
+							</p>
+							{autoFitEnabled && autoFitResult && !autoFitResult.fitted && (
+								<div className='border-destructive/20 bg-destructive/10 text-destructive flex items-start gap-1.5 rounded-md border p-2 text-xs'>
+									<AlertTriangle className='mt-0.5 size-3.5 shrink-0' />
+									<span>
+										Konten terlalu banyak untuk dimuat dalam 1 halaman{' '}
+										{currentPaperDimension.label.split(' ')[0]} (zoom minimum 60% tercapai). Disarankan
+										mengurangi jumlah pelaksana atau dasar surat.
+									</span>
+								</div>
+							)}
+						</div>
+
+						<div>
+							<div className='flex items-center justify-between'>
+								<h4 className='text-sm font-semibold'>Kertas & Tipografi</h4>
+								{autoFitEnabled && (
+									<span className='bg-primary/10 text-primary rounded px-1.5 py-0.5 text-[10px] font-medium'>
+										Otomatis
+									</span>
+								)}
+							</div>
+							<div className='mt-2 flex h-fit flex-wrap items-start justify-start gap-4 *:min-w-[calc(50%-var(--spacing)*4)] *:flex-1'>
+								<SelectField
+									className='min-w-full!'
+									items={PAPER_SIZE_OPTIONS}
+									label='Ukuran Kertas'
+									onValueChange={(val) => {
+										if (val?.value) handlePaperSizeChange(val.value as PaperSizeKey);
+									}}
+									value={paperSize}
+								/>
+								<SelectField
+									items={FONT_FAMILIES}
+									label='Jenis Huruf'
+									onValueChange={(val) => setFontFamily(val?.value || null)}
+									value={fontFamily}
+								/>
+								<NumberField
+									disabled={autoFitEnabled}
+									label={`Perbesar (%) ${autoFitEnabled ? '(Auto)' : ''}`}
+									max={150}
+									min={50}
+									onValueChange={setScale}
+									step={1}
+									value={scale}
+								/>
+								<NumberField
+									disabled={autoFitEnabled}
+									label={`Spasi ${autoFitEnabled ? '(Auto)' : ''}`}
+									max={2}
+									min={1.0}
+									onValueChange={setLineHeight}
+									step={0.05}
+									value={lineHeight}
+								/>
+								<NumberField
+									disabled={autoFitEnabled}
+									label={`Ukuran Huruf ${autoFitEnabled ? '(Auto)' : ''}`}
+									max={14}
+									min={9}
+									onValueChange={setFontSize}
+									step={0.5}
+									value={fontSize}
+								/>
+							</div>
+						</div>
+
+						<div className='border-t pt-4'>
+							<div className='flex items-center justify-between'>
+								<h4 className='text-sm font-semibold'>
+									Margin Kertas (cm){' '}
+									<span className='text-muted-foreground text-xs font-normal'>
+										(
+										{tabActive === 'spt' ? 'Surat Tugas' : tabActive === 'spd' ? 'SPD Depan' : 'SPD Belakang'}
+										)
+									</span>
+								</h4>
+								<Button
+									className='text-muted-foreground hover:text-foreground h-7 px-2 text-xs'
+									onClick={handleResetMargins}
+									size='sm'
+									type='button'
+									variant='ghost'
+								>
+									<RotateCcw className='mr-1 size-3' />
+									Reset
+								</Button>
+							</div>
+
+							<div className='mt-3 grid grid-cols-2 gap-3'>
+								<NumberField
+									label='Atas (cm)'
+									max={10}
+									min={0}
+									onValueChange={(val) => updateMargin('top', val)}
+									step={0.1}
+									value={margin?.top ?? 1.5}
+								/>
+								<NumberField
+									label='Bawah (cm)'
+									max={10}
+									min={0}
+									onValueChange={(val) => updateMargin('bottom', val)}
+									step={0.1}
+									value={margin?.bottom ?? 1.5}
+								/>
+								<NumberField
+									label='Kiri (cm)'
+									max={10}
+									min={0}
+									onValueChange={(val) => updateMargin('left', val)}
+									step={0.1}
+									value={margin?.left ?? 1.5}
+								/>
+								<NumberField
+									label='Kanan (cm)'
+									max={10}
+									min={0}
+									onValueChange={(val) => updateMargin('right', val)}
+									step={0.1}
+									value={margin?.right ?? 1.5}
+								/>
+							</div>
+						</div>
+					</div>
+					<div className='form-actions border-t p-4'>
+						<Button className='w-full' onClick={handlePrint}>
+							<Printer className='size-3' />
+							Cetak Sekarang
+						</Button>
+					</div>
+				</SheetContent>
+			</Sheet>
+		</>
+	);
+};

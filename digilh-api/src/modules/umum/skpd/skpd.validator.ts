@@ -1,0 +1,97 @@
+import {
+	_default,
+	array,
+	coerce,
+	enum as enum_,
+	extend,
+	int32,
+	maxLength,
+	minLength,
+	nonnegative,
+	nullish,
+	partial,
+	pick,
+	refine,
+	strictObject,
+	string,
+	superRefine,
+	trim,
+	union,
+	uuidv7
+} from 'zod/mini';
+
+import { OffsetSchema, statusSchema } from '@/core/validators/zod';
+
+export const SkpdParamSchema = strictObject({ id: uuidv7() });
+
+export const PaginationSchema = partial(
+	extend(OffsetSchema, {
+		isSkpd: coerce.number().check(int32(), nonnegative()),
+		isSubUnit: coerce.number().check(int32(), nonnegative()),
+		skpdId: uuidv7(),
+		isDefault: coerce.number().check(int32()),
+		status: union([
+			coerce.number().check(statusSchema),
+			array(coerce.number().check(statusSchema)).check(minLength(2))
+		])
+	})
+);
+
+export const SkpdCountSchema = pick(PaginationSchema, {
+	search: true,
+	status: true,
+	isSkpd: true,
+	skpdId: true,
+	isSubUnit: true,
+	isDefault: true
+});
+
+const enumRelation = enum_(['subSkpd']);
+
+export const SkpdFindOneQuerySchema = partial(
+	strictObject({ include: union([enumRelation, array(enumRelation).check(minLength(2))]) })
+);
+
+const SkpdFields = {
+	kode: string().check(trim(), minLength(1), maxLength(63)),
+	nama: string().check(trim(), minLength(1), maxLength(255)),
+	skpdId: nullish(uuidv7()),
+	singkatan: nullish(string().check(trim(), minLength(1), maxLength(63))),
+	isSkpd: int32().check(nonnegative()),
+	isSubUnit: int32().check(nonnegative())
+};
+
+export const SkpdCreateSchema = strictObject({
+	...SkpdFields,
+	skpdId: _default(SkpdFields.skpdId, null),
+	singkatan: _default(SkpdFields.singkatan, null),
+	isSkpd: _default(SkpdFields.isSkpd, 0),
+	isSubUnit: _default(SkpdFields.isSubUnit, 0)
+});
+
+export const SkpdUpdateSchema = partial(
+	strictObject({ ...SkpdFields, status: statusSchema, isDefault: int32() })
+).check(
+	refine((data) => Object.keys(data).length > 0, 'Data tidak boleh kosong'),
+	superRefine((data, ctx) => {
+		const hasStatus = data.status !== undefined;
+		const hasDefault = data.isDefault !== undefined;
+
+		const hasOtherField = Object.entries(data).some(
+			([key, value]) => key !== 'status' && key !== 'isDefault' && value !== undefined
+		);
+
+		if (hasStatus && (hasDefault || hasOtherField)) {
+			ctx.addIssue({
+				code: 'custom',
+				message: 'Pembaruan status tidak boleh digabung dengan bidang lain'
+			});
+		}
+		if (hasDefault && (hasStatus || hasOtherField)) {
+			ctx.addIssue({
+				code: 'custom',
+				message: 'Pembaruan isDefault tidak boleh digabung dengan bidang lain'
+			});
+		}
+	})
+);

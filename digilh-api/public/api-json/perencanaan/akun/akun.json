@@ -1,0 +1,677 @@
+{
+	"components": {
+		"schemas": {
+			"AkunDetail": {
+				"properties": {
+					"akun": {
+						"properties": {
+							"id": { "format": "uuid", "type": "string" },
+							"kodeAkun": { "type": "string" },
+							"namaAkun": { "maxLength": 511, "type": "string" }
+						},
+						"type": ["object", "null"]
+					},
+					"createdAt": { "format": "date-time", "type": "string" },
+					"createdBy": { "format": "uuid", "type": "string" },
+					"createdByUser": { "$ref": "#/components/schemas/UserBasic" },
+					"deskripsi": { "type": ["string", "null"] },
+					"id": { "format": "uuid", "type": "string" },
+					"isBagiHasil": { "type": "integer" },
+					"isBankeuKhusus": { "type": "integer" },
+					"isBankeuUmum": { "type": "integer" },
+					"isBarjas": { "type": "integer" },
+					"isBl": { "type": "integer" },
+					"isBos": { "type": "integer" },
+					"isBtt": { "type": "integer" },
+					"isBunga": { "type": "integer" },
+					"isGajiAsn": { "type": "integer" },
+					"isHibahBrg": { "type": "integer" },
+					"isHibahUang": { "type": "integer" },
+					"isLocked": { "type": "integer" },
+					"isModalTanah": { "type": "integer" },
+					"isPembiayaan": { "type": "integer" },
+					"isPendapatan": { "type": "integer" },
+					"isSosialBrg": { "type": "integer" },
+					"isSosialUang": { "type": "integer" },
+					"isSubsidi": { "type": "integer" },
+					"isTkdn": { "type": "integer" },
+					"items": {
+						"items": {
+							"properties": {
+								"id": { "format": "uuid", "type": "string" },
+								"kodeAkun": { "type": "string" },
+								"level": { "type": "integer" },
+								"namaAkun": { "maxLength": 511, "type": "string" }
+							},
+							"type": "object"
+						},
+						"type": "array"
+					},
+					"kodeAkun": { "type": "string" },
+					"level": { "type": "integer" },
+					"namaAkun": { "maxLength": 511, "type": "string" },
+					"parentId": { "format": "uuid", "type": ["string", "null"] },
+					"setInput": { "type": "integer" },
+					"setKabKota": { "type": "integer" },
+					"setLokus": { "type": ["string", "null"] },
+					"setPerjadin": { "type": "integer" },
+					"setProv": { "type": "integer" },
+					"sipdDaerahId": { "type": ["integer", "null"] },
+					"sipdId": { "type": "integer" },
+					"sipdJnsDanaId": { "type": ["integer", "null"] },
+					"tahun": {
+						"items": {
+							"properties": {
+								"akunId": { "format": "uuid", "type": "string" },
+								"tahun": { "type": "integer" }
+							},
+							"type": "object"
+						},
+						"type": "array"
+					},
+					"updatedAt": { "format": "date-time", "type": "string" },
+					"updatedBy": { "format": "uuid", "type": "string" },
+					"updatedByUser": { "$ref": "#/components/schemas/UserBasic" }
+				},
+				"type": "object"
+			},
+			"AkunList": {
+				"properties": {
+					"deskripsi": { "maxLength": 255, "type": ["string", "null"] },
+					"id": { "format": "uuid", "type": "string" },
+					"kodeAkun": { "maxLength": 63, "type": "string" },
+					"level": { "type": "integer" },
+					"namaAkun": { "maxLength": 511, "type": "string" },
+					"parentId": { "format": "uuid", "type": ["string", "null"] },
+					"setInput": { "type": "integer" },
+					"setLokus": { "type": ["string", "null"] },
+					"setPerjadin": { "type": "integer" },
+					"sipdId": { "type": "integer" }
+				},
+				"required": ["id", "sipdId", "kodeAkun", "namaAkun", "level", "setInput", "setPerjadin"],
+				"type": "object"
+			},
+			"AkunRow": {
+				"properties": {
+					"createdAt": { "format": "date-time", "type": "string" },
+					"deskripsi": { "maxLength": 255, "type": ["string", "null"] },
+					"id": { "format": "uuid", "type": "string" },
+					"kodeAkun": { "maxLength": 63, "type": "string" },
+					"level": { "type": "integer" },
+					"namaAkun": { "maxLength": 511, "type": "string" },
+					"setInput": { "type": "integer" },
+					"setPerjadin": { "type": "integer" },
+					"sipdId": { "type": "integer" },
+					"updatedAt": { "format": "date-time", "type": "string" }
+				},
+				"type": "object"
+			},
+			"ErrorResponse": {
+				"properties": { "error": { "type": "string" }, "message": { "type": "string" } },
+				"required": ["error", "message"],
+				"type": "object"
+			},
+			"Meta": {
+				"properties": {
+					"currentPage": { "type": "integer" },
+					"limit": { "type": "integer" },
+					"nextPage": { "type": ["integer", "null"] },
+					"prevPage": { "type": ["integer", "null"] },
+					"total": { "type": "integer" },
+					"totalPages": { "type": "integer" }
+				},
+				"required": ["total", "totalPages", "currentPage", "nextPage", "prevPage", "limit"],
+				"type": "object"
+			},
+			"UserBasic": {
+				"properties": { "name": { "type": "string" }, "username": { "type": ["string", "null"] } },
+				"required": ["name"],
+				"type": "object"
+			}
+		},
+		"securitySchemes": { "bearerAuth": { "bearerFormat": "JWT", "scheme": "bearer", "type": "http" } }
+	},
+	"info": {
+		"description": "Referensi API untuk Fitur Perencanaan Akun",
+		"title": "Perencanaan Akun API",
+		"version": "1.0.0"
+	},
+	"openapi": "3.1.0",
+	"paths": {
+		"/perencanaan/akun": {
+			"get": {
+				"description": "Mengambil daftar akun dengan dukungan pencarian, sorting, dan filter kategori. \n\n### ⚠️ ATURAN FILTER KATEGORI (Union Validation)\nEndpoint ini menggunakan validasi Union. Anda **HANYA BOLEH** mengirimkan maksimal **SATU** parameter dari kelompok di bawah ini dalam satu request. Mengirimkan lebih dari satu akan mengakibatkan error 400.\n\n*   **Kelompok Lokasi**: `setLokus` (String)\n*   **Kelompok Jenis Utama**: `isBl`, `isPembiayaan`, `isPendapatan` (Integer 0/1)\n*   **Kelompok Jenis Belanja**: `isGajiAsn`, `isBarjas`, `isBunga`, `isSubsidi`, `isHibahBrg`, `isHibahUang`, `isSosialBrg`, `isSosialUang`, `isBagiHasil`, `isBankeuUmum`, `isBankeuKhusus`, `isBtt`, `isBos`, `isModalTanah` (Integer 0/1)",
+				"parameters": [
+					{
+						"description": "Tahun anggaran (Default: Tahun berjalan)",
+						"in": "query",
+						"name": "tahun",
+						"required": false,
+						"schema": { "type": "integer" }
+					},
+					{ "in": "query", "name": "page", "schema": { "default": 1, "type": "integer" } },
+					{ "in": "query", "name": "limit", "schema": { "default": 10, "type": "integer" } },
+					{
+						"description": "Pencarian nama, kode, atau deskripsi",
+						"in": "query",
+						"name": "search",
+						"schema": { "type": "string" }
+					},
+					{
+						"description": "Field untuk sorting (contoh: namaAkun, -kodeAkun)",
+						"in": "query",
+						"name": "sort",
+						"schema": { "type": "string" }
+					},
+					{ "in": "query", "name": "level", "schema": { "type": "integer" } },
+					{ "in": "query", "name": "minLevel", "schema": { "type": "integer" } },
+					{ "in": "query", "name": "maxLevel", "schema": { "type": "integer" } },
+					{ "in": "query", "name": "parentId", "schema": { "format": "uuid", "type": "string" } },
+					{
+						"description": "Filter status terkunci (1/0)",
+						"in": "query",
+						"name": "isLocked",
+						"schema": { "type": "integer" }
+					},
+					{
+						"description": "Filter status bisa diinput (1/0)",
+						"in": "query",
+						"name": "setInput",
+						"schema": { "type": "integer" }
+					},
+					{
+						"description": "Filter untuk Kab/Kota (1/0)",
+						"in": "query",
+						"name": "setKabKota",
+						"schema": { "type": "integer" }
+					},
+					{
+						"description": "Filter untuk Provinsi (1/0)",
+						"in": "query",
+						"name": "setProv",
+						"schema": { "type": "integer" }
+					},
+					{
+						"description": "Filter untuk Perjalanan Dinas (1/0)",
+						"in": "query",
+						"name": "setPerjadin",
+						"schema": { "type": "integer" }
+					},
+					{
+						"description": "[KATEGORI: LOKASI] Nilai string lokus. Hanya kirim ini jika tidak mengirim field kategori lain.",
+						"in": "query",
+						"name": "setLokus",
+						"schema": { "type": "string" }
+					},
+					{
+						"description": "[KATEGORI: JENIS UTAMA] Hanya kirim ini jika tidak mengirim field kategori lain.",
+						"in": "query",
+						"name": "isBl",
+						"schema": { "type": "integer" }
+					},
+					{
+						"description": "[KATEGORI: JENIS UTAMA] Hanya kirim ini jika tidak mengirim field kategori lain.",
+						"in": "query",
+						"name": "isPembiayaan",
+						"schema": { "type": "integer" }
+					},
+					{
+						"description": "[KATEGORI: JENIS UTAMA] Hanya kirim ini jika tidak mengirim field kategori lain.",
+						"in": "query",
+						"name": "isPendapatan",
+						"schema": { "type": "integer" }
+					},
+					{
+						"description": "[KATEGORI: JENIS BELANJA] Hanya kirim ini jika tidak mengirim field kategori lain.",
+						"in": "query",
+						"name": "isGajiAsn",
+						"schema": { "type": "integer" }
+					},
+					{
+						"description": "[KATEGORI: JENIS BELANJA] Hanya kirim ini jika tidak mengirim field kategori lain.",
+						"in": "query",
+						"name": "isBarjas",
+						"schema": { "type": "integer" }
+					},
+					{
+						"description": "[KATEGORI: JENIS BELANJA] Hanya kirim ini jika tidak mengirim field kategori lain.",
+						"in": "query",
+						"name": "isBunga",
+						"schema": { "type": "integer" }
+					},
+					{
+						"description": "[KATEGORI: JENIS BELANJA] Hanya kirim ini jika tidak mengirim field kategori lain.",
+						"in": "query",
+						"name": "isSubsidi",
+						"schema": { "type": "integer" }
+					},
+					{
+						"description": "[KATEGORI: JENIS BELANJA] Hanya kirim ini jika tidak mengirim field kategori lain.",
+						"in": "query",
+						"name": "isHibahBrg",
+						"schema": { "type": "integer" }
+					},
+					{
+						"description": "[KATEGORI: JENIS BELANJA] Hanya kirim ini jika tidak mengirim field kategori lain.",
+						"in": "query",
+						"name": "isHibahUang",
+						"schema": { "type": "integer" }
+					},
+					{
+						"description": "[KATEGORI: JENIS BELANJA] Hanya kirim ini jika tidak mengirim field kategori lain.",
+						"in": "query",
+						"name": "isSosialBrg",
+						"schema": { "type": "integer" }
+					},
+					{
+						"description": "[KATEGORI: JENIS BELANJA] Hanya kirim ini jika tidak mengirim field kategori lain.",
+						"in": "query",
+						"name": "isSosialUang",
+						"schema": { "type": "integer" }
+					},
+					{
+						"description": "[KATEGORI: JENIS BELANJA] Hanya kirim ini jika tidak mengirim field kategori lain.",
+						"in": "query",
+						"name": "isBagiHasil",
+						"schema": { "type": "integer" }
+					},
+					{
+						"description": "[KATEGORI: JENIS BELANJA] Hanya kirim ini jika tidak mengirim field kategori lain.",
+						"in": "query",
+						"name": "isBankeuUmum",
+						"schema": { "type": "integer" }
+					},
+					{
+						"description": "[KATEGORI: JENIS BELANJA] Hanya kirim ini jika tidak mengirim field kategori lain.",
+						"in": "query",
+						"name": "isBankeuKhusus",
+						"schema": { "type": "integer" }
+					},
+					{
+						"description": "[KATEGORI: JENIS BELANJA] Hanya kirim ini jika tidak mengirim field kategori lain.",
+						"in": "query",
+						"name": "isBtt",
+						"schema": { "type": "integer" }
+					},
+					{
+						"description": "[KATEGORI: JENIS BELANJA] Hanya kirim ini jika tidak mengirim field kategori lain.",
+						"in": "query",
+						"name": "isBos",
+						"schema": { "type": "integer" }
+					},
+					{
+						"description": "[KATEGORI: JENIS BELANJA] Hanya kirim ini jika tidak mengirim field kategori lain.",
+						"in": "query",
+						"name": "isModalTanah",
+						"schema": { "type": "integer" }
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"items": { "items": { "$ref": "#/components/schemas/AkunList" }, "type": "array" },
+										"meta": { "$ref": "#/components/schemas/Meta" }
+									},
+									"required": ["items", "meta"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "Paginated list of accounts"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error (misal: mengirim >1 field kategori)"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "List Akun Perencanaan",
+				"tags": ["Perencanaan Akun"]
+			},
+			"post": {
+				"description": "Create a new Akun record including its fiscal year mappings.",
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"additionalProperties": false,
+								"properties": {
+									"deskripsi": { "maxLength": 255, "type": ["string", "null"] },
+									"isBagiHasil": { "default": 0, "type": "integer" },
+									"isBankeuKhusus": { "default": 0, "type": "integer" },
+									"isBankeuUmum": { "default": 0, "type": "integer" },
+									"isBarjas": { "default": 1, "type": "integer" },
+									"isBl": { "default": 1, "type": "integer" },
+									"isBos": { "default": 0, "type": "integer" },
+									"isBtt": { "default": 0, "type": "integer" },
+									"isBunga": { "default": 0, "type": "integer" },
+									"isGajiAsn": { "default": 0, "type": "integer" },
+									"isHibahBrg": { "default": 0, "type": "integer" },
+									"isHibahUang": { "default": 0, "type": "integer" },
+									"isLocked": { "default": 0, "type": "integer" },
+									"isModalTanah": { "default": 0, "type": "integer" },
+									"isPembiayaan": { "default": 0, "type": "integer" },
+									"isPendapatan": { "default": 0, "type": "integer" },
+									"isSosialBrg": { "default": 0, "type": "integer" },
+									"isSosialUang": { "default": 0, "type": "integer" },
+									"isSubsidi": { "default": 0, "type": "integer" },
+									"isTkdn": { "default": 0, "type": "integer" },
+									"kodeAkun": { "maxLength": 63, "minLength": 1, "type": "string" },
+									"level": { "type": "integer" },
+									"namaAkun": { "maxLength": 511, "minLength": 1, "type": "string" },
+									"parentId": { "format": "uuid", "type": ["string", "null"] },
+									"setInput": { "default": 1, "type": "integer" },
+									"setKabKota": { "default": 1, "type": "integer" },
+									"setLokus": { "maxLength": 63, "type": ["string", "null"] },
+									"setPerjadin": { "default": 0, "type": "integer" },
+									"setProv": { "default": 1, "type": "integer" },
+									"sipdDaerahId": { "type": ["integer", "null"] },
+									"sipdId": { "type": ["integer", "null"] },
+									"sipdJnsDanaId": { "type": ["integer", "null"] },
+									"tahun": { "items": { "type": "integer" }, "type": "array" }
+								},
+								"required": ["kodeAkun", "namaAkun", "level", "tahun"],
+								"type": "object"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"201": {
+						"content": { "application/json": { "schema": { "$ref": "#/components/schemas/AkunRow" } } },
+						"description": "Account created successfully"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Create Akun Perencanaan",
+				"tags": ["Perencanaan Akun"]
+			}
+		},
+		"/perencanaan/akun/{id}": {
+			"delete": {
+				"description": "Delete an Akun record from the system.",
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": { "deleted": { "type": "boolean" } },
+									"required": ["deleted"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "Account deleted successfully"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Account not found"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Delete Akun Perencanaan",
+				"tags": ["Perencanaan Akun"]
+			},
+			"get": {
+				"description": "Get full details of a specific Akun record including relations and fiscal year data.",
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/AkunDetail" } }
+						},
+						"description": "Account details"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Account not found"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Get Akun Perencanaan",
+				"tags": ["Perencanaan Akun"]
+			},
+			"patch": {
+				"description": "Update Akun data. Only provided fields will be modified, and fiscal year mappings will be synchronized.",
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"additionalProperties": false,
+								"minProperties": 1,
+								"properties": {
+									"deskripsi": { "maxLength": 255, "type": ["string", "null"] },
+									"isBagiHasil": { "type": "integer" },
+									"isBankeuKhusus": { "type": "integer" },
+									"isBankeuUmum": { "type": "integer" },
+									"isBarjas": { "type": "integer" },
+									"isBl": { "type": "integer" },
+									"isBos": { "type": "integer" },
+									"isBtt": { "type": "integer" },
+									"isBunga": { "type": "integer" },
+									"isGajiAsn": { "type": "integer" },
+									"isHibahBrg": { "type": "integer" },
+									"isHibahUang": { "type": "integer" },
+									"isLocked": { "type": "integer" },
+									"isModalTanah": { "type": "integer" },
+									"isPembiayaan": { "type": "integer" },
+									"isPendapatan": { "type": "integer" },
+									"isSosialBrg": { "type": "integer" },
+									"isSosialUang": { "type": "integer" },
+									"isSubsidi": { "type": "integer" },
+									"isTkdn": { "type": "integer" },
+									"kodeAkun": { "maxLength": 63, "type": "string" },
+									"namaAkun": { "maxLength": 511, "type": "string" },
+									"parentId": { "format": "uuid", "type": ["string", "null"] },
+									"setInput": { "type": "integer" },
+									"setKabKota": { "type": "integer" },
+									"setLokus": { "maxLength": 63, "type": ["string", "null"] },
+									"setPerjadin": { "type": "integer" },
+									"setProv": { "type": "integer" },
+									"sipdDaerahId": { "type": ["integer", "null"] },
+									"sipdId": { "type": ["integer", "null"] },
+									"sipdJnsDanaId": { "type": ["integer", "null"] },
+									"tahun": { "items": { "type": "integer" }, "type": "array" }
+								},
+								"type": "object"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": { "application/json": { "schema": { "$ref": "#/components/schemas/AkunRow" } } },
+						"description": "Account updated successfully"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Account not found"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Update Akun Perencanaan",
+				"tags": ["Perencanaan Akun"]
+			}
+		},
+		"/perencanaan/akun/count": {
+			"get": {
+				"description": "Menghitung jumlah akun dengan filter yang sama dengan List Akun (mendukung Union Validation).",
+				"parameters": [
+					{
+						"description": "Tahun anggaran (Default: Tahun berjalan)",
+						"in": "query",
+						"name": "tahun",
+						"required": false,
+						"schema": { "type": "integer" }
+					},
+					{
+						"description": "Pencarian nama, kode, atau deskripsi",
+						"in": "query",
+						"name": "search",
+						"schema": { "type": "string" }
+					},
+					{ "in": "query", "name": "level", "schema": { "type": "integer" } },
+					{ "in": "query", "name": "minLevel", "schema": { "type": "integer" } },
+					{ "in": "query", "name": "maxLevel", "schema": { "type": "integer" } },
+					{ "in": "query", "name": "parentId", "schema": { "format": "uuid", "type": "string" } },
+					{
+						"description": "Filter status terkunci (1/0)",
+						"in": "query",
+						"name": "isLocked",
+						"schema": { "type": "integer" }
+					},
+					{
+						"description": "Filter status bisa diinput (1/0)",
+						"in": "query",
+						"name": "setInput",
+						"schema": { "type": "integer" }
+					},
+					{
+						"description": "Filter untuk Kab/Kota (1/0)",
+						"in": "query",
+						"name": "setKabKota",
+						"schema": { "type": "integer" }
+					},
+					{
+						"description": "Filter untuk Provinsi (1/0)",
+						"in": "query",
+						"name": "setProv",
+						"schema": { "type": "integer" }
+					},
+					{
+						"description": "Filter untuk Perjalanan Dinas (1/0)",
+						"in": "query",
+						"name": "setPerjadin",
+						"schema": { "type": "integer" }
+					},
+					{
+						"description": "[KATEGORI: LOKASI] Nilai string lokus.",
+						"in": "query",
+						"name": "setLokus",
+						"schema": { "type": "string" }
+					},
+					{
+						"description": "[KATEGORI: JENIS UTAMA]",
+						"in": "query",
+						"name": "isBl",
+						"schema": { "type": "integer" }
+					},
+					{
+						"description": "[KATEGORI: JENIS UTAMA]",
+						"in": "query",
+						"name": "isPembiayaan",
+						"schema": { "type": "integer" }
+					},
+					{
+						"description": "[KATEGORI: JENIS UTAMA]",
+						"in": "query",
+						"name": "isPendapatan",
+						"schema": { "type": "integer" }
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": { "count": { "type": "integer" } },
+									"required": ["count"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "Total number of accounts"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Count Akun Perencanaan",
+				"tags": ["Perencanaan Akun"]
+			}
+		}
+	},
+	"tags": [{ "description": "Endpoints manajemen akun perencanaan", "name": "Perencanaan Akun" }]
+}

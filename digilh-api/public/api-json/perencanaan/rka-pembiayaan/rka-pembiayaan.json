@@ -1,0 +1,399 @@
+{
+	"components": {
+		"schemas": {
+			"ErrorResponse": {
+				"properties": { "error": { "type": "string" }, "message": { "type": "string" } },
+				"required": ["error", "message"],
+				"type": "object"
+			},
+			"Meta": {
+				"properties": {
+					"currentPage": { "type": "integer" },
+					"limit": { "type": "integer" },
+					"nextPage": { "type": ["integer", "null"] },
+					"prevPage": { "type": ["integer", "null"] },
+					"total": { "type": "integer" },
+					"totalPages": { "type": "integer" }
+				},
+				"required": ["total", "totalPages", "currentPage", "nextPage", "prevPage", "limit"],
+				"type": "object"
+			},
+			"RkaPembiayaanCreate": {
+				"additionalProperties": false,
+				"properties": {
+					"akunId": { "format": "uuid", "type": "string" },
+					"daerahId": { "format": "uuid", "type": "string" },
+					"jadwalId": { "format": "uuid", "type": "string" },
+					"keterangan": { "maxLength": 500, "type": "string" },
+					"nilai": { "type": "integer" },
+					"rkaSkpdId": { "format": "uuid", "type": "string" },
+					"satuan": { "minLength": 1, "type": "string" },
+					"skpdId": { "format": "uuid", "type": "string" },
+					"tahun": { "minimum": 2000, "type": "integer" },
+					"unitId": { "format": "uuid", "type": "string" },
+					"uraian": { "maxLength": 500, "minLength": 3, "type": "string" },
+					"volume": { "pattern": "^\\d+(\\.\\d{1,2})?$", "type": "string" }
+				},
+				"required": [
+					"tahun",
+					"daerahId",
+					"akunId",
+					"unitId",
+					"skpdId",
+					"rkaSkpdId",
+					"uraian",
+					"jadwalId",
+					"volume",
+					"satuan",
+					"nilai"
+				],
+				"type": "object"
+			},
+			"RkaPembiayaanList": {
+				"properties": {
+					"akunId": { "format": "uuid", "type": "string" },
+					"id": { "format": "uuid", "type": "string" },
+					"jadwalId": { "format": "uuid", "type": "string" },
+					"keterangan": { "maxLength": 511, "type": ["string", "null"] },
+					"kodeAkun": { "type": "string" },
+					"kodeSkpd": { "type": ["string", "null"] },
+					"koefisien": { "maxLength": 255, "type": ["string", "null"] },
+					"namaAkun": { "type": "string" },
+					"namaSkpd": { "type": ["string", "null"] },
+					"nilai": { "type": "integer" },
+					"rkaSkpdId": { "format": "uuid", "type": "string" },
+					"satuan": { "maxLength": 63, "type": "string" },
+					"skpdId": { "format": "uuid", "type": "string" },
+					"tahun": { "type": "integer" },
+					"total": { "type": "integer" },
+					"unitId": { "format": "uuid", "type": "string" },
+					"uraian": { "maxLength": 511, "type": "string" },
+					"volume": { "type": "string" }
+				},
+				"required": [
+					"id",
+					"tahun",
+					"akunId",
+					"kodeAkun",
+					"namaAkun",
+					"uraian",
+					"volume",
+					"satuan",
+					"nilai",
+					"total",
+					"unitId",
+					"skpdId",
+					"rkaSkpdId",
+					"jadwalId"
+				],
+				"type": "object"
+			},
+			"RkaPembiayaanRow": {
+				"properties": {
+					"akunId": { "format": "uuid", "type": "string" },
+					"createdAt": { "format": "date-time", "type": "string" },
+					"createdBy": { "format": "uuid", "type": "string" },
+					"daerahId": { "format": "uuid", "type": "string" },
+					"id": { "format": "uuid", "type": "string" },
+					"jadwalId": { "format": "uuid", "type": "string" },
+					"keterangan": { "maxLength": 511, "type": ["string", "null"] },
+					"koefisien": { "maxLength": 255, "type": ["string", "null"] },
+					"nilai": { "type": "integer" },
+					"rkaSkpdId": { "format": "uuid", "type": "string" },
+					"satuan": { "maxLength": 63, "type": "string" },
+					"skpdId": { "format": "uuid", "type": "string" },
+					"tahun": { "type": "integer" },
+					"total": { "type": "integer" },
+					"unitId": { "format": "uuid", "type": "string" },
+					"updatedAt": { "format": "date-time", "type": "string" },
+					"updatedBy": { "format": "uuid", "type": "string" },
+					"uraian": { "maxLength": 511, "type": "string" },
+					"volume": { "type": "string" }
+				},
+				"required": [
+					"id",
+					"tahun",
+					"daerahId",
+					"akunId",
+					"uraian",
+					"volume",
+					"satuan",
+					"nilai",
+					"total",
+					"unitId",
+					"skpdId",
+					"rkaSkpdId",
+					"jadwalId",
+					"createdAt",
+					"createdBy",
+					"updatedAt",
+					"updatedBy"
+				],
+				"type": "object"
+			},
+			"RkaPembiayaanUpdate": {
+				"additionalProperties": false,
+				"properties": {
+					"akunId": { "format": "uuid", "type": "string" },
+					"daerahId": { "format": "uuid", "type": "string" },
+					"jadwalId": { "format": "uuid", "type": "string" },
+					"keterangan": { "maxLength": 500, "type": "string" },
+					"nilai": { "type": "integer" },
+					"rkaSkpdId": { "format": "uuid", "type": "string" },
+					"satuan": { "minLength": 1, "type": "string" },
+					"skpdId": { "format": "uuid", "type": "string" },
+					"tahun": { "minimum": 2000, "type": "integer" },
+					"unitId": { "format": "uuid", "type": "string" },
+					"uraian": { "maxLength": 500, "minLength": 3, "type": "string" },
+					"volume": { "pattern": "^\\d+(\\.\\d{1,2})?$", "type": "string" }
+				},
+				"required": ["volume", "satuan", "nilai"],
+				"type": "object"
+			}
+		},
+		"securitySchemes": { "bearerAuth": { "bearerFormat": "JWT", "scheme": "bearer", "type": "http" } }
+	},
+	"info": {
+		"description": "Referensi API untuk Fitur Perencanaan RKA Pembiayaan",
+		"title": "Perencanaan RKA Pembiayaan API",
+		"version": "1.0.0"
+	},
+	"openapi": "3.1.0",
+	"paths": {
+		"/perencanaan/rka/pembiayaan": {
+			"get": {
+				"parameters": [
+					{ "in": "query", "name": "page", "schema": { "type": "integer" } },
+					{ "in": "query", "name": "limit", "schema": { "type": "integer" } },
+					{
+						"in": "query",
+						"name": "jadwalId",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"items": {
+											"items": { "$ref": "#/components/schemas/RkaPembiayaanList" },
+											"type": "array"
+										},
+										"meta": { "$ref": "#/components/schemas/Meta" }
+									},
+									"required": ["items", "meta"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "Success response"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "List RKA Pembiayaan entries",
+				"tags": ["Perencanaan RKA Pembiayaan"]
+			},
+			"post": {
+				"requestBody": {
+					"content": {
+						"application/json": { "schema": { "$ref": "#/components/schemas/RkaPembiayaanCreate" } }
+					},
+					"required": true
+				},
+				"responses": {
+					"201": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/RkaPembiayaanRow" } }
+						},
+						"description": "RKA Pembiayaan created successfully"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"422": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Jadwal anggaran sudah dikunci atau expired"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Create RKA Pembiayaan entry",
+				"tags": ["Perencanaan RKA Pembiayaan"]
+			}
+		},
+		"/perencanaan/rka/pembiayaan/{id}": {
+			"delete": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": { "deleted": { "type": "boolean" } },
+									"required": ["deleted"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "RKA Pembiayaan deleted successfully"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "RKA Pembiayaan not found"
+					},
+					"422": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Jadwal anggaran sudah dikunci atau expired"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Delete RKA Pembiayaan entry",
+				"tags": ["Perencanaan RKA Pembiayaan"]
+			},
+			"get": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/RkaPembiayaanList" } }
+						},
+						"description": "Success response"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "RKA Pembiayaan not found"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Get RKA Pembiayaan details",
+				"tags": ["Perencanaan RKA Pembiayaan"]
+			},
+			"patch": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": { "schema": { "$ref": "#/components/schemas/RkaPembiayaanUpdate" } }
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/RkaPembiayaanRow" } }
+						},
+						"description": "RKA Pembiayaan updated successfully"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "RKA Pembiayaan not found"
+					},
+					"422": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Jadwal anggaran sudah dikunci atau expired"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Update RKA Pembiayaan",
+				"tags": ["Perencanaan RKA Pembiayaan"]
+			}
+		}
+	},
+	"tags": [
+		{
+			"description": "Referensi API untuk Fitur Perencanaan RKA Pembiayaan",
+			"name": "Perencanaan RKA Pembiayaan"
+		}
+	]
+}

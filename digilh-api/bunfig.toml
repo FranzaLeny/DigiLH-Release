@@ -1,0 +1,27 @@
+[test]
+onlyFailures = true
+smol = true
+root = "./__tests__"
+preload = ["./__tests__/setup.ts"]
+coverageSkipTestFiles = true
+coverageThreshold = { lines = 0.99, functions = 0.9 }
+coverageReporter = ["text", "lcov"]
+coveragePathIgnorePatterns = [
+    "__tests__/**",
+    "scripts/**",
+    "src/core/lib/db/**",
+    "src/core/lib/resend.ts",
+    "src/core/lib/s3.ts",
+    "src/core/lib/cripto.ts",
+    "src/server-*",
+    "src/**/*.schema.ts",
+    "src/**/*-ai.*",
+    "src/core/lib/gemini.ts",
+    "src/core/lib/auth.ts"     
+]
+
+
+[console]
+depth = 280
+
+

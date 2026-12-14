@@ -1,0 +1,658 @@
+{
+	"components": {
+		"schemas": {
+			"AkunSummary": {
+				"properties": {
+					"id": { "format": "uuid", "type": "string" },
+					"kodeAkun": { "maxLength": 63, "type": "string" },
+					"level": { "type": "integer" },
+					"namaAkun": { "maxLength": 511, "type": "string" }
+				},
+				"required": ["id", "kodeAkun", "namaAkun", "level"],
+				"type": "object"
+			},
+			"ErrorResponse": {
+				"properties": { "error": { "type": "string" }, "message": { "type": "string" } },
+				"required": ["error", "message"],
+				"type": "object"
+			},
+			"JenisBlEnum": {
+				"enum": [
+					"BTL-GAJI",
+					"BARJAS-MODAL",
+					"BUNGA",
+					"SUBSIDI",
+					"HIBAH-BRG",
+					"HIBAH",
+					"BANSOS-BRG",
+					"BANSOS",
+					"BAGI-HASIL",
+					"BANKEU",
+					"BANKEU-KHUSUS",
+					"BTT",
+					"BOS",
+					"BLUD",
+					"TANAH"
+				],
+				"type": "string"
+			},
+			"KelompokSummary": {
+				"properties": {
+					"id": { "format": "uuid", "type": "string" },
+					"isPaket": { "type": "integer" },
+					"nama": { "maxLength": 511, "type": "string" }
+				},
+				"required": ["id", "nama", "isPaket"],
+				"type": "object"
+			},
+			"KeteranganSummary": {
+				"properties": {
+					"id": { "format": "uuid", "type": "string" },
+					"nama": { "maxLength": 511, "type": "string" }
+				},
+				"required": ["id", "nama"],
+				"type": "object"
+			},
+			"Meta": {
+				"properties": {
+					"currentPage": { "type": "integer" },
+					"limit": { "type": "integer" },
+					"nextPage": { "type": ["integer", "null"] },
+					"prevPage": { "type": ["integer", "null"] },
+					"total": { "type": "integer" },
+					"totalPages": { "type": "integer" }
+				},
+				"required": ["total", "totalPages", "currentPage", "nextPage", "prevPage", "limit"],
+				"type": "object"
+			},
+			"RkaSubGiatDanaSummary": {
+				"properties": {
+					"id": { "format": "uuid", "type": "string" },
+					"kode": { "maxLength": 255, "type": "string" },
+					"nama": { "maxLength": 255, "type": "string" },
+					"pagu": { "type": "number" },
+					"sumberDanaId": { "format": "uuid", "type": "string" }
+				},
+				"required": ["id", "nama", "kode", "pagu", "sumberDanaId"],
+				"type": "object"
+			},
+			"RkaSubGiatRinciDetail": {
+				"allOf": [
+					{ "$ref": "#/components/schemas/RkaSubGiatRinciRow" },
+					{
+						"properties": {
+							"akun": { "$ref": "#/components/schemas/AkunSummary" },
+							"kelompok": { "type": "object" },
+							"keterangan": { "type": "object" },
+							"rkaSubGiat": { "type": "object" },
+							"rkaSubGiatDana": { "$ref": "#/components/schemas/RkaSubGiatDanaSummary" },
+							"standarHarga": {
+								"anyOf": [{ "$ref": "#/components/schemas/StandarHargaSummary" }, { "type": "null" }]
+							}
+						},
+						"type": "object"
+					}
+				]
+			},
+			"RkaSubGiatRinciList": {
+				"properties": {
+					"group": { "type": "integer" },
+					"hargaSatuan": { "type": "number" },
+					"hargaSatuanMurni": { "type": "number" },
+					"id": { "type": "string" },
+					"isDeleted": { "type": "boolean" },
+					"isPaket": { "type": "integer" },
+					"isSipdDanaMismatch": { "type": "boolean" },
+					"jenisBl": { "type": ["string", "null"] },
+					"kelompokId": { "type": "string" },
+					"keteranganId": { "type": "string" },
+					"kode": { "type": "string" },
+					"koefisien": { "type": "string" },
+					"koefisienMurni": { "type": "string" },
+					"lokusAkunTeks": { "type": ["string", "null"] },
+					"namaDana": { "type": "string" },
+					"noUrut": { "type": "integer" },
+					"pajak": { "type": "number" },
+					"pajakMurni": { "type": "number" },
+					"satuan": { "type": "string" },
+					"satuanMurni": { "type": "string" },
+					"selisih": { "type": "number" },
+					"spek": { "type": "string" },
+					"totalHarga": { "type": "number" },
+					"totalHargaMurni": { "type": "number" },
+					"uraian": { "type": "string" },
+					"volume": { "items": { "type": "number" }, "type": "array" },
+					"volumeMurni": { "type": "number" }
+				},
+				"required": [
+					"id",
+					"keteranganId",
+					"kelompokId",
+					"kode",
+					"namaDana",
+					"spek",
+					"koefisien",
+					"koefisienMurni",
+					"hargaSatuan",
+					"hargaSatuanMurni",
+					"pajak",
+					"pajakMurni",
+					"satuan",
+					"satuanMurni",
+					"volume",
+					"volumeMurni",
+					"isPaket",
+					"lokusAkunTeks",
+					"jenisBl",
+					"noUrut",
+					"uraian",
+					"group",
+					"totalHarga",
+					"totalHargaMurni",
+					"selisih",
+					"isDeleted",
+					"isSipdDanaMismatch"
+				],
+				"type": "object"
+			},
+			"RkaSubGiatRinciRow": {
+				"properties": {
+					"akunId": { "format": "uuid", "type": "string" },
+					"createdAt": { "format": "date-time", "type": "string" },
+					"createdBy": { "format": "uuid", "type": "string" },
+					"hargaSatuan": { "type": "number" },
+					"hargaSatuanMurni": { "type": "number" },
+					"id": { "format": "uuid", "type": "string" },
+					"isLokusAkun": { "type": ["integer", "null"] },
+					"jenisBl": { "$ref": "#/components/schemas/JenisBlEnum" },
+					"kelompokId": { "format": "uuid", "type": "string" },
+					"keteranganId": { "format": "uuid", "type": "string" },
+					"kodeAkun": { "maxLength": 63, "type": "string" },
+					"kodeStandarHarga": { "maxLength": 63, "type": ["string", "null"] },
+					"koefisien": { "maxLength": 255, "type": ["string", "null"] },
+					"koefisienMurni": { "maxLength": 255, "type": ["string", "null"] },
+					"kuaMurni": { "maxLength": 255, "type": ["string", "null"] },
+					"kuaPak": { "maxLength": 255, "type": ["string", "null"] },
+					"lokusAkunTeks": { "maxLength": 511, "type": ["string", "null"] },
+					"namaJenisUsul": { "maxLength": 511, "type": ["string", "null"] },
+					"namaStandarHarga": { "maxLength": 511, "type": ["string", "null"] },
+					"namaStandarNfs": { "maxLength": 511, "type": ["string", "null"] },
+					"namaUsulan": { "maxLength": 511, "type": ["string", "null"] },
+					"pajak": { "type": ["number", "null"] },
+					"pajakMurni": { "type": ["number", "null"] },
+					"rkaSubGiatDanaId": { "format": "uuid", "type": "string" },
+					"rkaSubGiatId": { "format": "uuid", "type": "string" },
+					"sat1": { "maxLength": 63, "type": ["string", "null"] },
+					"sat2": { "maxLength": 63, "type": ["string", "null"] },
+					"sat3": { "maxLength": 63, "type": ["string", "null"] },
+					"sat4": { "maxLength": 63, "type": ["string", "null"] },
+					"setSisaKontrak": { "type": "integer" },
+					"sipdAkunId": { "type": ["integer", "null"] },
+					"sipdBltId": { "type": ["integer", "null"] },
+					"sipdDanaId": { "type": ["integer", "null"] },
+					"sipdId": { "type": ["integer", "null"] },
+					"sipdJenisUsulId": { "type": ["integer", "null"] },
+					"sipdStandarHargaId": { "type": ["integer", "null"] },
+					"sipdStandarNfsId": { "type": ["integer", "null"] },
+					"sipdUnikId": { "maxLength": 63, "type": ["string", "null"] },
+					"sipdUsulanId": { "type": ["integer", "null"] },
+					"spek": { "maxLength": 511, "type": ["string", "null"] },
+					"sshLocked": { "type": "integer" },
+					"standarHargaId": { "format": "uuid", "type": ["string", "null"] },
+					"totalHarga": { "type": ["number", "null"] },
+					"totalHargaMurni": { "type": ["number", "null"] },
+					"updatedAt": { "format": "date-time", "type": "string" },
+					"updatedBy": { "format": "uuid", "type": "string" },
+					"vol1": { "type": ["number", "null"] },
+					"vol2": { "type": ["number", "null"] },
+					"vol3": { "type": ["number", "null"] },
+					"vol4": { "type": ["number", "null"] },
+					"volume": { "type": ["number", "null"] },
+					"volumeMurni": { "type": ["number", "null"] }
+				},
+				"required": [
+					"id",
+					"rkaSubGiatId",
+					"rkaSubGiatDanaId",
+					"keteranganId",
+					"kelompokId",
+					"akunId",
+					"jenisBl",
+					"kodeAkun",
+					"hargaSatuan",
+					"hargaSatuanMurni",
+					"setSisaKontrak",
+					"sshLocked",
+					"createdAt",
+					"createdBy",
+					"updatedAt",
+					"updatedBy"
+				],
+				"type": "object"
+			},
+			"RkaSubGiatRinciUpdate": {
+				"additionalProperties": false,
+				"minProperties": 1,
+				"properties": {
+					"akunId": { "format": "uuid", "type": "string" },
+					"hargaSatuan": { "minimum": 0, "type": "number" },
+					"isLokusAkun": { "maximum": 10, "minimum": 0, "type": ["integer", "null"] },
+					"jenisBl": { "$ref": "#/components/schemas/JenisBlEnum" },
+					"kelompokId": { "format": "uuid", "type": "string" },
+					"keteranganId": { "format": "uuid", "type": "string" },
+					"kodeAkun": { "maxLength": 63, "type": "string" },
+					"kodeStandarHarga": { "maxLength": 63, "type": ["string", "null"] },
+					"koefisien": { "maxLength": 255, "type": ["string", "null"] },
+					"kuaMurni": { "maxLength": 255, "type": ["string", "null"] },
+					"kuaPak": { "maxLength": 255, "type": ["string", "null"] },
+					"lokusAkunTeks": { "maxLength": 511, "type": ["string", "null"] },
+					"namaJenisUsul": { "maxLength": 511, "type": ["string", "null"] },
+					"namaStandarHarga": { "maxLength": 511, "type": ["string", "null"] },
+					"namaStandarNfs": { "maxLength": 511, "type": ["string", "null"] },
+					"namaUsulan": { "maxLength": 511, "type": ["string", "null"] },
+					"pajak": { "maximum": 100, "minimum": 0, "type": "number" },
+					"rkaSubGiatDanaId": { "format": "uuid", "type": "string" },
+					"sat1": { "maxLength": 63, "type": ["string", "null"] },
+					"sat2": { "maxLength": 63, "type": ["string", "null"] },
+					"sat3": { "maxLength": 63, "type": ["string", "null"] },
+					"sat4": { "maxLength": 63, "type": ["string", "null"] },
+					"setSisaKontrak": { "maximum": 10, "minimum": 0, "type": "integer" },
+					"sipdAkunId": { "type": ["integer", "null"] },
+					"sipdBltId": { "type": ["integer", "null"] },
+					"sipdDanaId": { "type": ["integer", "null"] },
+					"sipdId": { "type": ["integer", "null"] },
+					"sipdJenisUsulId": { "type": ["integer", "null"] },
+					"sipdStandarHargaId": { "type": ["integer", "null"] },
+					"sipdStandarNfsId": { "type": ["integer", "null"] },
+					"sipdUnikId": { "maxLength": 63, "type": ["string", "null"] },
+					"sipdUsulanId": { "type": ["integer", "null"] },
+					"spek": { "maxLength": 511, "type": ["string", "null"] },
+					"sshLocked": { "maximum": 10, "minimum": 0, "type": "integer" },
+					"standarHargaId": { "format": "uuid", "type": ["string", "null"] },
+					"totalHarga": { "minimum": 0, "type": "number" },
+					"vol1": { "minimum": 0, "type": "number" },
+					"vol2": { "minimum": 0, "type": ["number", "null"] },
+					"vol3": { "minimum": 0, "type": ["number", "null"] },
+					"vol4": { "minimum": 0, "type": ["number", "null"] },
+					"volume": { "minimum": 0, "type": "number" }
+				},
+				"type": "object"
+			},
+			"StandarHargaSummary": {
+				"properties": {
+					"harga": { "type": "number" },
+					"id": { "format": "uuid", "type": "string" },
+					"kelompok": { "type": "integer" },
+					"kodeStandarHarga": { "maxLength": 63, "type": "string" },
+					"namaStandarHarga": { "maxLength": 511, "type": "string" },
+					"nilaiTkdn": { "type": "number" },
+					"satuan": { "maxLength": 63, "type": "string" },
+					"spek": { "type": ["string", "null"] },
+					"tipeStandarHarga": { "maxLength": 63, "type": "string" }
+				},
+				"required": [
+					"id",
+					"kodeStandarHarga",
+					"namaStandarHarga",
+					"tipeStandarHarga",
+					"kelompok",
+					"satuan",
+					"nilaiTkdn",
+					"spek",
+					"harga"
+				],
+				"type": "object"
+			}
+		},
+		"securitySchemes": { "bearerAuth": { "bearerFormat": "JWT", "scheme": "bearer", "type": "http" } }
+	},
+	"info": {
+		"description": "API Reference for RKA Sub Kegiatan Rinci (Rincian Belanja)",
+		"title": "RKA Sub Kegiatan Rinci API",
+		"version": "1.0.0"
+	},
+	"openapi": "3.1.0",
+	"paths": {
+		"/perencanaan/rka/sub-kegiatan/rinci": {
+			"get": {
+				"parameters": [
+					{
+						"in": "query",
+						"name": "rkaSubGiatId",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"items": {
+											"items": { "$ref": "#/components/schemas/RkaSubGiatRinciList" },
+											"type": "array"
+										},
+										"totalHarga": { "type": "number" },
+										"totalHargaMurni": { "type": "number" }
+									},
+									"required": ["items", "totalHarga", "totalHargaMurni"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "Success response"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Data not found"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "List RKA Sub Kegiatan Rinci",
+				"tags": ["RKA Sub Kegiatan Rinci"]
+			},
+			"post": {
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"additionalProperties": false,
+								"properties": {
+									"akunId": { "format": "uuid", "type": "string" },
+									"hargaSatuan": { "minimum": 0, "type": "number" },
+									"hargaSatuanMurni": { "minimum": 0, "type": "number" },
+									"isLokusAkun": { "maximum": 10, "minimum": 0, "type": ["integer", "null"] },
+									"jenisBl": { "$ref": "#/components/schemas/JenisBlEnum" },
+									"kelompokId": { "format": "uuid", "type": "string" },
+									"keteranganId": { "format": "uuid", "type": "string" },
+									"kodeAkun": { "maxLength": 63, "type": "string" },
+									"kodeStandarHarga": { "maxLength": 63, "type": ["string", "null"] },
+									"koefisien": { "maxLength": 255, "type": ["string", "null"] },
+									"koefisienMurni": { "maxLength": 255, "type": ["string", "null"] },
+									"kuaMurni": { "maxLength": 255, "type": ["string", "null"] },
+									"kuaPak": { "maxLength": 255, "type": ["string", "null"] },
+									"lokusAkunTeks": { "maxLength": 511, "type": ["string", "null"] },
+									"namaJenisUsul": { "maxLength": 511, "type": ["string", "null"] },
+									"namaStandarHarga": { "maxLength": 511, "type": ["string", "null"] },
+									"namaStandarNfs": { "maxLength": 511, "type": ["string", "null"] },
+									"namaUsulan": { "maxLength": 511, "type": ["string", "null"] },
+									"pajak": { "default": 0, "maximum": 100, "minimum": 0, "type": "number" },
+									"pajakMurni": { "maximum": 100, "minimum": 0, "type": "number" },
+									"rkaSubGiatDanaId": { "format": "uuid", "type": "string" },
+									"rkaSubGiatId": { "format": "uuid", "type": "string" },
+									"sat1": { "maxLength": 63, "type": "string" },
+									"sat2": { "maxLength": 63, "type": ["string", "null"] },
+									"sat3": { "maxLength": 63, "type": ["string", "null"] },
+									"sat4": { "maxLength": 63, "type": ["string", "null"] },
+									"setSisaKontrak": { "default": 0, "maximum": 10, "minimum": 0, "type": "integer" },
+									"sipdAkunId": { "type": ["integer", "null"] },
+									"sipdBltId": { "type": ["integer", "null"] },
+									"sipdDanaId": { "type": ["integer", "null"] },
+									"sipdId": { "type": ["integer", "null"] },
+									"sipdJenisUsulId": { "type": ["integer", "null"] },
+									"sipdStandarHargaId": { "type": ["integer", "null"] },
+									"sipdStandarNfsId": { "type": ["integer", "null"] },
+									"sipdUnikId": { "maxLength": 63, "type": ["string", "null"] },
+									"sipdUsulanId": { "type": ["integer", "null"] },
+									"spek": { "maxLength": 511, "type": ["string", "null"] },
+									"sshLocked": { "default": 0, "maximum": 10, "minimum": 0, "type": "integer" },
+									"standarHargaId": { "format": "uuid", "type": ["string", "null"] },
+									"totalHarga": { "minimum": 0, "type": "number" },
+									"totalHargaMurni": { "minimum": 0, "type": "number" },
+									"vol1": { "exclusiveMinimum": 0, "type": "number" },
+									"vol2": { "minimum": 0, "type": ["number", "null"] },
+									"vol3": { "minimum": 0, "type": ["number", "null"] },
+									"vol4": { "minimum": 0, "type": ["number", "null"] },
+									"volume": { "minimum": 0, "type": "number" },
+									"volumeMurni": { "minimum": 0, "type": "number" }
+								},
+								"required": [
+									"rkaSubGiatId",
+									"keteranganId",
+									"kelompokId",
+									"rkaSubGiatDanaId",
+									"akunId",
+									"jenisBl",
+									"sat1",
+									"vol1",
+									"hargaSatuan"
+								],
+								"type": "object"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"201": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/RkaSubGiatRinciRow" } }
+						},
+						"description": "RKA Sub Kegiatan Rinci created successfully"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Data not found"
+					},
+					"422": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unprocessable Entity (Lock, Standar Harga, or Relation validation error)"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Create RKA Sub Kegiatan Rinci",
+				"tags": ["RKA Sub Kegiatan Rinci"]
+			}
+		},
+		"/perencanaan/rka/sub-kegiatan/rinci/{id}": {
+			"delete": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": { "deleted": { "type": "boolean" } },
+									"required": ["deleted"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "RKA Sub Kegiatan Rinci deleted successfully"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Data not found"
+					},
+					"422": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unprocessable Entity (Lock or Perubahan murni deletion error)"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Delete RKA Sub Kegiatan Rinci",
+				"tags": ["RKA Sub Kegiatan Rinci"]
+			},
+			"get": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/RkaSubGiatRinciDetail" } }
+						},
+						"description": "RKA Sub Kegiatan Rinci details"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Data not found"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Get RKA Sub Kegiatan Rinci",
+				"tags": ["RKA Sub Kegiatan Rinci"]
+			},
+			"patch": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": { "schema": { "$ref": "#/components/schemas/RkaSubGiatRinciUpdate" } }
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/RkaSubGiatRinciRow" } }
+						},
+						"description": "RKA Sub Kegiatan Rinci updated successfully"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Data not found"
+					},
+					"422": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unprocessable Entity (Lock, Perubahan murni, Standar Harga, or Relation validation error)"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Update RKA Sub Kegiatan Rinci",
+				"tags": ["RKA Sub Kegiatan Rinci"]
+			}
+		}
+	},
+	"tags": [
+		{
+			"description": "Endpoints manajemen rincian belanja RKA Sub Kegiatan",
+			"name": "RKA Sub Kegiatan Rinci"
+		}
+	]
+}

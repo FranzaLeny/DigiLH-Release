@@ -1,0 +1,146 @@
+{
+	"components": {
+		"schemas": {
+			"ErrorResponse": {
+				"properties": { "error": { "type": "string" }, "message": { "type": "string" } },
+				"required": ["error", "message"],
+				"type": "object"
+			},
+			"Meta": {
+				"properties": {
+					"currentPage": { "type": "integer" },
+					"limit": { "type": "integer" },
+					"nextPage": { "type": ["integer", "null"] },
+					"prevPage": { "type": ["integer", "null"] },
+					"total": { "type": "integer" },
+					"totalPages": { "type": "integer" }
+				},
+				"required": ["total", "totalPages", "currentPage", "nextPage", "prevPage", "limit"],
+				"type": "object"
+			},
+			"SpjGroupedItem": {
+				"properties": {
+					"anggaran": { "items": { "type": "number" }, "type": "array" },
+					"isGroup": { "type": "boolean" },
+					"kode": { "type": "string" },
+					"kodeRekening": { "type": "string" },
+					"kodeUrut": { "type": "string" },
+					"level": { "type": "integer" },
+					"lsGaji": { "items": { "type": "number" }, "type": "array" },
+					"lsGajiTotal": { "items": { "type": "number" }, "type": "array" },
+					"lsLain": { "items": { "type": "number" }, "type": "array" },
+					"lsLainTotal": { "items": { "type": "number" }, "type": "array" },
+					"pagu": { "type": "number" },
+					"realisasi": { "items": { "type": "number" }, "type": "array" },
+					"realisasiTotal": { "items": { "type": "number" }, "type": "array" },
+					"sisa": { "items": { "type": "number" }, "type": "array" },
+					"upGuTu": { "items": { "type": "number" }, "type": "array" },
+					"upGuTuTotal": { "items": { "type": "number" }, "type": "array" },
+					"uraian": { "type": "string" }
+				},
+				"required": [
+					"kodeUrut",
+					"kode",
+					"uraian",
+					"isGroup",
+					"level",
+					"pagu",
+					"anggaran",
+					"sisa",
+					"realisasi",
+					"lsGaji",
+					"lsLain",
+					"upGuTu",
+					"realisasiTotal",
+					"lsGajiTotal",
+					"lsLainTotal",
+					"upGuTuTotal"
+				],
+				"type": "object"
+			},
+			"SpjLaporanResult": {
+				"properties": {
+					"jabatanKepalaSkpd": { "type": "string" },
+					"kodeSkpd": { "type": "string" },
+					"namaSkpd": { "type": "string" },
+					"nipKepalaSkpd": { "type": "string" },
+					"pangkatKepalaSkpd": { "type": "string" },
+					"spj": {
+						"additionalProperties": {
+							"items": { "$ref": "#/components/schemas/SpjGroupedItem" },
+							"type": "array"
+						},
+						"type": "object"
+					}
+				},
+				"required": [
+					"namaSkpd",
+					"kodeSkpd",
+					"nipKepalaSkpd",
+					"jabatanKepalaSkpd",
+					"pangkatKepalaSkpd",
+					"spj"
+				],
+				"type": "object"
+			}
+		},
+		"securitySchemes": { "bearerAuth": { "bearerFormat": "JWT", "scheme": "bearer", "type": "http" } }
+	},
+	"info": {
+		"description": "API Reference for Laporan Surat Pertanggungjawaban",
+		"title": "Keuangan SPJ API",
+		"version": "1.0.0"
+	},
+	"openapi": "3.1.0",
+	"paths": {
+		"/keuangan/spj/laporan": {
+			"get": {
+				"parameters": [
+					{
+						"in": "query",
+						"name": "skpdId",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					},
+					{ "in": "query", "name": "tahun", "required": false, "schema": { "type": "integer" } }
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": { "items": { "$ref": "#/components/schemas/SpjLaporanResult" } },
+									"required": ["items"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "Laporan SPJ data"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Data not found"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "List Laporan SPJ",
+				"tags": ["Keuangan - SPJ"]
+			}
+		}
+	},
+	"tags": [{ "description": "Laporan SPJ", "name": "Keuangan - SPJ" }]
+}

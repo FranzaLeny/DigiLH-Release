@@ -1,0 +1,283 @@
+{
+	"components": {
+		"schemas": {
+			"ErrorResponse": {
+				"properties": { "error": { "type": "string" }, "message": { "type": "string" } },
+				"required": ["error", "message"],
+				"type": "object"
+			},
+			"KinerjaInput": {
+				"properties": {
+					"deskripsi": { "type": "string" },
+					"judul": { "type": "string" },
+					"kode": { "type": "string" },
+					"nilai": { "type": "string" },
+					"nilaiNumerik": { "type": ["string", "null"] },
+					"periode": { "type": "string" },
+					"satuan": { "type": "string" },
+					"status": { "type": "integer" },
+					"statusColor": { "type": "string" },
+					"statusLabel": { "type": "string" },
+					"sumberData": { "type": "string" },
+					"targetNilai": { "type": ["string", "null"] },
+					"urutan": { "type": "integer" }
+				},
+				"required": ["kode", "judul", "deskripsi", "nilai", "satuan", "statusLabel", "periode"],
+				"type": "object"
+			},
+			"KinerjaRow": {
+				"properties": {
+					"createdAt": { "format": "date-time", "type": "string" },
+					"createdBy": { "format": "uuid", "type": ["string", "null"] },
+					"deskripsi": { "type": "string" },
+					"id": { "format": "uuid", "type": "string" },
+					"judul": { "type": "string" },
+					"kode": { "type": "string" },
+					"nilai": { "type": "string" },
+					"nilaiNumerik": { "type": ["string", "null"] },
+					"periode": { "type": "string" },
+					"satuan": { "type": "string" },
+					"status": { "type": "integer" },
+					"statusColor": { "type": "string" },
+					"statusLabel": { "type": "string" },
+					"sumberData": { "type": "string" },
+					"targetNilai": { "type": ["string", "null"] },
+					"updatedAt": { "format": "date-time", "type": "string" },
+					"updatedBy": { "format": "uuid", "type": ["string", "null"] },
+					"urutan": { "type": "integer" }
+				},
+				"required": [
+					"id",
+					"kode",
+					"judul",
+					"deskripsi",
+					"nilai",
+					"satuan",
+					"statusLabel",
+					"statusColor",
+					"periode",
+					"urutan",
+					"status",
+					"createdAt",
+					"updatedAt"
+				],
+				"type": "object"
+			},
+			"Meta": {
+				"properties": {
+					"currentPage": { "type": "integer" },
+					"limit": { "type": "integer" },
+					"nextPage": { "type": ["integer", "null"] },
+					"prevPage": { "type": ["integer", "null"] },
+					"total": { "type": "integer" },
+					"totalPages": { "type": "integer" }
+				},
+				"required": ["total", "totalPages", "currentPage", "nextPage", "prevPage", "limit"],
+				"type": "object"
+			}
+		},
+		"securitySchemes": { "bearerAuth": { "bearerFormat": "JWT", "scheme": "bearer", "type": "http" } }
+	},
+	"info": {
+		"description": "API untuk mengelola indikator kinerja lingkungan hidup daerah (IKLH, IKU, IKA, persentase sampah terkelola)",
+		"title": "Indikator Kinerja API",
+		"version": "1.0.0"
+	},
+	"openapi": "3.1.0",
+	"paths": {
+		"/layanan/kinerja": {
+			"get": {
+				"parameters": [
+					{ "in": "query", "name": "page", "required": false, "schema": { "type": "integer" } },
+					{ "in": "query", "name": "limit", "required": false, "schema": { "type": "integer" } },
+					{ "in": "query", "name": "search", "required": false, "schema": { "type": "string" } },
+					{ "in": "query", "name": "status", "required": false, "schema": { "type": "integer" } }
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"items": { "items": { "$ref": "#/components/schemas/KinerjaRow" }, "type": "array" },
+										"meta": { "$ref": "#/components/schemas/Meta" }
+									},
+									"required": ["items", "meta"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "Daftar indikator kinerja aktif"
+					}
+				},
+				"summary": "List Indikator Kinerja",
+				"tags": ["Layanan Kinerja"]
+			},
+			"post": {
+				"requestBody": {
+					"content": {
+						"application/json": { "schema": { "$ref": "#/components/schemas/KinerjaInput" } }
+					},
+					"required": true
+				},
+				"responses": {
+					"201": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/KinerjaRow" } }
+						},
+						"description": "Indikator kinerja berhasil dibuat"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Create Indikator Kinerja",
+				"tags": ["Layanan Kinerja"]
+			}
+		},
+		"/layanan/kinerja/{id}": {
+			"delete": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": { "deleted": { "type": "boolean" } },
+									"required": ["deleted"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "Indikator kinerja berhasil dihapus"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Data not found"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Delete Indikator Kinerja",
+				"tags": ["Layanan Kinerja"]
+			},
+			"get": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/KinerjaRow" } }
+						},
+						"description": "Detail indikator kinerja"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Data not found"
+					}
+				},
+				"summary": "Get Indikator Kinerja",
+				"tags": ["Layanan Kinerja"]
+			},
+			"patch": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"requestBody": {
+					"content": { "application/json": { "schema": { "type": "object" } } },
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/KinerjaRow" } }
+						},
+						"description": "Indikator kinerja berhasil diperbarui"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Data not found"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Update Indikator Kinerja",
+				"tags": ["Layanan Kinerja"]
+			}
+		}
+	},
+	"tags": [
+		{
+			"description": "Endpoints untuk indikator capaian mutu lingkungan hidup",
+			"name": "Layanan Kinerja"
+		}
+	]
+}

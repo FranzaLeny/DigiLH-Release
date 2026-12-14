@@ -1,0 +1,530 @@
+{
+	"components": {
+		"schemas": {
+			"ErrorResponse": {
+				"properties": { "error": { "type": "string" }, "message": { "type": "string" } },
+				"required": ["error", "message"],
+				"type": "object"
+			},
+			"Meta": {
+				"properties": {
+					"currentPage": { "type": "integer" },
+					"limit": { "type": "integer" },
+					"nextPage": { "type": ["integer", "null"] },
+					"prevPage": { "type": ["integer", "null"] },
+					"total": { "type": "integer" },
+					"totalPages": { "type": "integer" }
+				},
+				"required": ["total", "totalPages", "currentPage", "nextPage", "prevPage", "limit"],
+				"type": "object"
+			},
+			"SkpdDetail": {
+				"properties": {
+					"createdAt": { "format": "date-time", "type": "string" },
+					"createdBy": { "format": "uuid", "type": "string" },
+					"createdByUser": { "$ref": "#/components/schemas/UserBasic" },
+					"id": { "format": "uuid", "type": "string" },
+					"isDefault": { "type": "integer" },
+					"isSkpd": { "type": "integer" },
+					"kode": { "maxLength": 63, "type": "string" },
+					"nama": { "maxLength": 255, "type": "string" },
+					"singkatan": { "maxLength": 63, "type": ["string", "null"] },
+					"sipdBidurIds": { "items": { "type": "integer" }, "type": "array" },
+					"sipdDaerahId": { "type": ["integer", "null"] },
+					"sipdId": { "type": ["integer", "null"] },
+					"sipdKecamatanId": { "type": ["integer", "null"] },
+					"sipdSkpdId": { "type": ["integer", "null"] },
+					"skpd": {
+						"properties": { "kode": { "type": "string" }, "nama": { "type": "string" } },
+						"type": ["object", "null"]
+					},
+					"skpdId": { "format": "uuid", "type": ["string", "null"] },
+					"status": { "type": "integer" },
+					"subSkpd": {
+						"items": {
+							"properties": {
+								"id": { "format": "uuid", "type": "string" },
+								"kode": { "type": "string" },
+								"nama": { "type": "string" }
+							},
+							"type": "object"
+						},
+						"type": "array"
+					},
+					"updatedAt": { "format": "date-time", "type": "string" },
+					"updatedBy": { "format": "uuid", "type": "string" },
+					"updatedByUser": { "$ref": "#/components/schemas/UserBasic" }
+				},
+				"required": [
+					"id",
+					"kode",
+					"nama",
+					"isSkpd",
+					"status",
+					"isDefault",
+					"sipdBidurIds",
+					"createdBy",
+					"updatedBy",
+					"createdAt",
+					"updatedAt"
+				],
+				"type": "object"
+			},
+			"SkpdList": {
+				"properties": {
+					"createdBy": { "format": "uuid", "type": "string" },
+					"id": { "format": "uuid", "type": "string" },
+					"isDefault": { "type": "integer" },
+					"kode": { "maxLength": 63, "type": "string" },
+					"nama": { "maxLength": 255, "type": "string" },
+					"singkatan": { "maxLength": 63, "type": ["string", "null"] },
+					"skpd": {
+						"properties": { "kode": { "type": "string" }, "nama": { "type": "string" } },
+						"type": "object"
+					},
+					"skpdId": { "format": "uuid", "type": ["string", "null"] },
+					"status": { "type": "integer" }
+				},
+				"required": ["id", "kode", "nama", "status", "isDefault", "createdBy"],
+				"type": "object"
+			},
+			"SkpdRow": {
+				"properties": {
+					"createdAt": { "format": "date-time", "type": "string" },
+					"createdBy": { "format": "uuid", "type": "string" },
+					"id": { "format": "uuid", "type": "string" },
+					"isDefault": { "type": "integer" },
+					"isSkpd": { "type": "integer" },
+					"kode": { "maxLength": 63, "type": "string" },
+					"nama": { "maxLength": 255, "type": "string" },
+					"singkatan": { "maxLength": 63, "type": ["string", "null"] },
+					"sipdBidurIds": { "items": { "type": "integer" }, "type": "array" },
+					"sipdDaerahId": { "type": ["integer", "null"] },
+					"sipdId": { "type": ["integer", "null"] },
+					"sipdKecamatanId": { "type": ["integer", "null"] },
+					"sipdSkpdId": { "type": ["integer", "null"] },
+					"skpdId": { "format": "uuid", "type": ["string", "null"] },
+					"status": { "type": "integer" },
+					"updatedAt": { "format": "date-time", "type": "string" },
+					"updatedBy": { "format": "uuid", "type": "string" }
+				},
+				"required": [
+					"id",
+					"kode",
+					"nama",
+					"isSkpd",
+					"status",
+					"isDefault",
+					"sipdBidurIds",
+					"createdBy",
+					"updatedBy",
+					"createdAt",
+					"updatedAt"
+				],
+				"type": "object"
+			},
+			"UserBasic": {
+				"properties": { "name": { "type": "string" }, "username": { "type": ["string", "null"] } },
+				"required": ["name"],
+				"type": "object"
+			}
+		},
+		"securitySchemes": { "bearerAuth": { "bearerFormat": "JWT", "scheme": "bearer", "type": "http" } }
+	},
+	"info": {
+		"description": "Referensi API untuk Fitur Umum SKPD",
+		"title": "Umum SKPD API",
+		"version": "1.0.0"
+	},
+	"openapi": "3.1.0",
+	"paths": {
+		"/umum/skpd": {
+			"get": {
+				"description": "Retrieve a paginated list of SKPD (Satuan Kerja Perangkat Daerah) with filtering for hierarchical levels.",
+				"parameters": [
+					{ "in": "query", "name": "page", "schema": { "type": "integer" } },
+					{ "in": "query", "name": "limit", "schema": { "type": "integer" } },
+					{ "in": "query", "name": "search", "schema": { "type": "string" } },
+					{ "in": "query", "name": "skpdId", "schema": { "format": "uuid", "type": "string" } },
+					{ "in": "query", "name": "isDefault", "schema": { "type": "integer" } },
+					{
+						"in": "query",
+						"name": "status",
+						"schema": {
+							"oneOf": [{ "type": "integer" }, { "items": { "type": "integer" }, "type": "array" }]
+						}
+					},
+					{ "in": "query", "name": "isSkpd", "schema": { "type": "integer" } },
+					{ "in": "query", "name": "sort", "schema": { "type": "string" } }
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"items": { "items": { "$ref": "#/components/schemas/SkpdList" }, "type": "array" },
+										"meta": { "$ref": "#/components/schemas/Meta" }
+									},
+									"required": ["items", "meta"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "Paginated list of SKPD"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "List SKPD",
+				"tags": ["Umum SKPD"]
+			},
+			"post": {
+				"description": "Create a new SKPD organization entry within the system hierarchy.",
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"additionalProperties": false,
+								"properties": {
+									"isSkpd": { "default": 0, "type": "integer" },
+									"kode": { "maxLength": 63, "minLength": 1, "type": "string" },
+									"nama": { "maxLength": 255, "minLength": 1, "type": "string" },
+									"singkatan": { "maxLength": 63, "minLength": 1, "type": ["string", "null"] },
+									"skpdId": { "format": "uuid", "type": ["string", "null"] },
+									"status": { "default": 0, "type": "integer" }
+								},
+								"required": ["kode", "nama"],
+								"type": "object"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"201": {
+						"content": { "application/json": { "schema": { "$ref": "#/components/schemas/SkpdRow" } } },
+						"description": "SKPD created successfully"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Create SKPD",
+				"tags": ["Umum SKPD"]
+			}
+		},
+		"/umum/skpd/{id}": {
+			"delete": {
+				"description": "Permanently delete an SKPD organization entry from the system.",
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": { "deleted": { "type": "boolean" } },
+									"required": ["deleted"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "SKPD deleted successfully"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "SKPD not found"
+					},
+					"422": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Delete SKPD",
+				"tags": ["Umum SKPD"]
+			},
+			"get": {
+				"description": "Get full details of a specific SKPD, with optional inclusion of sub-SKPD units.",
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					},
+					{
+						"explode": true,
+						"in": "query",
+						"name": "include",
+						"schema": { "items": { "enum": ["subSkpd"], "type": "string" }, "type": "array" }
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/SkpdDetail" } }
+						},
+						"description": "SKPD details"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "SKPD not found"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Get SKPD",
+				"tags": ["Umum SKPD"]
+			},
+			"patch": {
+				"description": "Update existing SKPD information. Only provided fields will be modified.",
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"oneOf": [
+									{
+										"additionalProperties": false,
+										"properties": { "status": { "type": "integer" } },
+										"required": ["status"],
+										"type": "object"
+									},
+									{
+										"additionalProperties": false,
+										"minProperties": 1,
+										"properties": {
+											"isSkpd": { "type": "integer" },
+											"kode": { "maxLength": 63, "minLength": 1, "type": "string" },
+											"nama": { "maxLength": 255, "minLength": 1, "type": "string" },
+											"singkatan": { "maxLength": 63, "minLength": 1, "type": ["string", "null"] },
+											"skpdId": { "format": "uuid", "type": ["string", "null"] }
+										},
+										"type": "object"
+									}
+								]
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": { "application/json": { "schema": { "$ref": "#/components/schemas/SkpdRow" } } },
+						"description": "SKPD updated successfully"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "SKPD not found"
+					},
+					"422": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Update SKPD",
+				"tags": ["Umum SKPD"]
+			}
+		},
+		"/umum/skpd/{id}/default": {
+			"patch": {
+				"description": "Set a specific SKPD as the default.",
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"responses": {
+					"200": {
+						"content": { "application/json": { "schema": { "$ref": "#/components/schemas/SkpdRow" } } },
+						"description": "SKPD set as default successfully"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "SKPD not found"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Update Default SKPD",
+				"tags": ["Umum SKPD"]
+			}
+		},
+		"/umum/skpd/count": {
+			"get": {
+				"parameters": [
+					{ "in": "query", "name": "search", "schema": { "type": "string" } },
+					{ "in": "query", "name": "skpdId", "schema": { "format": "uuid", "type": "string" } },
+					{ "in": "query", "name": "isDefault", "schema": { "type": "integer" } },
+					{
+						"in": "query",
+						"name": "status",
+						"schema": {
+							"oneOf": [{ "type": "integer" }, { "items": { "type": "integer" }, "type": "array" }]
+						}
+					},
+					{ "in": "query", "name": "isSkpd", "schema": { "type": "integer" } }
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": { "count": { "type": "integer" } },
+									"required": ["count"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "Total number of SKPD"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Count SKPD",
+				"tags": ["Umum SKPD"]
+			}
+		},
+		"/umum/skpd/default": {
+			"get": {
+				"description": "Get the SKPD currently set as default.",
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"allOf": [
+										{ "$ref": "#/components/schemas/SkpdDetail" },
+										{
+											"properties": {
+												"skpd": {
+													"properties": { "kode": { "type": "string" }, "nama": { "type": "string" } },
+													"type": ["object", "null"]
+												}
+											},
+											"type": "object"
+										}
+									]
+								}
+							}
+						},
+						"description": "Default SKPD details"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Default SKPD not found"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Get Default SKPD",
+				"tags": ["Umum SKPD"]
+			}
+		}
+	},
+	"tags": [{ "description": "Endpoints manajemen SKPD", "name": "Umum SKPD" }]
+}

@@ -1,0 +1,327 @@
+{
+	"components": {
+		"schemas": {
+			"ErrorResponse": {
+				"properties": { "error": { "type": "string" }, "message": { "type": "string" } },
+				"required": ["error", "message"],
+				"type": "object"
+			},
+			"Meta": {
+				"properties": {
+					"currentPage": { "type": "integer" },
+					"limit": { "type": "integer" },
+					"nextPage": { "type": ["integer", "null"] },
+					"prevPage": { "type": ["integer", "null"] },
+					"total": { "type": "integer" },
+					"totalPages": { "type": "integer" }
+				},
+				"required": ["total", "totalPages", "currentPage", "nextPage", "prevPage", "limit"],
+				"type": "object"
+			},
+			"SatuanDetail": {
+				"allOf": [
+					{ "$ref": "#/components/schemas/SatuanRow" },
+					{
+						"properties": {
+							"createdByUser": { "$ref": "#/components/schemas/UserBasic" },
+							"updatedByUser": { "$ref": "#/components/schemas/UserBasic" }
+						},
+						"required": ["createdByUser", "updatedByUser"],
+						"type": "object"
+					}
+				]
+			},
+			"SatuanList": {
+				"properties": {
+					"id": { "format": "uuid", "type": "string" },
+					"namaSatuan": { "maxLength": 255, "type": "string" },
+					"sipdId": { "type": ["integer", "null"] },
+					"status": { "type": "integer" }
+				},
+				"required": ["id", "namaSatuan", "status"],
+				"type": "object"
+			},
+			"SatuanRow": {
+				"properties": {
+					"createdAt": { "format": "date-time", "type": "string" },
+					"createdBy": { "format": "uuid", "type": "string" },
+					"id": { "format": "uuid", "type": "string" },
+					"namaSatuan": { "maxLength": 255, "type": "string" },
+					"sipdId": { "type": ["integer", "null"] },
+					"status": { "type": "integer" },
+					"updatedAt": { "format": "date-time", "type": "string" },
+					"updatedBy": { "format": "uuid", "type": "string" }
+				},
+				"required": ["id", "namaSatuan", "status", "createdAt", "updatedAt", "createdBy", "updatedBy"],
+				"type": "object"
+			},
+			"UserBasic": {
+				"properties": { "name": { "type": "string" }, "username": { "type": ["string", "null"] } },
+				"required": ["name"],
+				"type": "object"
+			}
+		},
+		"securitySchemes": { "bearerAuth": { "bearerFormat": "JWT", "scheme": "bearer", "type": "http" } }
+	},
+	"info": {
+		"description": "Referensi API untuk Fitur Satuan Perencanaan",
+		"title": "Satuan Perencanaan API",
+		"version": "1.0.0"
+	},
+	"openapi": "3.1.0",
+	"paths": {
+		"/perencanaan/satuan": {
+			"get": {
+				"parameters": [
+					{ "in": "query", "name": "page", "schema": { "type": "integer" } },
+					{ "in": "query", "name": "limit", "schema": { "type": "integer" } },
+					{ "in": "query", "name": "search", "schema": { "type": "string" } },
+					{ "in": "query", "name": "status", "schema": { "type": "integer" } }
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"items": { "items": { "$ref": "#/components/schemas/SatuanList" }, "type": "array" },
+										"meta": { "$ref": "#/components/schemas/Meta" }
+									},
+									"required": ["items", "meta"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "Paginated list of Satuan Perencanaan"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "List Satuan",
+				"tags": ["Satuan"]
+			},
+			"post": {
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"properties": {
+									"namaSatuan": { "maxLength": 255, "minLength": 1, "type": "string" },
+									"sipdId": { "type": ["integer", "null"] }
+								},
+								"required": ["namaSatuan"],
+								"type": "object"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"201": {
+						"content": { "application/json": { "schema": { "$ref": "#/components/schemas/SatuanRow" } } },
+						"description": "Satuan Perencanaan created successfully"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Create Satuan",
+				"tags": ["Satuan"]
+			}
+		},
+		"/perencanaan/satuan/{id}": {
+			"delete": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": { "deleted": { "type": "boolean" } },
+									"required": ["deleted"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "Satuan Perencanaan deleted successfully"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Satuan Perencanaan not found"
+					},
+					"422": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Data locked error"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Delete Satuan",
+				"tags": ["Satuan"]
+			},
+			"get": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/SatuanDetail" } }
+						},
+						"description": "Satuan Perencanaan details"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Satuan Perencanaan not found"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Get Satuan",
+				"tags": ["Satuan"]
+			},
+			"patch": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"oneOf": [
+									{
+										"properties": { "status": { "type": "integer" } },
+										"required": ["status"],
+										"type": "object"
+									},
+									{
+										"minProperties": 1,
+										"properties": {
+											"namaSatuan": { "maxLength": 255, "minLength": 1, "type": "string" },
+											"sipdId": { "type": ["integer", "null"] }
+										},
+										"type": "object"
+									}
+								]
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": { "application/json": { "schema": { "$ref": "#/components/schemas/SatuanRow" } } },
+						"description": "Satuan Perencanaan updated successfully"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Satuan Perencanaan not found"
+					},
+					"422": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Data locked error"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Update Satuan",
+				"tags": ["Satuan"]
+			}
+		},
+		"/perencanaan/satuan/count": {
+			"get": {
+				"parameters": [
+					{ "in": "query", "name": "search", "schema": { "type": "string" } },
+					{ "in": "query", "name": "status", "schema": { "type": "integer" } }
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": { "count": { "type": "integer" } },
+									"required": ["count"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "Total count of Satuan Perencanaan"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Count Satuan",
+				"tags": ["Satuan"]
+			}
+		}
+	},
+	"tags": [{ "description": "Satuan Perencanaan", "name": "Satuan" }]
+}

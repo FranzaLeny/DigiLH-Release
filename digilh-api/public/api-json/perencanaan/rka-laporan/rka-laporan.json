@@ -1,0 +1,304 @@
+{
+	"components": {
+		"schemas": {
+			"ErrorResponse": {
+				"properties": { "error": { "type": "string" }, "message": { "type": "string" } },
+				"required": ["error", "message"],
+				"type": "object"
+			},
+			"LaporanBlSubGiatResponse": {
+				"items": {
+					"properties": {
+						"jadwal": {
+							"properties": {
+								"id": { "format": "uuid", "type": "string" },
+								"isActive": { "type": "integer" },
+								"isLocked": { "type": "integer" },
+								"isPerubahan": { "type": "integer" },
+								"jadwalMurni": {
+									"properties": {
+										"id": { "format": "uuid", "type": "string" },
+										"namaSubTahap": { "type": "string" }
+									},
+									"required": ["id", "namaSubTahap"],
+									"type": ["object", "null"]
+								},
+								"namaJadwalMurni": { "type": "string" },
+								"namaSubTahap": { "type": "string" },
+								"tahun": { "type": "integer" },
+								"waktuSelesai": { "type": "string" }
+							},
+							"required": [
+								"id",
+								"isLocked",
+								"tahun",
+								"isActive",
+								"isPerubahan",
+								"namaJadwalMurni",
+								"waktuSelesai",
+								"namaSubTahap",
+								"jadwalMurni"
+							],
+							"type": "object"
+						},
+						"rincian": {
+							"items": {
+								"properties": {
+									"group": { "type": "integer" },
+									"hargaSatuan": { "type": "number" },
+									"hargaSatuanMurni": { "type": "number" },
+									"isDeleted": { "type": "boolean" },
+									"kode": { "type": "string" },
+									"koefisien": { "type": "string" },
+									"koefisienMurni": { "type": "string" },
+									"namaDana": { "type": "string" },
+									"noUrut": { "type": "integer" },
+									"pajak": { "type": "number" },
+									"pajakMurni": { "type": "number" },
+									"satuan": { "items": { "type": "string" }, "type": "array" },
+									"satuanMurni": { "items": { "type": "string" }, "type": "array" },
+									"selisih": { "type": "number" },
+									"spek": { "type": "string" },
+									"totalHarga": { "type": "number" },
+									"totalHargaMurni": { "type": "number" },
+									"uraian": { "type": "string" },
+									"volume": { "items": { "type": "number" }, "type": "array" },
+									"volumeMurni": { "items": { "type": "number" }, "type": "array" }
+								},
+								"required": [
+									"noUrut",
+									"uraian",
+									"group",
+									"totalHarga",
+									"totalHargaMurni",
+									"selisih",
+									"isDeleted"
+								],
+								"type": "object"
+							},
+							"type": "array"
+						},
+						"skpd": {
+							"properties": {
+								"subSkpd": {
+									"properties": {
+										"idSkpd": { "type": ["integer", "null"] },
+										"idUnit": { "type": ["integer", "null"] },
+										"isProp": { "type": "integer" },
+										"isSkpd": { "type": "integer" },
+										"kodeSkpd": { "type": "string" },
+										"kodeUnit": { "type": "string" },
+										"namaJabatanKepala": { "type": ["string", "null"] },
+										"namaKepala": { "type": ["string", "null"] },
+										"namaSkpd": { "type": "string" },
+										"nipKepala": { "type": ["string", "null"] },
+										"pangkatKepala": { "type": ["string", "null"] },
+										"tahun": { "type": "integer" }
+									},
+									"required": ["namaSkpd", "kodeSkpd", "kodeUnit", "isSkpd", "isProp", "tahun"],
+									"type": ["object", "null"]
+								},
+								"tapd": {
+									"items": {
+										"properties": {
+											"id": { "format": "uuid", "type": "string" },
+											"jabatan": { "type": "string" },
+											"nama": { "type": "string" },
+											"nip": { "type": "string" }
+										},
+										"required": ["id", "nip", "nama", "jabatan"],
+										"type": "object"
+									},
+									"type": "array"
+								},
+								"unit": {
+									"properties": {
+										"idSkpd": { "type": ["integer", "null"] },
+										"idUnit": { "type": ["integer", "null"] },
+										"isProp": { "type": "integer" },
+										"isSkpd": { "type": "integer" },
+										"kodeSkpd": { "type": "string" },
+										"kodeUnit": { "type": "string" },
+										"namaJabatanKepala": { "type": ["string", "null"] },
+										"namaKepala": { "type": ["string", "null"] },
+										"namaSkpd": { "type": "string" },
+										"nipKepala": { "type": ["string", "null"] },
+										"pangkatKepala: ": { "type": ["string", "null"] },
+										"tahun": { "type": "integer" }
+									},
+									"required": ["namaSkpd", "kodeSkpd", "kodeUnit", "isSkpd", "isProp", "tahun"],
+									"type": ["object", "null"]
+								}
+							},
+							"required": ["unit", "subSkpd", "tapd"],
+							"type": "object"
+						},
+						"subKegiatan": {
+							"properties": {
+								"capaianBlGiat": { "items": { "type": "object" }, "type": "array" },
+								"capaianBlGiatMurni": { "items": { "type": "object" }, "type": "array" },
+								"danaBlSubGiat": { "items": { "type": "object" }, "type": "array" },
+								"hasilBlGiat": { "items": { "type": "object" }, "type": "array" },
+								"hasilBlGiatMurni": { "items": { "type": "object" }, "type": "array" },
+								"id": { "format": "uuid", "type": "string" },
+								"jadwalAnggaranId": { "format": "uuid", "type": "string" },
+								"jadwalAnggaranMurniId": { "format": "uuid", "type": ["string", "null"] },
+								"kodeBidangUrusan": { "type": "string" },
+								"kodeGiat": { "type": "string" },
+								"kodeProgram": { "type": "string" },
+								"kodeSkpd": { "type": "string" },
+								"kodeSubGiat": { "type": "string" },
+								"kodeSubSkpd": { "type": ["string", "null"] },
+								"kodeUrusan": { "type": "string" },
+								"lokasiBlSubGiat": { "items": { "type": "object" }, "type": "array" },
+								"namaBidangUrusan": { "type": "string" },
+								"namaGiat": { "type": "string" },
+								"namaProgram": { "type": "string" },
+								"namaSkpd": { "type": "string" },
+								"namaSubGiat": { "type": "string" },
+								"namaSubSkpd": { "type": ["string", "null"] },
+								"namaUrusan": { "type": "string" },
+								"outputBlGiat": { "items": { "type": "object" }, "type": "array" },
+								"outputBlGiatMurni": { "items": { "type": "object" }, "type": "array" },
+								"outputBlSubGiat": { "items": { "type": "object" }, "type": "array" },
+								"outputBlSubGiatMurni": { "items": { "type": "object" }, "type": "array" },
+								"pagu": { "type": "integer" },
+								"paguIndikatif": { "type": "integer" },
+								"paguMurni": { "type": "integer" },
+								"paguNDepan": { "type": "integer" },
+								"paguNLalu": { "type": "integer" },
+								"sasaran": { "type": "string" },
+								"sasaranMurni": { "type": "string" },
+								"sipdSkpdId": { "type": ["integer", "null"] },
+								"sipdSubBlId": { "type": ["integer", "null"] },
+								"tagBlSubGiat": { "items": { "type": "object" }, "type": "array" },
+								"tagBlSubGiatMurni": { "items": { "type": "object" }, "type": "array" },
+								"tahun": { "type": "integer" },
+								"waktuAkhir": { "type": "integer" },
+								"waktuAwal": { "type": "integer" }
+							},
+							"required": [
+								"id",
+								"kodeUrusan",
+								"namaUrusan",
+								"kodeBidangUrusan",
+								"namaBidangUrusan",
+								"kodeSkpd",
+								"namaSkpd",
+								"kodeProgram",
+								"namaProgram",
+								"kodeGiat",
+								"namaGiat",
+								"kodeSubGiat",
+								"namaSubGiat",
+								"waktuAwal",
+								"waktuAkhir",
+								"paguNLalu",
+								"paguIndikatif",
+								"paguNDepan",
+								"paguMurni",
+								"pagu",
+								"tahun",
+								"sasaran",
+								"sasaranMurni",
+								"jadwalAnggaranId"
+							],
+							"type": "object"
+						}
+					},
+					"required": ["rincian", "subKegiatan", "jadwal", "skpd"],
+					"type": "object"
+				},
+				"type": "array"
+			}
+		},
+		"securitySchemes": { "bearerAuth": { "bearerFormat": "JWT", "scheme": "bearer", "type": "http" } }
+	},
+	"info": {
+		"description": "API Reference for RKA reports in government planning.",
+		"title": "Perencanaan Rka Laporan API",
+		"version": "1.0.0"
+	},
+	"openapi": "3.1.0",
+	"paths": {
+		"/perencanaan/rka/laporan/sub-giat": {
+			"get": {
+				"parameters": [
+					{
+						"description": "RKA Sub Kegiatan UUID",
+						"in": "query",
+						"name": "rkaSubGiatId",
+						"required": false,
+						"schema": { "format": "uuid", "type": "string" }
+					},
+					{
+						"description": "RKA SKPD UUID",
+						"in": "query",
+						"name": "rkaSkpdId",
+						"required": false,
+						"schema": { "format": "uuid", "type": "string" }
+					},
+					{
+						"description": "SKPD UUID",
+						"in": "query",
+						"name": "skpdId",
+						"required": false,
+						"schema": { "format": "uuid", "type": "string" }
+					},
+					{
+						"description": "Jadwal UUID",
+						"in": "query",
+						"name": "jadwalId",
+						"required": false,
+						"schema": { "format": "uuid", "type": "string" }
+					},
+					{
+						"description": "Jadwal Murni UUID",
+						"in": "query",
+						"name": "jadwalMurniId",
+						"required": false,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/LaporanBlSubGiatResponse" } }
+						},
+						"description": "Successful operation, returns hierarchical report data"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					},
+					"500": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Internal server error"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Get Laporan Belanja Sub Kegiatan (Rinci BL)",
+				"tags": ["Perencanaan Rka Laporan"]
+			}
+		}
+	},
+	"tags": [
+		{ "description": "Endpoints related to RKA report generation", "name": "Perencanaan Rka Laporan" }
+	]
+}

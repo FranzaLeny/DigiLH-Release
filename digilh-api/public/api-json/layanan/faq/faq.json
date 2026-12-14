@@ -1,0 +1,260 @@
+{
+	"components": {
+		"schemas": {
+			"ErrorResponse": {
+				"properties": { "error": { "type": "string" }, "message": { "type": "string" } },
+				"required": ["error", "message"],
+				"type": "object"
+			},
+			"FaqInput": {
+				"properties": {
+					"jawaban": { "type": "string" },
+					"kategori": { "type": "string" },
+					"pertanyaan": { "type": "string" },
+					"status": { "type": "integer" },
+					"urutan": { "type": "integer" }
+				},
+				"required": ["pertanyaan", "jawaban"],
+				"type": "object"
+			},
+			"FaqRow": {
+				"properties": {
+					"createdAt": { "format": "date-time", "type": "string" },
+					"createdBy": { "format": "uuid", "type": ["string", "null"] },
+					"id": { "format": "uuid", "type": "string" },
+					"jawaban": { "type": "string" },
+					"kategori": { "type": "string" },
+					"pertanyaan": { "type": "string" },
+					"status": { "type": "integer" },
+					"updatedAt": { "format": "date-time", "type": "string" },
+					"updatedBy": { "format": "uuid", "type": ["string", "null"] },
+					"urutan": { "type": "integer" }
+				},
+				"required": [
+					"id",
+					"kategori",
+					"pertanyaan",
+					"jawaban",
+					"urutan",
+					"status",
+					"createdAt",
+					"updatedAt"
+				],
+				"type": "object"
+			},
+			"Meta": {
+				"properties": {
+					"currentPage": { "type": "integer" },
+					"limit": { "type": "integer" },
+					"nextPage": { "type": ["integer", "null"] },
+					"prevPage": { "type": ["integer", "null"] },
+					"total": { "type": "integer" },
+					"totalPages": { "type": "integer" }
+				},
+				"required": ["total", "totalPages", "currentPage", "nextPage", "prevPage", "limit"],
+				"type": "object"
+			}
+		}
+	},
+	"paths": {
+		"/layanan/faq": {
+			"get": {
+				"parameters": [
+					{ "in": "query", "name": "page", "required": false, "schema": { "type": "integer" } },
+					{ "in": "query", "name": "limit", "required": false, "schema": { "type": "integer" } },
+					{ "in": "query", "name": "search", "required": false, "schema": { "type": "string" } },
+					{ "in": "query", "name": "kategori", "required": false, "schema": { "type": "string" } },
+					{ "in": "query", "name": "status", "required": false, "schema": { "type": "integer" } }
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"items": { "items": { "$ref": "#/components/schemas/FaqRow" }, "type": "array" },
+										"meta": { "$ref": "#/components/schemas/Meta" }
+									},
+									"required": ["items", "meta"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "Daftar FAQ"
+					}
+				},
+				"summary": "List FAQ",
+				"tags": ["Layanan FAQ"]
+			},
+			"post": {
+				"requestBody": {
+					"content": { "application/json": { "schema": { "$ref": "#/components/schemas/FaqInput" } } },
+					"required": true
+				},
+				"responses": {
+					"201": {
+						"content": { "application/json": { "schema": { "$ref": "#/components/schemas/FaqRow" } } },
+						"description": "FAQ berhasil dibuat"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Create FAQ",
+				"tags": ["Layanan FAQ"]
+			}
+		},
+		"/layanan/faq/{id}": {
+			"delete": {
+				"parameters": [
+					{
+						"format": "uuid",
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "type": "string" }
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": { "deleted": { "type": "boolean" } },
+									"required": ["deleted"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "FAQ berhasil dihapus"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Data not found"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Delete FAQ",
+				"tags": ["Layanan FAQ"]
+			},
+			"get": {
+				"parameters": [
+					{
+						"format": "uuid",
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "type": "string" }
+					}
+				],
+				"responses": {
+					"200": {
+						"content": { "application/json": { "schema": { "$ref": "#/components/schemas/FaqRow" } } },
+						"description": "Detail FAQ berdasarkan ID"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Data not found"
+					}
+				},
+				"summary": "Get FAQ by ID",
+				"tags": ["Layanan FAQ"]
+			},
+			"patch": {
+				"parameters": [
+					{
+						"format": "uuid",
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "type": "string" }
+					}
+				],
+				"requestBody": {
+					"content": { "application/json": { "schema": { "$ref": "#/components/schemas/FaqInput" } } },
+					"required": false
+				},
+				"responses": {
+					"200": {
+						"content": { "application/json": { "schema": { "$ref": "#/components/schemas/FaqRow" } } },
+						"description": "FAQ berhasil diperbarui"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Data not found"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Update FAQ",
+				"tags": ["Layanan FAQ"]
+			}
+		}
+	},
+	"tags": [
+		{ "description": "Endpoints untuk pusat bantuan dan tanya jawab FAQ", "name": "Layanan FAQ" }
+	]
+}

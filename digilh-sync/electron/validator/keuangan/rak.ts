@@ -1,0 +1,52 @@
+import * as z from 'zod';
+
+export const SyncRakSchema = z.object({
+	tahun: z.number().check(z.int32(), z.positive()),
+	daerahId: z.uuidv7(),
+	sipdId: z.number().check(z.int32()),
+	sipdAkunId: z.number().check(z.int32()).nullish(),
+	sipdDanaId: z.number().check(z.int32()).nullish(),
+	namaDana: z.string().check(z.trim(), z.maxLength(255)).nullish(),
+	kodeAkun: z.string().check(z.trim(), z.maxLength(127)),
+	kodeUrusan: z.string().check(z.trim(), z.maxLength(127)),
+	kodeBidangUrusan: z.string().check(z.trim(), z.maxLength(127)),
+	kodeGiat: z.string().check(z.trim(), z.maxLength(127)),
+	kodeProgram: z.string().check(z.trim(), z.maxLength(127)),
+	kodeSkpd: z.string().check(z.trim(), z.maxLength(127)),
+	kodeSubGiat: z.string().check(z.trim(), z.maxLength(127)),
+	kodeSubSkpd: z.string().check(z.trim(), z.maxLength(127)),
+	namaAkun: z.string().check(z.trim(), z.maxLength(511)),
+	namaUrusan: z.string().check(z.trim(), z.maxLength(511)),
+	namaBidangUrusan: z.string().check(z.trim(), z.maxLength(511)),
+	namaGiat: z.string().check(z.trim(), z.maxLength(511)),
+	namaProgram: z.string().check(z.trim(), z.maxLength(511)),
+	namaSkpd: z.string().check(z.trim(), z.maxLength(511)),
+	namaSubGiat: z.string().check(z.trim(), z.maxLength(511)),
+	namaSubSkpd: z.string().check(z.trim(), z.maxLength(511)),
+	nilai: z.number().default(0),
+	nilaiRak: z.number().default(0),
+	rak: z.array(z.number()).default([]),
+	skpdId: z.uuidv7(),
+	subSkpdId: z.uuidv7(),
+	subGiatId: z.uuidv7(),
+	rkaSubGiatId: z.uuidv7(),
+	rkaSubGiatAktifId: z.uuidv7(),
+	jadwalId: z.uuidv7(),
+	akunId: z.uuidv7(),
+	danaId: z.uuidv7().nullish()
+});
+
+export const SyncRakSkpdSchema = z.object({
+	daerahId: z.uuidv7(),
+	skpdId: z.uuidv7(),
+	jadwalId: z.uuidv7(),
+	kodeSkpd: z.string().check(z.trim(), z.minLength(1), z.maxLength(127)),
+	namaSkpd: z.string().check(z.trim(), z.minLength(1), z.maxLength(511)),
+	nilai: z.number().default(0),
+	nilaiRak: z.number().default(0),
+	status: z.number().check(z.int32()).default(0),
+	tahun: z.number().check(z.int32(), z.positive()),
+	sipdJadwalId: z.number().check(z.int32()).nullish(),
+	sipdDaerahId: z.number().check(z.int32()).nullish(),
+	sipdSkpdId: z.number().check(z.int32()).nullish()
+});

@@ -1,0 +1,1 @@
+ALTER TABLE "dt_auth_user" ADD COLUMN "must_change_password" boolean DEFAULT false NOT NULL;

@@ -1,0 +1,347 @@
+{
+	"components": {
+		"schemas": {
+			"ErrorResponse": {
+				"properties": { "error": { "type": "string" }, "message": { "type": "string" } },
+				"required": ["error", "message"],
+				"type": "object"
+			},
+			"Meta": {
+				"properties": {
+					"currentPage": { "type": "integer" },
+					"limit": { "type": "integer" },
+					"nextPage": { "type": ["integer", "null"] },
+					"prevPage": { "type": ["integer", "null"] },
+					"total": { "type": "integer" },
+					"totalPages": { "type": "integer" }
+				},
+				"required": ["total", "totalPages", "currentPage", "nextPage", "prevPage", "limit"],
+				"type": "object"
+			},
+			"PangkatGolonganDetail": {
+				"allOf": [
+					{ "$ref": "#/components/schemas/PangkatGolonganRow" },
+					{
+						"properties": {
+							"createdByUser": { "$ref": "#/components/schemas/UserBasic" },
+							"updatedByUser": { "$ref": "#/components/schemas/UserBasic" }
+						},
+						"type": "object"
+					}
+				]
+			},
+			"PangkatGolonganList": {
+				"properties": {
+					"createdBy": { "format": "uuid", "type": "string" },
+					"golongan": { "maxLength": 63, "type": "string" },
+					"keterangan": { "maxLength": 255, "type": ["string", "null"] },
+					"kode": { "maxLength": 15, "type": "string" },
+					"pangkat": { "maxLength": 63, "type": ["string", "null"] },
+					"ruang": { "maxLength": 63, "type": ["string", "null"] },
+					"status": { "type": "integer" }
+				},
+				"required": ["kode", "golongan", "status"],
+				"type": "object"
+			},
+			"PangkatGolonganRow": {
+				"properties": {
+					"createdAt": { "format": "date-time", "type": "string" },
+					"createdBy": { "format": "uuid", "type": "string" },
+					"golongan": { "maxLength": 63, "type": "string" },
+					"keterangan": { "maxLength": 255, "type": ["string", "null"] },
+					"kode": { "maxLength": 15, "type": "string" },
+					"pangkat": { "maxLength": 63, "type": ["string", "null"] },
+					"ruang": { "maxLength": 63, "type": ["string", "null"] },
+					"status": { "type": "integer" },
+					"updatedAt": { "format": "date-time", "type": "string" },
+					"updatedBy": { "format": "uuid", "type": "string" }
+				},
+				"required": ["kode", "golongan", "status", "createdAt", "updatedAt"],
+				"type": "object"
+			},
+			"UserBasic": {
+				"properties": { "name": { "type": "string" }, "username": { "type": ["string", "null"] } },
+				"required": ["name"],
+				"type": "object"
+			}
+		},
+		"securitySchemes": { "bearerAuth": { "bearerFormat": "JWT", "scheme": "bearer", "type": "http" } }
+	},
+	"info": {
+		"description": "Referensi API untuk Fitur Umum Pangkat Golongan",
+		"title": "Umum Pangkat Golongan API",
+		"version": "1.0.0"
+	},
+	"openapi": "3.1.0",
+	"paths": {
+		"/umum/pangkat-golongan": {
+			"get": {
+				"description": "Retrieve a paginated list of Pangkat Golongan (rank and grade) for civil servants.",
+				"parameters": [
+					{ "in": "query", "name": "page", "schema": { "type": "integer" } },
+					{ "in": "query", "name": "limit", "schema": { "type": "integer" } },
+					{
+						"in": "query",
+						"name": "status",
+						"schema": { "items": { "type": "integer" }, "type": ["integer", "array"] }
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"items": {
+											"items": { "$ref": "#/components/schemas/PangkatGolonganList" },
+											"type": "array"
+										},
+										"meta": { "$ref": "#/components/schemas/Meta" }
+									},
+									"required": ["items", "meta"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "Paginated list of Pangkat Golongan"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "List Pangkat Golongan",
+				"tags": ["Umum Pangkat Golongan"]
+			},
+			"post": {
+				"description": "Create a new Pangkat Golongan entry to define official rank classifications.",
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"additionalProperties": false,
+								"properties": {
+									"golongan": { "maxLength": 63, "minLength": 1, "type": "string" },
+									"keterangan": { "maxLength": 255, "minLength": 1, "type": ["string", "null"] },
+									"kode": { "maxLength": 15, "minLength": 1, "type": "string" },
+									"pangkat": { "maxLength": 63, "minLength": 1, "type": ["string", "null"] },
+									"ruang": { "maxLength": 63, "minLength": 1, "type": ["string", "null"] },
+									"status": { "default": 1, "type": "integer" }
+								},
+								"required": ["kode", "golongan"],
+								"type": "object"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"201": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/PangkatGolonganRow" } }
+						},
+						"description": "Pangkat Golongan created successfully"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Create Pangkat Golongan",
+				"tags": ["Umum Pangkat Golongan"]
+			}
+		},
+		"/umum/pangkat-golongan/{kode}": {
+			"delete": {
+				"description": "Permanently delete a Pangkat Golongan entry from the system.",
+				"parameters": [
+					{ "in": "path", "name": "kode", "required": true, "schema": { "type": "string" } }
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": { "deleted": { "type": "boolean" } },
+									"required": ["deleted"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "Pangkat Golongan deleted successfully"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Pangkat Golongan not found"
+					},
+					"422": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Delete Pangkat Golongan",
+				"tags": ["Umum Pangkat Golongan"]
+			},
+			"get": {
+				"description": "Get full details of a specific Pangkat Golongan by its code.",
+				"parameters": [
+					{ "in": "path", "name": "kode", "required": true, "schema": { "type": "string" } }
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/PangkatGolonganDetail" } }
+						},
+						"description": "Pangkat Golongan details"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Pangkat Golongan not found"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Get Pangkat Golongan",
+				"tags": ["Umum Pangkat Golongan"]
+			},
+			"patch": {
+				"description": "Update existing Pangkat Golongan data. Only provided fields will be modified.",
+				"parameters": [
+					{ "in": "path", "name": "kode", "required": true, "schema": { "type": "string" } }
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"oneOf": [
+									{
+										"additionalProperties": false,
+										"properties": { "status": { "type": "integer" } },
+										"required": ["status"],
+										"type": "object"
+									},
+									{
+										"additionalProperties": false,
+										"minProperties": 1,
+										"properties": {
+											"golongan": { "maxLength": 63, "minLength": 1, "type": "string" },
+											"keterangan": { "maxLength": 255, "minLength": 1, "type": ["string", "null"] },
+											"kode": { "maxLength": 15, "minLength": 1, "type": "string" },
+											"pangkat": { "maxLength": 63, "minLength": 1, "type": ["string", "null"] },
+											"ruang": { "maxLength": 63, "minLength": 1, "type": ["string", "null"] }
+										},
+										"type": "object"
+									}
+								]
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/PangkatGolonganRow" } }
+						},
+						"description": "Pangkat Golongan updated successfully"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Pangkat Golongan not found"
+					},
+					"422": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Update Pangkat Golongan",
+				"tags": ["Umum Pangkat Golongan"]
+			}
+		},
+		"/umum/pangkat-golongan/count": {
+			"get": {
+				"parameters": [
+					{ "in": "query", "name": "search", "schema": { "type": "string" } },
+					{
+						"in": "query",
+						"name": "status",
+						"schema": { "items": { "type": "integer" }, "type": ["integer", "array"] }
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": { "count": { "type": "integer" } },
+									"required": ["count"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "Total number of Pangkat Golongan"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Count Pangkat Golongan",
+				"tags": ["Umum Pangkat Golongan"]
+			}
+		}
+	},
+	"tags": [
+		{ "description": "Endpoints manajemen pangkat dan golongan", "name": "Umum Pangkat Golongan" }
+	]
+}

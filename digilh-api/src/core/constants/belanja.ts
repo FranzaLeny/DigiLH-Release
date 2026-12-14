@@ -1,0 +1,17 @@
+export const JENIS_BL_VALUES = [
+	'BTL-GAJI',
+	'BARJAS-MODAL',
+	'BUNGA',
+	'SUBSIDI',
+	'HIBAH-BRG',
+	'HIBAH',
+	'BANSOS-BRG',
+	'BANSOS',
+	'BAGI-HASIL',
+	'BANKEU',
+	'BANKEU-KHUSUS',
+	'BTT',
+	'BOS',
+	'BLUD',
+	'TANAH'
+] as const;

@@ -1,0 +1,711 @@
+{
+	"components": {
+		"schemas": {
+			"ErrorResponse": {
+				"properties": { "error": { "type": "string" }, "message": { "type": "string" } },
+				"required": ["error", "message"],
+				"type": "object"
+			},
+			"LabPengujianDeleteResponse": {
+				"properties": { "deleted": { "type": "boolean" } },
+				"required": ["deleted"],
+				"type": "object"
+			},
+			"LabPengujianDetail": {
+				"allOf": [
+					{ "$ref": "#/components/schemas/LabPengujianRow" },
+					{
+						"properties": {
+							"detail": {
+								"items": { "$ref": "#/components/schemas/LabPengujianDetailRow" },
+								"type": "array"
+							},
+							"nomor": { "type": ["string", "null"] },
+							"parameterPengujian": { "type": "string" },
+							"penomoran": {
+								"properties": {
+									"format": { "type": "string" },
+									"id": { "format": "uuid", "type": "string" },
+									"nama": { "type": "string" }
+								},
+								"type": ["object", "null"]
+							},
+							"permohonan": {
+								"properties": {
+									"id": { "format": "uuid", "type": "string" },
+									"namaPelanggan": { "type": "string" },
+									"nomorRegister": { "type": "string" }
+								},
+								"type": ["object", "null"]
+							},
+							"titikPantau": {
+								"properties": {
+									"id": { "format": "uuid", "type": "string" },
+									"kode": { "type": "string" },
+									"nama": { "type": "string" },
+									"wadahAirId": { "format": "uuid", "type": "string" }
+								},
+								"type": "object"
+							}
+						},
+						"required": ["detail", "parameterPengujian", "titikPantau"],
+						"type": "object"
+					}
+				]
+			},
+			"LabPengujianDetailInput": {
+				"properties": {
+					"bakuMutu": { "type": ["string", "null"] },
+					"bakuMutuId": { "format": "uuid", "type": ["string", "null"] },
+					"hasil": { "type": ["string", "null"] },
+					"jenisRumus": { "enum": ["do", "linear", "range", "none"], "type": ["string", "null"] },
+					"kelompokParameter": { "type": "string" },
+					"keterangan": { "type": ["string", "null"] },
+					"metode": { "type": "string" },
+					"metodeId": { "format": "uuid", "type": "string" },
+					"namaParameter": { "type": "string" },
+					"parameterId": { "format": "uuid", "type": "string" },
+					"petugasPengujiId": { "format": "uuid", "type": "string" },
+					"petugasPengujiJabatan": { "type": "string" },
+					"petugasPengujiNama": { "type": "string" },
+					"petugasPengujiNip": { "type": "string" },
+					"petugasPengujiPangkat": { "type": "string" },
+					"satuan": { "type": "string" }
+				},
+				"required": [
+					"parameterId",
+					"metodeId",
+					"petugasPengujiId",
+					"petugasPengujiNama",
+					"petugasPengujiNip",
+					"petugasPengujiJabatan",
+					"petugasPengujiPangkat",
+					"namaParameter",
+					"kelompokParameter",
+					"satuan",
+					"metode"
+				],
+				"type": "object"
+			},
+			"LabPengujianDetailRow": {
+				"properties": {
+					"bakuMutu": { "type": ["string", "null"] },
+					"bakuMutuId": { "format": "uuid", "type": ["string", "null"] },
+					"createdAt": { "format": "date-time", "type": "string" },
+					"createdBy": { "format": "uuid", "type": ["string", "null"] },
+					"hasil": { "type": ["string", "null"] },
+					"id": { "format": "uuid", "type": "string" },
+					"jenisRumus": { "enum": ["do", "linear", "range", "none"], "type": ["string", "null"] },
+					"kelompokParameter": { "type": "string" },
+					"keterangan": { "type": ["string", "null"] },
+					"metode": { "type": "string" },
+					"metodeId": { "format": "uuid", "type": "string" },
+					"namaParameter": { "type": "string" },
+					"parameterId": { "format": "uuid", "type": "string" },
+					"pengujianId": { "format": "uuid", "type": "string" },
+					"petugasPengujiId": { "format": "uuid", "type": "string" },
+					"petugasPengujiJabatan": { "type": "string" },
+					"petugasPengujiNama": { "type": "string" },
+					"petugasPengujiNip": { "type": "string" },
+					"petugasPengujiPangkat": { "type": "string" },
+					"rasioCiLij": { "type": ["string", "null"] },
+					"rasioCiLijBaru": { "type": ["string", "null"] },
+					"satuan": { "type": "string" },
+					"status": { "type": "integer" },
+					"updatedAt": { "format": "date-time", "type": "string" },
+					"updatedBy": { "format": "uuid", "type": ["string", "null"] }
+				},
+				"required": [
+					"id",
+					"pengujianId",
+					"parameterId",
+					"metodeId",
+					"petugasPengujiId",
+					"petugasPengujiNama",
+					"petugasPengujiNip",
+					"petugasPengujiJabatan",
+					"petugasPengujiPangkat",
+					"namaParameter",
+					"kelompokParameter",
+					"satuan",
+					"metode",
+					"status",
+					"createdAt",
+					"updatedAt"
+				],
+				"type": "object"
+			},
+			"LabPengujianInput": {
+				"properties": {
+					"alamatLokasi": { "maxLength": 255, "type": ["string", "null"] },
+					"catatanLapangan": { "type": ["string", "null"] },
+					"detail": {
+						"items": { "$ref": "#/components/schemas/LabPengujianDetailInput" },
+						"minItems": 1,
+						"type": "array"
+					},
+					"jenisContoh": { "maxLength": 63, "type": "string" },
+					"kesimpulan": { "type": "string" },
+					"kondisiContoh": { "maxLength": 127, "type": "string" },
+					"kondisiCuaca": { "maxLength": 63, "type": ["string", "null"] },
+					"kopSuratId": { "format": "uuid", "type": "string" },
+					"latitude": { "type": ["string", "null"] },
+					"longitude": { "type": ["string", "null"] },
+					"metodePengujian": { "maxLength": 255, "type": ["string", "null"] },
+					"metodeSampling": { "maxLength": 127, "type": "string" },
+					"namaLokasi": { "maxLength": 127, "type": "string" },
+					"nomorTemplate": { "maxLength": 127, "type": ["string", "null"] },
+					"penandatangan1Id": { "format": "uuid", "type": "string" },
+					"penandatangan1Jabatan": { "maxLength": 127, "type": "string" },
+					"penandatangan1Nama": { "maxLength": 127, "type": "string" },
+					"penandatangan1Nip": { "maxLength": 127, "type": "string" },
+					"penandatangan1Pangkat": { "maxLength": 127, "type": "string" },
+					"penandatangan2Id": { "format": "uuid", "type": "string" },
+					"penandatangan2Jabatan": { "maxLength": 127, "type": "string" },
+					"penandatangan2Nama": { "maxLength": 127, "type": "string" },
+					"penandatangan2Nip": { "maxLength": 127, "type": "string" },
+					"penandatangan2Pangkat": { "maxLength": 127, "type": "string" },
+					"penomoranId": { "format": "uuid", "type": "string" },
+					"permohonanId": { "format": "uuid", "type": ["string", "null"] },
+					"persyaratanKesesuaian": { "maxLength": 127, "type": ["string", "null"] },
+					"suhuUdara": { "type": ["string", "null"] },
+					"tanggal": { "format": "date", "type": "string" },
+					"tanggalSampling": { "format": "date-time", "type": "string" },
+					"tempatTtd": { "maxLength": 63, "type": "string" },
+					"titikPantauId": { "format": "uuid", "type": "string" }
+				},
+				"required": [
+					"penomoranId",
+					"kopSuratId",
+					"namaLokasi",
+					"tanggal",
+					"tanggalSampling",
+					"jenisContoh",
+					"kondisiContoh",
+					"metodeSampling",
+					"tempatTtd",
+					"penandatangan1Id",
+					"penandatangan1Nama",
+					"penandatangan1Nip",
+					"penandatangan1Jabatan",
+					"penandatangan1Pangkat",
+					"penandatangan2Id",
+					"penandatangan2Nama",
+					"penandatangan2Nip",
+					"penandatangan2Jabatan",
+					"penandatangan2Pangkat",
+					"kesimpulan",
+					"detail"
+				],
+				"type": "object"
+			},
+			"LabPengujianList": { "$ref": "#/components/schemas/LabPengujianRow" },
+			"LabPengujianRow": {
+				"properties": {
+					"alamatLokasi": { "type": ["string", "null"] },
+					"catatanLapangan": { "type": ["string", "null"] },
+					"createdAt": { "format": "date-time", "type": "string" },
+					"createdBy": { "format": "uuid", "type": ["string", "null"] },
+					"id": { "format": "uuid", "type": "string" },
+					"jenisContoh": { "type": "string" },
+					"kesimpulan": { "type": "string" },
+					"klasifikasiId": { "format": "uuid", "type": ["string", "null"] },
+					"kondisiContoh": { "type": "string" },
+					"kondisiCuaca": { "type": ["string", "null"] },
+					"kopSuratId": { "format": "uuid", "type": "string" },
+					"latitude": { "type": ["string", "null"] },
+					"longitude": { "type": ["string", "null"] },
+					"metodePengujian": { "type": ["string", "null"] },
+					"metodeSampling": { "type": "string" },
+					"namaLokasi": { "type": "string" },
+					"nomorTemplate": { "maxLength": 127, "type": ["string", "null"] },
+					"nomorUrut": { "type": ["integer", "null"] },
+					"penandatangan1Id": { "format": "uuid", "type": "string" },
+					"penandatangan1Jabatan": { "type": "string" },
+					"penandatangan1Nama": { "type": "string" },
+					"penandatangan1Nip": { "type": "string" },
+					"penandatangan1Pangkat": { "type": "string" },
+					"penandatangan2Id": { "format": "uuid", "type": "string" },
+					"penandatangan2Jabatan": { "type": "string" },
+					"penandatangan2Nama": { "type": "string" },
+					"penandatangan2Nip": { "type": "string" },
+					"penandatangan2Pangkat": { "type": "string" },
+					"penomoranId": { "format": "uuid", "type": "string" },
+					"permohonanId": { "format": "uuid", "type": ["string", "null"] },
+					"persyaratanKesesuaian": { "type": ["string", "null"] },
+					"petugasPengujiId": { "format": "uuid", "type": ["string", "null"] },
+					"skorPij": { "type": ["string", "null"] },
+					"status": { "type": "integer" },
+					"suhuUdara": { "type": ["string", "null"] },
+					"tahun": { "type": "integer" },
+					"tanggal": { "format": "date", "type": "string" },
+					"tanggalSampling": { "format": "date-time", "type": "string" },
+					"tempatTtd": { "type": "string" },
+					"titikPantauId": { "format": "uuid", "type": "string" },
+					"updatedAt": { "format": "date-time", "type": "string" },
+					"updatedBy": { "format": "uuid", "type": ["string", "null"] }
+				},
+				"required": [
+					"id",
+					"penomoranId",
+					"tahun",
+					"titikPantauId",
+					"kopSuratId",
+					"namaLokasi",
+					"tanggal",
+					"tanggalSampling",
+					"jenisContoh",
+					"kondisiContoh",
+					"metodeSampling",
+					"tempatTtd",
+					"penandatangan1Id",
+					"penandatangan1Nama",
+					"penandatangan1Nip",
+					"penandatangan1Jabatan",
+					"penandatangan1Pangkat",
+					"penandatangan2Id",
+					"penandatangan2Nama",
+					"penandatangan2Nip",
+					"penandatangan2Jabatan",
+					"penandatangan2Pangkat",
+					"kesimpulan",
+					"status",
+					"createdAt",
+					"updatedAt"
+				],
+				"type": "object"
+			},
+			"LabPengujianUpdateInput": {
+				"properties": {
+					"alamatLokasi": { "maxLength": 255, "type": ["string", "null"] },
+					"catatanLapangan": { "type": ["string", "null"] },
+					"detail": {
+						"items": { "$ref": "#/components/schemas/LabPengujianDetailInput" },
+						"minItems": 1,
+						"type": "array"
+					},
+					"jenisContoh": { "maxLength": 63, "type": "string" },
+					"kesimpulan": { "type": "string" },
+					"kondisiContoh": { "maxLength": 127, "type": "string" },
+					"kondisiCuaca": { "maxLength": 63, "type": ["string", "null"] },
+					"kopSuratId": { "format": "uuid", "type": "string" },
+					"latitude": { "type": ["string", "null"] },
+					"longitude": { "type": ["string", "null"] },
+					"metodePengujian": { "maxLength": 255, "type": ["string", "null"] },
+					"metodeSampling": { "maxLength": 127, "type": "string" },
+					"namaLokasi": { "maxLength": 127, "type": ["string", "null"] },
+					"nomorTemplate": { "maxLength": 127, "type": ["string", "null"] },
+					"penandatangan1Id": { "format": "uuid", "type": "string" },
+					"penandatangan1Jabatan": { "maxLength": 127, "type": "string" },
+					"penandatangan1Nama": { "maxLength": 127, "type": "string" },
+					"penandatangan1Nip": { "maxLength": 127, "type": "string" },
+					"penandatangan1Pangkat": { "maxLength": 127, "type": "string" },
+					"penandatangan2Id": { "format": "uuid", "type": "string" },
+					"penandatangan2Jabatan": { "maxLength": 127, "type": "string" },
+					"penandatangan2Nama": { "maxLength": 127, "type": "string" },
+					"penandatangan2Nip": { "maxLength": 127, "type": "string" },
+					"penandatangan2Pangkat": { "maxLength": 127, "type": "string" },
+					"penomoranId": { "format": "uuid", "type": "string" },
+					"permohonanId": { "format": "uuid", "type": ["string", "null"] },
+					"persyaratanKesesuaian": { "maxLength": 127, "type": ["string", "null"] },
+					"status": { "type": "integer" },
+					"suhuUdara": { "type": ["string", "null"] },
+					"tanggal": { "format": "date", "type": "string" },
+					"tanggalSampling": { "format": "date-time", "type": "string" },
+					"tempatTtd": { "maxLength": 63, "type": "string" },
+					"titikPantauId": { "format": "uuid", "type": "string" }
+				},
+				"type": "object"
+			},
+			"Meta": {
+				"properties": {
+					"currentPage": { "type": "integer" },
+					"limit": { "type": "integer" },
+					"nextPage": { "type": ["integer", "null"] },
+					"prevPage": { "type": ["integer", "null"] },
+					"total": { "type": "integer" },
+					"totalPages": { "type": "integer" }
+				},
+				"required": ["total", "totalPages", "currentPage", "nextPage", "prevPage", "limit"],
+				"type": "object"
+			}
+		},
+		"securitySchemes": { "bearerAuth": { "bearerFormat": "JWT", "scheme": "bearer", "type": "http" } }
+	},
+	"info": {
+		"description": "API untuk mengelola pengujian kualitas lingkungan dan Laporan Hasil Pengujian (LHP)",
+		"title": "Pengujian & LHP Laboratorium API",
+		"version": "1.0.0"
+	},
+	"openapi": "3.1.0",
+	"paths": {
+		"/layanan/lab/pengujian": {
+			"get": {
+				"parameters": [
+					{
+						"in": "query",
+						"name": "page",
+						"required": false,
+						"schema": { "default": 1, "type": "integer" }
+					},
+					{
+						"in": "query",
+						"name": "limit",
+						"required": false,
+						"schema": { "default": 10, "type": "integer" }
+					},
+					{ "in": "query", "name": "search", "required": false, "schema": { "type": "string" } },
+					{ "in": "query", "name": "status", "required": false, "schema": { "type": "integer" } },
+					{ "in": "query", "name": "tahun", "required": false, "schema": { "type": "integer" } },
+					{
+						"in": "query",
+						"name": "penomoranId",
+						"required": false,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"items": {
+											"items": { "$ref": "#/components/schemas/LabPengujianList" },
+											"type": "array"
+										},
+										"meta": { "$ref": "#/components/schemas/Meta" }
+									},
+									"required": ["items", "meta"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "Paginated list of laboratory test reports"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "List Pengujian",
+				"tags": ["Pengujian & LHP Laboratorium"]
+			},
+			"post": {
+				"requestBody": {
+					"content": {
+						"application/json": { "schema": { "$ref": "#/components/schemas/LabPengujianInput" } }
+					},
+					"required": true
+				},
+				"responses": {
+					"201": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/LabPengujianRow" } }
+						},
+						"description": "Laboratory test report created"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Create Pengujian",
+				"tags": ["Pengujian & LHP Laboratorium"]
+			}
+		},
+		"/layanan/lab/pengujian/{id}": {
+			"delete": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/LabPengujianDeleteResponse" }
+							}
+						},
+						"description": "Laboratory test report deleted"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Data not found"
+					},
+					"422": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unprocessable entity"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Delete Pengujian",
+				"tags": ["Pengujian & LHP Laboratorium"]
+			},
+			"get": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/LabPengujianDetail" } }
+						},
+						"description": "Laboratory test report detail"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Data not found"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Get Pengujian",
+				"tags": ["Pengujian & LHP Laboratorium"]
+			},
+			"patch": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": { "schema": { "$ref": "#/components/schemas/LabPengujianUpdateInput" } }
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/LabPengujianRow" } }
+						},
+						"description": "Laboratory test report updated"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Data not found"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Update Pengujian",
+				"tags": ["Pengujian & LHP Laboratorium"]
+			}
+		},
+		"/layanan/lab/pengujian/{id}/register-number": {
+			"delete": {
+				"description": "Revoke and remove assigned report number from laboratory test report.",
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/LabPengujianDetail" } }
+						},
+						"description": "Number revoked successfully"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Data not found"
+					},
+					"422": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unprocessable entity"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Revoke Report Number",
+				"tags": ["Pengujian & LHP Laboratorium"]
+			},
+			"post": {
+				"description": "Generate and assign official report number to laboratory test report.",
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/LabPengujianDetail" } }
+						},
+						"description": "Number registered successfully"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Data not found"
+					},
+					"422": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unprocessable entity"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Register Report Number",
+				"tags": ["Pengujian & LHP Laboratorium"]
+			}
+		}
+	},
+	"tags": [
+		{
+			"description": "Manajemen pengujian kualitas lingkungan dan Laporan Hasil Pengujian (LHP)",
+			"name": "Pengujian & LHP Laboratorium"
+		}
+	]
+}

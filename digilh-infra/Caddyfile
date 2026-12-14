@@ -1,0 +1,66 @@
+digilh.local {
+	tls internal
+	handle_path /api/* {
+		reverse_proxy 127.0.0.1:5000 {
+			header_up X-Forwarded-Host {host}
+			header_up X-Real-IP {remote_host}
+			header_up X-Forwarded-For {remote_host}
+			header_up X-Forwarded-Proto {scheme}
+
+			transport http {
+				response_header_timeout 120s
+				read_timeout 120s
+			}
+		}
+	}
+
+	handle {
+		reverse_proxy localhost:3000
+	}
+
+	handle_errors {
+		@502 {
+			expression {err.status_code} == 502
+		}
+		handle @502 {
+			rewrite * /502.html
+			root * .
+			file_server
+		}
+	}
+}
+api.digilh.local {
+	tls internal
+	handle {
+		reverse_proxy localhost:5000 {
+			header_up X-Forwarded-Host {host}
+			header_up X-Real-IP {remote_host}
+			header_up X-Forwarded-For {remote_host}
+			header_up X-Forwarded-Proto {scheme}
+
+			transport http {
+				response_header_timeout 120s
+				read_timeout 120s
+			}
+		}
+	}
+}
+
+http://:5151 {
+	reverse_proxy 127.0.0.1:5000 {
+		header_up X-Forwarded-Host {host}
+		header_up X-Real-IP {remote_host}
+		header_up X-Forwarded-For {remote_host}
+		header_up X-Forwarded-Proto {scheme}
+	}
+}
+
+:5050 {
+	tls internal
+	reverse_proxy 127.0.0.1:5000 {
+		header_up X-Forwarded-Host {host}
+		header_up X-Real-IP {remote_host}
+		header_up X-Forwarded-For {remote_host}
+		header_up X-Forwarded-Proto {scheme}
+	}
+}

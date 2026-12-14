@@ -1,0 +1,313 @@
+{
+	"components": {
+		"schemas": {
+			"ErrorResponse": {
+				"properties": { "error": { "type": "string" }, "message": { "type": "string" } },
+				"required": ["error", "message"],
+				"type": "object"
+			},
+			"Meta": {
+				"properties": {
+					"currentPage": { "type": "integer" },
+					"limit": { "type": "integer" },
+					"nextPage": { "type": ["integer", "null"] },
+					"prevPage": { "type": ["integer", "null"] },
+					"total": { "type": "integer" },
+					"totalPages": { "type": "integer" }
+				},
+				"required": ["total", "totalPages", "currentPage", "nextPage", "prevPage", "limit"],
+				"type": "object"
+			},
+			"ProgramInput": {
+				"properties": {
+					"deskripsi": { "type": ["string", "null"] },
+					"gambarSampul": { "type": ["string", "null"] },
+					"highlight": { "type": "string" },
+					"judul": { "type": "string" },
+					"kategori": { "type": "string" },
+					"ringkasan": { "type": "string" },
+					"status": { "type": "integer" },
+					"targetWilayah": { "type": ["string", "null"] },
+					"urutan": { "type": "integer" }
+				},
+				"required": ["judul", "kategori", "highlight", "ringkasan"],
+				"type": "object"
+			},
+			"ProgramRow": {
+				"properties": {
+					"createdAt": { "format": "date-time", "type": "string" },
+					"createdBy": { "format": "uuid", "type": ["string", "null"] },
+					"deskripsi": { "type": ["string", "null"] },
+					"gambarSampul": { "type": ["string", "null"] },
+					"highlight": { "type": "string" },
+					"id": { "format": "uuid", "type": "string" },
+					"judul": { "type": "string" },
+					"kategori": { "type": "string" },
+					"ringkasan": { "type": "string" },
+					"slug": { "type": "string" },
+					"status": { "type": "integer" },
+					"targetWilayah": { "type": ["string", "null"] },
+					"updatedAt": { "format": "date-time", "type": "string" },
+					"updatedBy": { "format": "uuid", "type": ["string", "null"] },
+					"urutan": { "type": "integer" }
+				},
+				"required": [
+					"id",
+					"judul",
+					"slug",
+					"kategori",
+					"highlight",
+					"ringkasan",
+					"urutan",
+					"status",
+					"createdAt",
+					"updatedAt"
+				],
+				"type": "object"
+			}
+		}
+	},
+	"paths": {
+		"/layanan/program": {
+			"get": {
+				"parameters": [
+					{ "in": "query", "name": "page", "required": false, "schema": { "type": "integer" } },
+					{ "in": "query", "name": "limit", "required": false, "schema": { "type": "integer" } },
+					{ "in": "query", "name": "search", "required": false, "schema": { "type": "string" } },
+					{ "in": "query", "name": "kategori", "required": false, "schema": { "type": "string" } },
+					{ "in": "query", "name": "status", "required": false, "schema": { "type": "integer" } }
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"items": { "items": { "$ref": "#/components/schemas/ProgramRow" }, "type": "array" },
+										"meta": { "$ref": "#/components/schemas/Meta" }
+									},
+									"required": ["items", "meta"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "Daftar program unggulan"
+					}
+				},
+				"summary": "List Program Unggulan",
+				"tags": ["Layanan Program"]
+			},
+			"post": {
+				"requestBody": {
+					"content": {
+						"application/json": { "schema": { "$ref": "#/components/schemas/ProgramInput" } }
+					},
+					"required": true
+				},
+				"responses": {
+					"201": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ProgramRow" } }
+						},
+						"description": "Program unggulan berhasil dibuat"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Create Program Unggulan",
+				"tags": ["Layanan Program"]
+			}
+		},
+		"/layanan/program/{id}": {
+			"delete": {
+				"parameters": [
+					{
+						"format": "uuid",
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "type": "string" }
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": { "deleted": { "type": "boolean" } },
+									"required": ["deleted"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "Program unggulan berhasil dihapus"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Data not found"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Delete Program Unggulan",
+				"tags": ["Layanan Program"]
+			},
+			"get": {
+				"parameters": [
+					{
+						"format": "uuid",
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "type": "string" }
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ProgramRow" } }
+						},
+						"description": "Detail program unggulan berdasarkan ID"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Data not found"
+					}
+				},
+				"summary": "Get Program Unggulan by ID",
+				"tags": ["Layanan Program"]
+			},
+			"patch": {
+				"parameters": [
+					{
+						"format": "uuid",
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "type": "string" }
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": { "schema": { "$ref": "#/components/schemas/ProgramInput" } }
+					},
+					"required": false
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ProgramRow" } }
+						},
+						"description": "Program unggulan berhasil diperbarui"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Data not found"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Update Program Unggulan",
+				"tags": ["Layanan Program"]
+			}
+		},
+		"/layanan/program/slug/{slug}": {
+			"get": {
+				"parameters": [
+					{ "in": "path", "name": "slug", "required": true, "schema": { "type": "string" } }
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ProgramRow" } }
+						},
+						"description": "Detail program unggulan berdasarkan slug"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Data not found"
+					}
+				},
+				"summary": "Get Program Unggulan by Slug",
+				"tags": ["Layanan Program"]
+			}
+		}
+	},
+	"tags": [
+		{
+			"description": "Endpoints untuk program unggulan dinas lingkungan hidup",
+			"name": "Layanan Program"
+		}
+	]
+}

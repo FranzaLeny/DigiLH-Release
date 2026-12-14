@@ -1,0 +1,22 @@
+{
+	"id_daerah": 0,
+	"id_prop": 0,
+	"user_agent": "",
+	"sipd_ri_base_url": "",
+	"sipd_peta_base_url": "",
+	"id_unit": 0,
+	"id_skpd": 0,
+	"tahun": 0,
+	"batch_size": 0,
+	"sync_size": 100,
+	"db_file": "digilh_sync.db",
+	"is_prop": 0,
+	"conc_sipd_ri": 0,
+	"sipd_ri_username": "",
+	"sipd_ri_password": "",
+	"sipd_peta_username": "",
+	"sipd_peta_password": "",
+	"api_backend_url": "http://localhost:5000",
+	"session_data_name": "digilh-session-token",
+	"session_name": "digilh-session-token"
+}

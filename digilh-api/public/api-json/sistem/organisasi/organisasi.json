@@ -1,0 +1,422 @@
+{
+	"components": {
+		"schemas": {
+			"DeleteResponse": {
+				"properties": { "deleted": { "type": "boolean" } },
+				"required": ["deleted"],
+				"type": "object"
+			},
+			"ErrorResponse": {
+				"properties": { "error": { "type": "string" }, "message": { "type": "string" } },
+				"required": ["error", "message"],
+				"type": "object"
+			},
+			"Meta": {
+				"properties": {
+					"currentPage": { "type": "integer" },
+					"limit": { "type": "integer" },
+					"nextPage": { "type": ["integer", "null"] },
+					"prevPage": { "type": ["integer", "null"] },
+					"total": { "type": "integer" },
+					"totalPages": { "type": "integer" }
+				},
+				"required": ["total", "totalPages", "currentPage", "nextPage", "prevPage", "limit"],
+				"type": "object"
+			},
+			"OrganisasiDetail": {
+				"allOf": [
+					{ "$ref": "#/components/schemas/OrganisasiRow" },
+					{
+						"properties": {
+							"subOrganisasi": {
+								"items": { "$ref": "#/components/schemas/SubOrganisasiRow" },
+								"type": "array"
+							}
+						},
+						"required": ["subOrganisasi"],
+						"type": "object"
+					}
+				]
+			},
+			"OrganisasiRow": {
+				"properties": {
+					"alamatJalan": { "maxLength": 255, "type": "string" },
+					"createdAt": { "format": "date-time", "type": "string" },
+					"createdBy": { "format": "uuid", "type": ["string", "null"] },
+					"desaKel": { "maxLength": 127, "type": ["string", "null"] },
+					"deskripsi": { "type": "string" },
+					"email": { "maxLength": 127, "type": ["string", "null"] },
+					"facebookUrl": { "maxLength": 255, "type": ["string", "null"] },
+					"heroBannerUrl": { "maxLength": 511, "type": ["string", "null"] },
+					"heroDeskripsi": { "type": ["string", "null"] },
+					"heroTitle": { "maxLength": 255, "type": ["string", "null"] },
+					"id": { "format": "uuid", "type": "string" },
+					"instagramUrl": { "maxLength": 255, "type": ["string", "null"] },
+					"kabupatenKota": { "maxLength": 127, "type": "string" },
+					"kecamatan": { "maxLength": 127, "type": ["string", "null"] },
+					"kodePos": { "maxLength": 15, "type": ["string", "null"] },
+					"latitude": { "maxLength": 63, "type": ["string", "null"] },
+					"logoUrl": { "maxLength": 511, "type": ["string", "null"] },
+					"longitude": { "maxLength": 63, "type": ["string", "null"] },
+					"mapUrl": { "type": ["string", "null"] },
+					"misi": { "items": { "type": "string" }, "type": "array" },
+					"nama": { "maxLength": 255, "type": "string" },
+					"notelp": { "maxLength": 63, "type": ["string", "null"] },
+					"pengumuman": { "type": ["string", "null"] },
+					"provinsi": { "maxLength": 127, "type": "string" },
+					"singkatan": { "maxLength": 31, "type": ["string", "null"] },
+					"twitterUrl": { "maxLength": 255, "type": ["string", "null"] },
+					"updatedAt": { "format": "date-time", "type": "string" },
+					"updatedBy": { "format": "uuid", "type": ["string", "null"] },
+					"visi": { "type": "string" },
+					"whatsapp": { "maxLength": 31, "type": ["string", "null"] },
+					"youtubeUrl": { "maxLength": 255, "type": ["string", "null"] }
+				},
+				"required": [
+					"id",
+					"nama",
+					"deskripsi",
+					"visi",
+					"misi",
+					"alamatJalan",
+					"kabupatenKota",
+					"provinsi",
+					"createdAt",
+					"updatedAt"
+				],
+				"type": "object"
+			},
+			"OrganisasiUpdateInput": {
+				"properties": {
+					"alamatJalan": { "maxLength": 255, "type": "string" },
+					"desaKel": { "maxLength": 127, "type": ["string", "null"] },
+					"deskripsi": { "type": "string" },
+					"email": { "maxLength": 127, "type": ["string", "null"] },
+					"facebookUrl": { "maxLength": 255, "type": ["string", "null"] },
+					"heroBannerUrl": { "maxLength": 511, "type": ["string", "null"] },
+					"heroDeskripsi": { "type": "string" },
+					"heroTitle": { "maxLength": 255, "type": "string" },
+					"instagramUrl": { "maxLength": 255, "type": ["string", "null"] },
+					"kabupatenKota": { "maxLength": 127, "type": "string" },
+					"kecamatan": { "maxLength": 127, "type": ["string", "null"] },
+					"kodePos": { "maxLength": 15, "type": ["string", "null"] },
+					"latitude": { "maxLength": 63, "type": ["string", "null"] },
+					"logoUrl": { "maxLength": 511, "type": ["string", "null"] },
+					"longitude": { "maxLength": 63, "type": ["string", "null"] },
+					"mapUrl": { "type": ["string", "null"] },
+					"misi": { "items": { "type": "string" }, "type": "array" },
+					"nama": { "maxLength": 255, "type": "string" },
+					"notelp": { "maxLength": 63, "type": ["string", "null"] },
+					"pengumuman": { "type": ["string", "null"] },
+					"provinsi": { "maxLength": 127, "type": "string" },
+					"singkatan": { "maxLength": 31, "type": ["string", "null"] },
+					"twitterUrl": { "maxLength": 255, "type": ["string", "null"] },
+					"visi": { "type": "string" },
+					"whatsapp": { "maxLength": 31, "type": ["string", "null"] },
+					"youtubeUrl": { "maxLength": 255, "type": ["string", "null"] }
+				},
+				"type": "object"
+			},
+			"SubOrganisasiCreateInput": {
+				"properties": {
+					"fungsi": { "items": { "type": "string" }, "type": "array" },
+					"imageUrl": { "maxLength": 511, "type": ["string", "null"] },
+					"nama": { "maxLength": 255, "type": "string" },
+					"namaKepala": { "maxLength": 127, "type": ["string", "null"] },
+					"organisasiId": { "format": "uuid", "type": "string" },
+					"tugas": { "type": ["string", "null"] },
+					"urutan": { "type": "integer" }
+				},
+				"required": ["nama"],
+				"type": "object"
+			},
+			"SubOrganisasiListResponse": {
+				"properties": {
+					"items": { "items": { "$ref": "#/components/schemas/SubOrganisasiRow" }, "type": "array" }
+				},
+				"required": ["items"],
+				"type": "object"
+			},
+			"SubOrganisasiRow": {
+				"properties": {
+					"createdAt": { "format": "date-time", "type": "string" },
+					"createdBy": { "format": "uuid", "type": ["string", "null"] },
+					"fungsi": { "items": { "type": "string" }, "type": "array" },
+					"id": { "format": "uuid", "type": "string" },
+					"imageUrl": { "maxLength": 511, "type": ["string", "null"] },
+					"nama": { "maxLength": 255, "type": "string" },
+					"namaKepala": { "maxLength": 127, "type": ["string", "null"] },
+					"organisasiId": { "format": "uuid", "type": "string" },
+					"tugas": { "type": ["string", "null"] },
+					"updatedAt": { "format": "date-time", "type": "string" },
+					"updatedBy": { "format": "uuid", "type": ["string", "null"] },
+					"urutan": { "type": "integer" }
+				},
+				"required": ["id", "organisasiId", "nama", "fungsi", "urutan", "createdAt", "updatedAt"],
+				"type": "object"
+			},
+			"SubOrganisasiUpdateInput": {
+				"properties": {
+					"fungsi": { "items": { "type": "string" }, "type": "array" },
+					"imageUrl": { "maxLength": 511, "type": ["string", "null"] },
+					"nama": { "maxLength": 255, "type": "string" },
+					"namaKepala": { "maxLength": 127, "type": ["string", "null"] },
+					"organisasiId": { "format": "uuid", "type": "string" },
+					"tugas": { "type": ["string", "null"] },
+					"urutan": { "type": "integer" }
+				},
+				"type": "object"
+			}
+		},
+		"securitySchemes": { "bearerAuth": { "bearerFormat": "JWT", "scheme": "bearer", "type": "http" } }
+	},
+	"info": {
+		"description": "API untuk mengelola profil organisasi instansi dan sub-organisasi (bidang/bagian) DLH Kabupaten Lembata.",
+		"title": "Organisasi API",
+		"version": "1.0.0"
+	},
+	"openapi": "3.1.0",
+	"paths": {
+		"/sistem/organisasi": {
+			"get": {
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/OrganisasiDetail" } }
+						},
+						"description": "Active organization profile with sub-organizations"
+					}
+				},
+				"summary": "Get Organisasi Profile",
+				"tags": ["Organisasi"]
+			},
+			"patch": {
+				"requestBody": {
+					"content": {
+						"application/json": { "schema": { "$ref": "#/components/schemas/OrganisasiUpdateInput" } }
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/OrganisasiRow" } }
+						},
+						"description": "Organisasi profile updated"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Data not found"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Update Organisasi Profile",
+				"tags": ["Organisasi"]
+			}
+		},
+		"/sistem/organisasi/sub-organisasi": {
+			"get": {
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/SubOrganisasiListResponse" }
+							}
+						},
+						"description": "List of sub-organizations"
+					}
+				},
+				"summary": "List Sub-Organisasi",
+				"tags": ["Organisasi"]
+			},
+			"post": {
+				"requestBody": {
+					"content": {
+						"application/json": { "schema": { "$ref": "#/components/schemas/SubOrganisasiCreateInput" } }
+					},
+					"required": true
+				},
+				"responses": {
+					"201": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/SubOrganisasiRow" } }
+						},
+						"description": "Sub-organisasi created"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Create Sub-Organisasi",
+				"tags": ["Organisasi"]
+			}
+		},
+		"/sistem/organisasi/sub-organisasi/{id}": {
+			"delete": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/DeleteResponse" } }
+						},
+						"description": "Sub-organisasi deleted"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Data not found"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Delete Sub-Organisasi",
+				"tags": ["Organisasi"]
+			},
+			"get": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/SubOrganisasiRow" } }
+						},
+						"description": "Sub-organisasi detail"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Data not found"
+					}
+				},
+				"summary": "Get Sub-Organisasi Detail",
+				"tags": ["Organisasi"]
+			},
+			"patch": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": { "schema": { "$ref": "#/components/schemas/SubOrganisasiUpdateInput" } }
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/SubOrganisasiRow" } }
+						},
+						"description": "Sub-organisasi updated"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Data not found"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Update Sub-Organisasi",
+				"tags": ["Organisasi"]
+			}
+		}
+	},
+	"tags": [{ "description": "Endpoints profil organisasi dan sub-organisasi", "name": "Organisasi" }]
+}

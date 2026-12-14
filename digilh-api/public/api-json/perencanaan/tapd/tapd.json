@@ -1,0 +1,419 @@
+{
+	"components": {
+		"schemas": {
+			"AnggotaInput": {
+				"properties": {
+					"jabatan": { "minLength": 1, "type": "string" },
+					"nama": { "minLength": 3, "type": "string" },
+					"nip": { "maxLength": 30, "minLength": 9, "type": "string" }
+				},
+				"required": ["nip", "nama", "jabatan"],
+				"type": "object"
+			},
+			"ErrorResponse": {
+				"properties": { "error": { "type": "string" }, "message": { "type": "string" } },
+				"required": ["error", "message"],
+				"type": "object"
+			},
+			"Meta": {
+				"properties": {
+					"currentPage": { "type": "integer" },
+					"limit": { "type": "integer" },
+					"nextPage": { "type": ["integer", "null"] },
+					"prevPage": { "type": ["integer", "null"] },
+					"total": { "type": "integer" },
+					"totalPages": { "type": "integer" }
+				},
+				"required": ["total", "totalPages", "currentPage", "nextPage", "prevPage", "limit"],
+				"type": "object"
+			},
+			"TapdAnggotaRow": {
+				"properties": {
+					"id": { "format": "uuid", "type": "string" },
+					"jabatan": { "maxLength": 255, "type": "string" },
+					"nama": { "maxLength": 255, "type": "string" },
+					"nip": { "maxLength": 63, "type": "string" },
+					"tapdId": { "format": "uuid", "type": "string" }
+				},
+				"required": ["id", "tapdId", "nip", "nama", "jabatan"],
+				"type": "object"
+			},
+			"TapdAssign": {
+				"additionalProperties": false,
+				"properties": {
+					"jadwalId": { "format": "uuid", "type": "string" },
+					"skpdIds": {
+						"items": { "format": "uuid", "type": "string" },
+						"minLength": 1,
+						"type": "array"
+					},
+					"tapdId": { "format": "uuid", "type": "string" }
+				},
+				"required": ["tapdId", "jadwalId", "skpdIds"],
+				"type": "object"
+			},
+			"TapdCreate": {
+				"additionalProperties": false,
+				"properties": {
+					"anggota": {
+						"items": { "$ref": "#/components/schemas/AnggotaInput" },
+						"minLength": 1,
+						"type": "array"
+					},
+					"nama": { "maxLength": 255, "minLength": 3, "type": "string" },
+					"tahun": { "type": "integer" }
+				},
+				"required": ["nama", "anggota"],
+				"type": "object"
+			},
+			"TapdDetail": {
+				"properties": {
+					"anggota": { "items": { "$ref": "#/components/schemas/TapdAnggotaRow" }, "type": "array" },
+					"createdAt": { "format": "date-time", "type": "string" },
+					"createdBy": { "format": "uuid", "type": "string" },
+					"id": { "format": "uuid", "type": "string" },
+					"isDefault": { "type": "integer" },
+					"nama": { "maxLength": 255, "type": "string" },
+					"status": { "type": "integer" },
+					"tahun": { "type": ["integer", "null"] },
+					"updatedAt": { "format": "date-time", "type": "string" },
+					"updatedBy": { "format": "uuid", "type": "string" }
+				},
+				"required": [
+					"id",
+					"nama",
+					"status",
+					"isDefault",
+					"updatedAt",
+					"updatedBy",
+					"createdAt",
+					"createdBy",
+					"anggota"
+				],
+				"type": "object"
+			},
+			"TapdList": {
+				"properties": {
+					"id": { "format": "uuid", "type": "string" },
+					"isDefault": { "type": "integer" },
+					"nama": { "maxLength": 255, "type": "string" },
+					"status": { "type": "integer" },
+					"tahun": { "type": ["integer", "null"] },
+					"totalAnggota": { "type": "integer" }
+				},
+				"required": ["id", "nama", "status", "isDefault", "totalAnggota"],
+				"type": "object"
+			},
+			"TapdUpdate": {
+				"additionalProperties": false,
+				"properties": {
+					"anggota": {
+						"items": { "$ref": "#/components/schemas/AnggotaInput" },
+						"minLength": 1,
+						"type": "array"
+					},
+					"nama": { "maxLength": 255, "minLength": 3, "type": "string" },
+					"tahun": { "type": "integer" }
+				},
+				"type": "object"
+			}
+		},
+		"securitySchemes": { "bearerAuth": { "bearerFormat": "JWT", "scheme": "bearer", "type": "http" } }
+	},
+	"info": {
+		"description": "Referensi API untuk Fitur Perencanaan TAPD",
+		"title": "Perencanaan TAPD API",
+		"version": "1.0.0"
+	},
+	"openapi": "3.1.0",
+	"paths": {
+		"/perencanaan/tapd": {
+			"get": {
+				"parameters": [
+					{ "in": "query", "name": "page", "schema": { "type": "integer" } },
+					{ "in": "query", "name": "limit", "schema": { "type": "integer" } },
+					{ "in": "query", "name": "tahun", "schema": { "type": "integer" } },
+					{ "in": "query", "name": "search", "schema": { "type": "string" } }
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"items": { "items": { "$ref": "#/components/schemas/TapdList" }, "type": "array" },
+										"meta": { "$ref": "#/components/schemas/Meta" }
+									},
+									"required": ["items", "meta"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "Success response"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "List TAPD configurations",
+				"tags": ["Perencanaan TAPD"]
+			},
+			"post": {
+				"requestBody": {
+					"content": { "application/json": { "schema": { "$ref": "#/components/schemas/TapdCreate" } } },
+					"required": true
+				},
+				"responses": {
+					"201": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/TapdDetail" } }
+						},
+						"description": "TAPD created successfully"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Create TAPD configuration",
+				"tags": ["Perencanaan TAPD"]
+			}
+		},
+		"/perencanaan/tapd/{id}": {
+			"delete": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": { "deleted": { "type": "boolean" } },
+									"required": ["deleted"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "TAPD deleted successfully"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "TAPD not found"
+					},
+					"422": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "TAPD is locked"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Delete TAPD configuration",
+				"tags": ["Perencanaan TAPD"]
+			},
+			"get": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/TapdDetail" } }
+						},
+						"description": "Success response"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "TAPD not found"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Get TAPD details",
+				"tags": ["Perencanaan TAPD"]
+			},
+			"patch": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"requestBody": {
+					"content": { "application/json": { "schema": { "$ref": "#/components/schemas/TapdUpdate" } } },
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/TapdDetail" } }
+						},
+						"description": "TAPD updated successfully"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "TAPD not found"
+					},
+					"422": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "TAPD is locked"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Update TAPD details",
+				"tags": ["Perencanaan TAPD"]
+			}
+		},
+		"/perencanaan/tapd/anggota": {
+			"get": {
+				"parameters": [
+					{ "in": "query", "name": "page", "schema": { "type": "integer" } },
+					{ "in": "query", "name": "limit", "schema": { "type": "integer" } },
+					{ "in": "query", "name": "tapdId", "schema": { "format": "uuid", "type": "string" } },
+					{ "in": "query", "name": "search", "schema": { "type": "string" } }
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"items": { "items": { "$ref": "#/components/schemas/TapdAnggotaRow" }, "type": "array" },
+										"meta": { "$ref": "#/components/schemas/Meta" }
+									},
+									"required": ["items", "meta"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "Success response"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "List TAPD members",
+				"tags": ["Perencanaan TAPD"]
+			}
+		},
+		"/perencanaan/tapd/assign-rka-skpd": {
+			"post": {
+				"requestBody": {
+					"content": { "application/json": { "schema": { "$ref": "#/components/schemas/TapdAssign" } } },
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": { "success": { "type": "boolean" } },
+									"required": ["success"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "Success response"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"422": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Jadwal anggaran sudah dikunci atau expired"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Map TAPD to SKPDs",
+				"tags": ["Perencanaan TAPD"]
+			}
+		}
+	},
+	"tags": [
+		{ "description": "Referensi API untuk Fitur Perencanaan TAPD", "name": "Perencanaan TAPD" }
+	]
+}

@@ -1,0 +1,267 @@
+{
+	"components": {
+		"schemas": {
+			"ErrorResponse": {
+				"properties": { "error": { "type": "string" }, "message": { "type": "string" } },
+				"required": ["error", "message"],
+				"type": "object"
+			},
+			"HariLiburDetail": {
+				"properties": {
+					"createdAt": { "format": "date-time", "type": "string" },
+					"createdBy": { "format": "uuid", "type": "string" },
+					"dokumenUrl": { "type": ["string", "null"] },
+					"id": { "format": "uuid", "type": "string" },
+					"keterangan": { "type": ["string", "null"] },
+					"nama": { "type": "string" },
+					"tanggal": { "items": { "format": "date", "type": "string" }, "type": "array" },
+					"tipe": { "enum": ["libur_nasional", "cuti_bersama"], "type": "string" },
+					"updatedAt": { "format": "date-time", "type": "string" },
+					"updatedBy": { "format": "uuid", "type": "string" }
+				},
+				"required": [
+					"id",
+					"tanggal",
+					"nama",
+					"tipe",
+					"createdAt",
+					"updatedAt",
+					"createdBy",
+					"updatedBy"
+				],
+				"type": "object"
+			},
+			"HariLiburList": {
+				"properties": {
+					"createdAt": { "format": "date-time", "type": "string" },
+					"createdBy": { "format": "uuid", "type": "string" },
+					"dokumenUrl": { "type": ["string", "null"] },
+					"id": { "format": "uuid", "type": "string" },
+					"keterangan": { "type": ["string", "null"] },
+					"nama": { "type": "string" },
+					"tanggal": { "format": "date", "type": "string" },
+					"tipe": { "enum": ["libur_nasional", "cuti_bersama"], "type": "string" },
+					"updatedAt": { "format": "date-time", "type": "string" },
+					"updatedBy": { "format": "uuid", "type": "string" }
+				},
+				"required": [
+					"id",
+					"tanggal",
+					"nama",
+					"tipe",
+					"createdAt",
+					"updatedAt",
+					"createdBy",
+					"updatedBy"
+				],
+				"type": "object"
+			},
+			"Meta": {
+				"properties": {
+					"currentPage": { "type": "integer" },
+					"limit": { "type": "integer" },
+					"nextPage": { "type": ["integer", "null"] },
+					"prevPage": { "type": ["integer", "null"] },
+					"total": { "type": "integer" },
+					"totalPages": { "type": "integer" }
+				},
+				"required": ["total", "totalPages", "currentPage", "nextPage", "prevPage", "limit"],
+				"type": "object"
+			}
+		},
+		"securitySchemes": { "bearerAuth": { "bearerFormat": "JWT", "scheme": "bearer", "type": "http" } }
+	},
+	"info": {
+		"description": "API Reference for presensi hari libur",
+		"title": "Hari Libur API",
+		"version": "1.0.0"
+	},
+	"openapi": "3.1.0",
+	"paths": {
+		"/umum/presensi/hari-libur": {
+			"get": {
+				"parameters": [
+					{ "in": "query", "name": "tanggalMulai", "schema": { "format": "date", "type": "string" } },
+					{ "in": "query", "name": "tanggalSelesai", "schema": { "format": "date", "type": "string" } },
+					{ "in": "query", "name": "page", "schema": { "type": "integer" } },
+					{ "in": "query", "name": "limit", "schema": { "type": "integer" } }
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"items": { "items": { "$ref": "#/components/schemas/HariLiburList" }, "type": "array" },
+										"meta": { "$ref": "#/components/schemas/Meta" }
+									},
+									"required": ["items", "meta"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "Paginated list of Hari Libur"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "List Hari Libur",
+				"tags": ["Presensi Hari Libur"]
+			},
+			"post": {
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"properties": {
+									"dokumenUrl": { "type": ["string", "null"] },
+									"keterangan": { "type": ["string", "null"] },
+									"nama": { "minLength": 1, "type": "string" },
+									"tanggal": { "items": { "format": "date", "type": "string" }, "type": "array" },
+									"tipe": { "enum": ["libur_nasional", "cuti_bersama"], "type": "string" }
+								},
+								"required": ["tanggal", "nama", "tipe"],
+								"type": "object"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"201": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/HariLiburDetail" } }
+						},
+						"description": "Hari Libur created successfully"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"409": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Conflict error"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Create Hari Libur",
+				"tags": ["Presensi Hari Libur"]
+			}
+		},
+		"/umum/presensi/hari-libur/{id}": {
+			"delete": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": { "deleted": { "type": "boolean" } },
+									"required": ["deleted"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "Hari Libur deleted successfully"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Hari Libur not found"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Delete Hari Libur",
+				"tags": ["Presensi Hari Libur"]
+			},
+			"get": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/HariLiburDetail" } }
+						},
+						"description": "Hari Libur details"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Hari Libur not found"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Get Hari Libur",
+				"tags": ["Presensi Hari Libur"]
+			},
+			"patch": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"properties": {
+									"dokumenUrl": { "type": ["string", "null"] },
+									"keterangan": { "type": ["string", "null"] },
+									"nama": { "minLength": 1, "type": "string" },
+									"tipe": { "enum": ["libur_nasional", "cuti_bersama"], "type": "string" }
+								},
+								"type": "object"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/HariLiburDetail" } }
+						},
+						"description": "Hari Libur updated successfully"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Hari Libur not found"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Update Hari Libur",
+				"tags": ["Presensi Hari Libur"]
+			}
+		}
+	},
+	"tags": [{ "description": "Hari Libur endpoints", "name": "Presensi Hari Libur" }]
+}

@@ -1,0 +1,385 @@
+{
+	"components": {
+		"schemas": {
+			"ErrorResponse": {
+				"properties": { "error": { "type": "string" }, "message": { "type": "string" } },
+				"required": ["error", "message"],
+				"type": "object"
+			},
+			"Meta": {
+				"properties": {
+					"currentPage": { "type": "integer" },
+					"limit": { "type": "integer" },
+					"nextPage": { "type": ["integer", "null"] },
+					"prevPage": { "type": ["integer", "null"] },
+					"total": { "type": "integer" },
+					"totalPages": { "type": "integer" }
+				},
+				"required": ["total", "totalPages", "currentPage", "nextPage", "prevPage", "limit"],
+				"type": "object"
+			},
+			"RkaSubGiatRinciKelompokDetail": { "$ref": "#/components/schemas/RkaSubGiatRinciKelompokList" },
+			"RkaSubGiatRinciKelompokList": {
+				"properties": {
+					"createdAt": { "format": "date-time", "type": "string" },
+					"createdBy": { "format": "uuid", "type": "string" },
+					"id": { "format": "uuid", "type": "string" },
+					"isPaket": { "default": 0, "type": "integer" },
+					"nama": { "maxLength": 511, "type": "string" },
+					"namaJenisBarjas": { "maxLength": 255, "type": ["string", "null"] },
+					"namaMetodeBarjas": { "maxLength": 255, "type": ["string", "null"] },
+					"rkaSubGiatAktifId": { "format": "uuid", "type": "string" },
+					"sipdBlId": { "type": ["integer", "null"] },
+					"sipdDaerahId": { "type": ["integer", "null"] },
+					"sipdDanaId": { "type": ["integer", "null"] },
+					"sipdId": { "type": ["integer", "null"] },
+					"sipdJenisBarjasId": { "type": ["integer", "null"] },
+					"sipdKodeSbl": { "maxLength": 63, "type": ["string", "null"] },
+					"sipdMetodeBarjasId": { "type": ["integer", "null"] },
+					"updatedAt": { "format": "date-time", "type": "string" },
+					"updatedBy": { "format": "uuid", "type": "string" }
+				},
+				"required": [
+					"id",
+					"nama",
+					"isPaket",
+					"rkaSubGiatAktifId",
+					"createdAt",
+					"createdBy",
+					"updatedAt",
+					"updatedBy"
+				],
+				"type": "object"
+			},
+			"RkaSubGiatRinciKelompokRow": { "$ref": "#/components/schemas/RkaSubGiatRinciKelompokList" },
+			"RkaSubGiatRinciKelompokUpdate": {
+				"additionalProperties": false,
+				"minProperties": 1,
+				"properties": {
+					"isPaket": { "default": 0, "maximum": 10, "minimum": 0, "type": "integer" },
+					"nama": { "maxLength": 511, "type": "string" },
+					"namaJenisBarjas": { "maxLength": 255, "type": ["string", "null"] },
+					"namaMetodeBarjas": { "maxLength": 255, "type": ["string", "null"] },
+					"sipdDanaId": { "type": ["integer", "null"] },
+					"sipdId": { "type": ["integer", "null"] },
+					"sipdJenisBarjasId": { "type": ["integer", "null"] },
+					"sipdMetodeBarjasId": { "type": ["integer", "null"] }
+				},
+				"type": "object"
+			}
+		},
+		"securitySchemes": { "bearerAuth": { "bearerFormat": "JWT", "scheme": "bearer", "type": "http" } }
+	},
+	"info": {
+		"description": "API Reference for Kelompok Rincian RKA Sub Kegiatan",
+		"title": "Kelompok Rincian RKA Sub Kegiatan API",
+		"version": "1.0.0"
+	},
+	"openapi": "3.1.0",
+	"paths": {
+		"/perencanaan/rka/sub-kegiatan/kelompok": {
+			"get": {
+				"parameters": [
+					{
+						"in": "query",
+						"name": "rkaSubGiatAktifId",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					},
+					{ "in": "query", "name": "page", "schema": { "type": "integer" } },
+					{ "in": "query", "name": "limit", "schema": { "type": "integer" } },
+					{ "in": "query", "name": "search", "schema": { "type": "string" } },
+					{ "in": "query", "name": "sort", "schema": { "type": "string" } }
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"items": {
+											"items": { "$ref": "#/components/schemas/RkaSubGiatRinciKelompokList" },
+											"type": "array"
+										},
+										"meta": { "$ref": "#/components/schemas/Meta" }
+									},
+									"required": ["items"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "Success response"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "List Kelompok Rincian RKA Sub Kegiatan",
+				"tags": ["Kelompok Rincian RKA Sub Kegiatan"]
+			},
+			"post": {
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"additionalProperties": false,
+								"properties": {
+									"isPaket": { "default": 0, "maximum": 10, "minimum": 0, "type": "integer" },
+									"nama": { "maxLength": 511, "type": "string" },
+									"namaJenisBarjas": { "maxLength": 255, "type": ["string", "null"] },
+									"namaMetodeBarjas": { "maxLength": 255, "type": ["string", "null"] },
+									"rkaSubGiatId": { "format": "uuid", "type": "string" },
+									"sipdDanaId": { "type": ["integer", "null"] },
+									"sipdId": { "type": ["integer", "null"] },
+									"sipdJenisBarjasId": { "type": ["integer", "null"] },
+									"sipdMetodeBarjasId": { "type": ["integer", "null"] }
+								},
+								"required": ["nama", "rkaSubGiatId"],
+								"type": "object"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"201": {
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/RkaSubGiatRinciKelompokRow" }
+							}
+						},
+						"description": "Kelompok Rincian RKA Sub Kegiatan created successfully"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Data not found"
+					},
+					"422": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unprocessable Entity (Lock or Jadwal error)"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Create Kelompok Rincian RKA Sub Kegiatan",
+				"tags": ["Kelompok Rincian RKA Sub Kegiatan"]
+			}
+		},
+		"/perencanaan/rka/sub-kegiatan/kelompok/{id}": {
+			"delete": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": { "deleted": { "type": "boolean" } },
+									"required": ["deleted"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "Kelompok Rincian RKA Sub Kegiatan deleted successfully"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Data not found"
+					},
+					"409": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Conflict (DATA_IN_USE)"
+					},
+					"422": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unprocessable Entity (Lock or Jadwal error)"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Delete Kelompok Rincian RKA Sub Kegiatan",
+				"tags": ["Kelompok Rincian RKA Sub Kegiatan"]
+			},
+			"get": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/RkaSubGiatRinciKelompokDetail" }
+							}
+						},
+						"description": "Kelompok Rincian RKA Sub Kegiatan details"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Data not found"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Get Kelompok Rincian RKA Sub Kegiatan",
+				"tags": ["Kelompok Rincian RKA Sub Kegiatan"]
+			},
+			"patch": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": { "$ref": "#/components/schemas/RkaSubGiatRinciKelompokUpdate" }
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/RkaSubGiatRinciKelompokRow" }
+							}
+						},
+						"description": "Kelompok Rincian RKA Sub Kegiatan updated successfully"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Data not found"
+					},
+					"422": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unprocessable Entity (Lock or Jadwal error)"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Update Kelompok Rincian RKA Sub Kegiatan",
+				"tags": ["Kelompok Rincian RKA Sub Kegiatan"]
+			}
+		}
+	},
+	"tags": [
+		{
+			"description": "Endpoints manajemen kelompok rincian RKA Sub Kegiatan",
+			"name": "Kelompok Rincian RKA Sub Kegiatan"
+		}
+	]
+}

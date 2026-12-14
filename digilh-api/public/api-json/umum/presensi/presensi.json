@@ -1,0 +1,769 @@
+{
+	"components": {
+		"schemas": {
+			"ErrorResponse": {
+				"properties": { "error": { "type": "string" }, "message": { "type": "string" } },
+				"required": ["error", "message"],
+				"type": "object"
+			},
+			"Meta": {
+				"properties": {
+					"currentPage": { "type": "integer" },
+					"limit": { "type": "integer" },
+					"nextPage": { "type": ["integer", "null"] },
+					"prevPage": { "type": ["integer", "null"] },
+					"total": { "type": "integer" },
+					"totalPages": { "type": "integer" }
+				},
+				"required": ["total", "totalPages", "currentPage", "nextPage", "prevPage", "limit"],
+				"type": "object"
+			},
+			"PresensiLogRow": {
+				"properties": {
+					"alasanPenolakan": { "type": ["string", "null"] },
+					"createdAt": { "format": "date-time", "type": "string" },
+					"deviceId": { "type": ["string", "null"] },
+					"fotoUrl": { "format": "uri", "type": ["string", "null"] },
+					"id": { "format": "uuid", "type": "string" },
+					"isLuarRadius": { "type": "integer" },
+					"keterangan": { "type": ["string", "null"] },
+					"latitude": { "type": ["string", "null"] },
+					"longitude": { "type": ["string", "null"] },
+					"pegawaiId": { "format": "uuid", "type": "string" },
+					"pengaturanId": { "format": "uuid", "type": "string" },
+					"status": { "type": "integer" },
+					"syncAt": { "format": "date-time", "type": ["string", "null"] },
+					"tanggal": { "format": "date", "type": "string" },
+					"tipe": {
+						"enum": ["masuk", "pulang", "mulai-istirahat", "selesai-istirahat"],
+						"type": "string"
+					},
+					"updatedAt": { "format": "date-time", "type": "string" },
+					"verifikatorId": { "format": "uuid", "type": ["string", "null"] },
+					"waktu": { "format": "date-time", "type": ["string", "null"] },
+					"waktuVerifikasi": { "format": "date-time", "type": ["string", "null"] }
+				},
+				"required": [
+					"id",
+					"pegawaiId",
+					"tanggal",
+					"tipe",
+					"status",
+					"isLuarRadius",
+					"createdAt",
+					"updatedAt",
+					"pengaturanId"
+				],
+				"type": "object"
+			},
+			"PresensiPengaturanRow": {
+				"properties": {
+					"createdAt": { "format": "date-time", "type": "string" },
+					"createdBy": { "format": "uuid", "type": "string" },
+					"id": { "format": "uuid", "type": "string" },
+					"jadwalHarian": {
+						"items": {
+							"properties": {
+								"hari": { "type": "integer" },
+								"isLibur": { "type": "integer" },
+								"jamIstirahatMulai": { "type": ["string", "null"] },
+								"jamIstirahatSelesai": { "type": ["string", "null"] },
+								"jamMasuk": { "type": "string" },
+								"jamPulang": { "type": "string" }
+							},
+							"required": ["hari", "jamMasuk", "jamPulang", "isLibur"],
+							"type": "object"
+						},
+						"type": "array"
+					},
+					"jamIstirahatMulai": { "type": "string" },
+					"jamIstirahatSelesai": { "type": "string" },
+					"jamMasuk": { "type": "string" },
+					"jamPulang": { "type": "string" },
+					"latitude": { "type": "string" },
+					"longitude": { "type": "string" },
+					"radius": { "type": "integer" },
+					"skpdId": { "format": "uuid", "type": "string" },
+					"status": { "type": "integer" },
+					"tanggalBerakhir": { "format": "date", "type": ["string", "null"] },
+					"tanggalMulai": { "format": "date", "type": "string" },
+					"updatedAt": { "format": "date-time", "type": "string" },
+					"updatedBy": { "format": "uuid", "type": "string" }
+				},
+				"required": [
+					"id",
+					"skpdId",
+					"latitude",
+					"longitude",
+					"radius",
+					"jamMasuk",
+					"jamIstirahatMulai",
+					"jamIstirahatSelesai",
+					"jamPulang",
+					"status",
+					"tanggalMulai",
+					"createdAt",
+					"updatedAt",
+					"createdBy",
+					"updatedBy",
+					"jadwalHarian"
+				],
+				"type": "object"
+			}
+		},
+		"securitySchemes": { "bearerAuth": { "bearerFormat": "JWT", "scheme": "bearer", "type": "http" } }
+	},
+	"info": {
+		"description": "API Reference for presensi management",
+		"title": "Presensi API",
+		"version": "1.0.0"
+	},
+	"openapi": "3.1.0",
+	"paths": {
+		"/umum/presensi/log": {
+			"get": {
+				"parameters": [
+					{ "in": "query", "name": "tanggal", "schema": { "format": "date", "type": "string" } },
+					{ "in": "query", "name": "tanggalMulai", "schema": { "format": "date", "type": "string" } },
+					{ "in": "query", "name": "tanggalSelesai", "schema": { "format": "date", "type": "string" } },
+					{ "in": "query", "name": "skpdId", "schema": { "format": "uuid", "type": "string" } },
+					{ "in": "query", "name": "pegawaiId", "schema": { "format": "uuid", "type": "string" } },
+					{
+						"in": "query",
+						"name": "tipe",
+						"schema": {
+							"enum": ["masuk", "pulang", "mulai-istirahat", "selesai-istirahat"],
+							"type": "string"
+						}
+					},
+					{ "in": "query", "name": "status", "schema": { "type": "integer" } }
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"items": { "items": { "$ref": "#/components/schemas/PresensiLogRow" }, "type": "array" }
+									},
+									"required": ["items"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "List of log presensi items"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "List Log Presensi",
+				"tags": ["Presensi"]
+			},
+			"post": {
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"properties": {
+									"apiKeyId": { "type": "string" },
+									"logs": {
+										"items": {
+											"properties": {
+												"deviceId": { "type": "string" },
+												"fotoUrl": { "type": ["string", "null"] },
+												"id": { "format": "uuid", "type": "string" },
+												"latitude": { "type": "string" },
+												"longitude": { "type": "string" },
+												"pegawaiId": { "format": "uuid", "type": "string" },
+												"pengaturanId": { "format": "uuid", "type": "string" },
+												"tanggal": { "format": "date", "type": "string" },
+												"tipe": {
+													"enum": ["masuk", "pulang", "mulai-istirahat", "selesai-istirahat"],
+													"type": "string"
+												},
+												"waktu": { "format": "date-time", "type": "string" }
+											},
+											"required": [
+												"id",
+												"pegawaiId",
+												"pengaturanId",
+												"tanggal",
+												"tipe",
+												"waktu",
+												"latitude",
+												"longitude",
+												"deviceId"
+											],
+											"type": "object"
+										},
+										"type": "array"
+									},
+									"signature": { "type": "string" }
+								},
+								"required": ["logs", "signature", "apiKeyId"],
+								"type": "object"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"synced": { "items": { "$ref": "#/components/schemas/PresensiLogRow" }, "type": "array" },
+										"unSyncedIds": { "items": { "type": "string" }, "type": "array" }
+									},
+									"required": ["synced", "unSyncedIds"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "Log presensi sync output"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Sync Log Presensi",
+				"tags": ["Presensi"]
+			}
+		},
+		"/umum/presensi/log/{id}": {
+			"delete": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": { "deleted": { "type": "boolean" } },
+									"required": ["deleted"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "Log presensi deleted successfully"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Delete Log Presensi",
+				"tags": ["Presensi"]
+			},
+			"get": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/PresensiLogRow" } }
+						},
+						"description": "Log presensi detail"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Get Detail Log Presensi",
+				"tags": ["Presensi"]
+			}
+		},
+		"/umum/presensi/log/{id}/verifikasi": {
+			"delete": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/PresensiLogRow" } }
+						},
+						"description": "Verification canceled"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Cancel Verifikasi Log Presensi",
+				"tags": ["Presensi"]
+			},
+			"patch": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"properties": {
+									"alasanPenolakan": { "type": ["string", "null"] },
+									"status": { "type": "integer" }
+								},
+								"required": ["status"],
+								"type": "object"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/PresensiLogRow" } }
+						},
+						"description": "Log presensi verified"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Verify Log Presensi",
+				"tags": ["Presensi"]
+			}
+		},
+		"/umum/presensi/pengaturan": {
+			"get": {
+				"parameters": [
+					{ "in": "query", "name": "page", "schema": { "type": "integer" } },
+					{ "in": "query", "name": "limit", "schema": { "type": "integer" } },
+					{ "in": "query", "name": "skpdId", "schema": { "format": "uuid", "type": "string" } }
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"items": {
+											"items": { "$ref": "#/components/schemas/PresensiPengaturanRow" },
+											"type": "array"
+										},
+										"meta": { "$ref": "#/components/schemas/Meta" }
+									},
+									"required": ["items", "meta"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "Paginated list of pengaturan presensi"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "List Pengaturan Presensi",
+				"tags": ["Presensi"]
+			},
+			"post": {
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"properties": {
+									"jadwalHarian": {
+										"items": {
+											"properties": {
+												"hari": { "type": "integer" },
+												"isLibur": { "type": "integer" },
+												"jamIstirahatMulai": { "type": ["string", "null"] },
+												"jamIstirahatSelesai": { "type": ["string", "null"] },
+												"jamMasuk": { "type": "string" },
+												"jamPulang": { "type": "string" }
+											},
+											"required": ["hari", "jamMasuk", "jamPulang"],
+											"type": "object"
+										},
+										"type": "array"
+									},
+									"jamIstirahatMulai": { "type": "string" },
+									"jamIstirahatSelesai": { "type": "string" },
+									"jamMasuk": { "type": "string" },
+									"jamPulang": { "type": "string" },
+									"latitude": { "type": "string" },
+									"longitude": { "type": "string" },
+									"radius": { "type": "integer" },
+									"skpdId": { "format": "uuid", "type": "string" },
+									"tanggalMulai": { "format": "date", "type": "string" }
+								},
+								"required": [
+									"skpdId",
+									"latitude",
+									"longitude",
+									"radius",
+									"tanggalMulai",
+									"jamMasuk",
+									"jamIstirahatMulai",
+									"jamIstirahatSelesai",
+									"jamPulang"
+								],
+								"type": "object"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"201": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/PresensiPengaturanRow" } }
+						},
+						"description": "Pengaturan presensi created successfully"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Create Pengaturan Presensi",
+				"tags": ["Presensi"]
+			}
+		},
+		"/umum/presensi/pengaturan/{id}": {
+			"delete": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": { "message": { "type": "string" } },
+									"required": ["message"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "Deleted successfully"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Delete Pengaturan Presensi",
+				"tags": ["Presensi"]
+			},
+			"get": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/PresensiPengaturanRow" } }
+						},
+						"description": "Detail of pengaturan presensi"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Pengaturan not found"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Get Detail Pengaturan Presensi",
+				"tags": ["Presensi"]
+			},
+			"patch": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"properties": {
+									"jadwalHarian": {
+										"items": {
+											"properties": {
+												"hari": { "type": "integer" },
+												"isLibur": { "type": "integer" },
+												"jamIstirahatMulai": { "type": ["string", "null"] },
+												"jamIstirahatSelesai": { "type": ["string", "null"] },
+												"jamMasuk": { "type": "string" },
+												"jamPulang": { "type": "string" }
+											},
+											"required": ["hari", "jamMasuk", "jamPulang"],
+											"type": "object"
+										},
+										"type": "array"
+									},
+									"jamIstirahatMulai": { "type": "string" },
+									"jamIstirahatSelesai": { "type": "string" },
+									"jamMasuk": { "type": "string" },
+									"jamPulang": { "type": "string" },
+									"latitude": { "type": "string" },
+									"longitude": { "type": "string" },
+									"radius": { "type": "integer" },
+									"skpdId": { "format": "uuid", "type": "string" },
+									"status": { "type": "integer" },
+									"tanggalBerakhir": { "format": "date", "type": "string" },
+									"tanggalMulai": { "format": "date", "type": "string" }
+								},
+								"type": "object"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/PresensiPengaturanRow" } }
+						},
+						"description": "Pengaturan updated successfully"
+					},
+					"409": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Conflict or overlap error"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Update Pengaturan Presensi",
+				"tags": ["Presensi"]
+			}
+		},
+		"/umum/presensi/pengaturan/{id}/pegawai": {
+			"get": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"id": { "format": "uuid", "type": "string" },
+										"presensiPegawai": {
+											"items": {
+												"properties": {
+													"id": { "format": "uuid", "type": "string" },
+													"jenisKelamin": { "enum": ["L", "P"], "type": "string" },
+													"nama": { "type": "string" },
+													"nip": { "type": ["string", "null"] },
+													"nomorUrut": { "type": "integer" },
+													"pegawaiId": { "format": "uuid", "type": "string" },
+													"status": { "type": "integer" }
+												},
+												"required": ["id", "pegawaiId", "nomorUrut", "nama", "status", "jenisKelamin"],
+												"type": "object"
+											},
+											"type": "array"
+										}
+									},
+									"required": ["id", "presensiPegawai"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "List of pegawai under specific pengaturan"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Get Pegawai in Pengaturan",
+				"tags": ["Presensi"]
+			},
+			"put": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"properties": {
+									"presensiPegawai": {
+										"items": {
+											"properties": {
+												"isNew": { "type": "boolean" },
+												"nomorUrut": { "type": "integer" },
+												"pegawaiId": { "format": "uuid", "type": "string" }
+											},
+											"required": ["pegawaiId", "nomorUrut", "isNew"],
+											"type": "object"
+										},
+										"type": "array"
+									}
+								},
+								"required": ["presensiPegawai"],
+								"type": "object"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": { "message": { "type": "string" } },
+									"required": ["message"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "Pegawai mapping updated successfully"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Upsert Pegawai in Pengaturan",
+				"tags": ["Presensi"]
+			}
+		},
+		"/umum/presensi/pengaturan/skpd": {
+			"get": {
+				"parameters": [
+					{
+						"in": "query",
+						"name": "skpdId",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/PresensiPengaturanRow" } }
+						},
+						"description": "Active pengaturan presensi detail"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Pengaturan not found"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Get Active Pengaturan by SKPD",
+				"tags": ["Presensi"]
+			}
+		},
+		"/umum/presensi/presigned-url": {
+			"post": {
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"properties": {
+									"contentType": {
+										"enum": ["image/jpeg", "image/png", "image/jpg", "image/webp"],
+										"type": "string"
+									},
+									"tanggal": { "format": "date", "type": "string" },
+									"tipePresensi": {
+										"enum": ["masuk", "pulang", "mulai-istirahat", "selesai-istirahat"],
+										"type": "string"
+									}
+								},
+								"required": ["contentType", "tipePresensi", "tanggal"],
+								"type": "object"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"fileName": { "type": "string" },
+										"publicUrl": { "type": "string" },
+										"uploadUrl": { "type": "string" }
+									},
+									"required": ["uploadUrl", "publicUrl", "fileName"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "Presigned upload URL response"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Generate Presigned URL",
+				"tags": ["Presensi"]
+			}
+		},
+		"/umum/presensi/report/bulanan": {
+			"get": {
+				"parameters": [
+					{ "in": "query", "name": "skpdId", "schema": { "format": "uuid", "type": "string" } },
+					{ "in": "query", "name": "pengaturanId", "schema": { "format": "uuid", "type": "string" } },
+					{ "in": "query", "name": "bulan", "schema": { "type": "integer" } },
+					{ "in": "query", "name": "tahun", "schema": { "type": "integer" } }
+				],
+				"responses": { "200": { "description": "Monthly report response object" } },
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Report Bulanan",
+				"tags": ["Presensi"]
+			}
+		},
+		"/umum/presensi/report/harian": {
+			"get": {
+				"parameters": [
+					{ "in": "query", "name": "skpdId", "schema": { "format": "uuid", "type": "string" } },
+					{ "in": "query", "name": "pengaturanId", "schema": { "format": "uuid", "type": "string" } },
+					{ "in": "query", "name": "tanggal", "schema": { "format": "date", "type": "string" } }
+				],
+				"responses": { "200": { "description": "Daily report response object" } },
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Report Harian",
+				"tags": ["Presensi"]
+			}
+		}
+	},
+	"tags": [{ "description": "Presensi features", "name": "Presensi" }]
+}

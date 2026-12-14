@@ -1,0 +1,461 @@
+{
+	"components": {
+		"schemas": {
+			"ErrorResponse": {
+				"properties": { "error": { "type": "string" }, "message": { "type": "string" } },
+				"required": ["error", "message"],
+				"type": "object"
+			},
+			"LabPermohonanDetail": {
+				"properties": {
+					"alamatLokasi": { "type": "string" },
+					"alamatPemohon": { "type": ["string", "null"] },
+					"catatan": { "type": ["string", "null"] },
+					"createdAt": { "format": "date-time", "type": "string" },
+					"createdBy": { "format": "uuid", "type": ["string", "null"] },
+					"id": { "format": "uuid", "type": "string" },
+					"jenis": { "type": "string" },
+					"kontakPemohon": { "type": "string" },
+					"latitude": { "type": ["string", "null"] },
+					"longitude": { "type": ["string", "null"] },
+					"namaLokasi": { "type": "string" },
+					"namaPemohon": { "type": "string" },
+					"nomorUrut": { "type": "integer" },
+					"parameter": {
+						"items": { "$ref": "#/components/schemas/LabPermohonanParameterRow" },
+						"type": "array"
+					},
+					"status": { "type": "integer" },
+					"tahun": { "type": "integer" },
+					"tanggal": { "format": "date", "type": "string" },
+					"titikPantauId": { "format": "uuid", "type": ["string", "null"] },
+					"totalBiaya": { "type": "string" },
+					"updatedAt": { "format": "date-time", "type": "string" },
+					"updatedBy": { "format": "uuid", "type": ["string", "null"] }
+				},
+				"required": [
+					"id",
+					"nomorUrut",
+					"jenis",
+					"tahun",
+					"tanggal",
+					"namaPemohon",
+					"kontakPemohon",
+					"namaLokasi",
+					"alamatLokasi",
+					"totalBiaya",
+					"status",
+					"createdAt",
+					"updatedAt",
+					"parameter"
+				],
+				"type": "object"
+			},
+			"LabPermohonanInput": {
+				"properties": {
+					"alamatLokasi": { "type": "string" },
+					"alamatPemohon": { "type": ["string", "null"] },
+					"catatan": { "type": ["string", "null"] },
+					"jenis": { "type": "string" },
+					"kontakPemohon": { "type": "string" },
+					"latitude": { "type": ["string", "null"] },
+					"longitude": { "type": ["string", "null"] },
+					"namaLokasi": { "type": "string" },
+					"namaPemohon": { "type": "string" },
+					"parameter": {
+						"items": { "$ref": "#/components/schemas/LabPermohonanParameterInput" },
+						"type": "array"
+					},
+					"tanggal": { "format": "date", "type": "string" },
+					"titikPantauId": { "format": "uuid", "type": ["string", "null"] }
+				},
+				"required": [
+					"jenis",
+					"tanggal",
+					"namaPemohon",
+					"kontakPemohon",
+					"namaLokasi",
+					"alamatLokasi",
+					"parameter"
+				],
+				"type": "object"
+			},
+			"LabPermohonanParameterInput": {
+				"properties": {
+					"biaya": { "type": "string" },
+					"dasarHukumBiaya": { "type": ["string", "null"] },
+					"metode": { "type": "string" },
+					"metodeId": { "format": "uuid", "type": "string" },
+					"namaParameter": { "type": "string" },
+					"parameterId": { "format": "uuid", "type": "string" },
+					"satuan": { "type": "string" }
+				},
+				"required": ["parameterId", "metodeId", "namaParameter", "satuan", "metode", "biaya"],
+				"type": "object"
+			},
+			"LabPermohonanParameterRow": {
+				"properties": {
+					"biaya": { "type": "string" },
+					"createdAt": { "format": "date-time", "type": "string" },
+					"createdBy": { "format": "uuid", "type": ["string", "null"] },
+					"dasarHukumBiaya": { "type": ["string", "null"] },
+					"id": { "format": "uuid", "type": "string" },
+					"metode": { "type": "string" },
+					"metodeId": { "format": "uuid", "type": "string" },
+					"namaParameter": { "type": "string" },
+					"parameterId": { "format": "uuid", "type": "string" },
+					"permohonanId": { "format": "uuid", "type": "string" },
+					"satuan": { "type": "string" },
+					"updatedAt": { "format": "date-time", "type": "string" },
+					"updatedBy": { "format": "uuid", "type": ["string", "null"] }
+				},
+				"required": [
+					"id",
+					"permohonanId",
+					"parameterId",
+					"metodeId",
+					"namaParameter",
+					"satuan",
+					"metode",
+					"biaya",
+					"createdAt",
+					"updatedAt"
+				],
+				"type": "object"
+			},
+			"LabPermohonanRow": {
+				"properties": {
+					"alamatLokasi": { "type": "string" },
+					"alamatPemohon": { "type": ["string", "null"] },
+					"catatan": { "type": ["string", "null"] },
+					"createdAt": { "format": "date-time", "type": "string" },
+					"createdBy": { "format": "uuid", "type": ["string", "null"] },
+					"id": { "format": "uuid", "type": "string" },
+					"jenis": { "type": "string" },
+					"kontakPemohon": { "type": "string" },
+					"latitude": { "type": ["string", "null"] },
+					"longitude": { "type": ["string", "null"] },
+					"namaLokasi": { "type": "string" },
+					"namaPemohon": { "type": "string" },
+					"nomorUrut": { "type": "integer" },
+					"status": { "type": "integer" },
+					"tahun": { "type": "integer" },
+					"tanggal": { "format": "date", "type": "string" },
+					"titikPantauId": { "format": "uuid", "type": ["string", "null"] },
+					"totalBiaya": { "type": "string" },
+					"updatedAt": { "format": "date-time", "type": "string" },
+					"updatedBy": { "format": "uuid", "type": ["string", "null"] }
+				},
+				"required": [
+					"id",
+					"nomorUrut",
+					"jenis",
+					"tahun",
+					"tanggal",
+					"namaPemohon",
+					"kontakPemohon",
+					"namaLokasi",
+					"alamatLokasi",
+					"totalBiaya",
+					"status",
+					"createdAt",
+					"updatedAt"
+				],
+				"type": "object"
+			},
+			"LabPermohonanUpdateInput": {
+				"properties": {
+					"alamatLokasi": { "type": "string" },
+					"alamatPemohon": { "type": ["string", "null"] },
+					"catatan": { "type": ["string", "null"] },
+					"jenis": { "type": "string" },
+					"kontakPemohon": { "type": "string" },
+					"latitude": { "type": ["string", "null"] },
+					"longitude": { "type": ["string", "null"] },
+					"namaLokasi": { "type": "string" },
+					"namaPemohon": { "type": "string" },
+					"parameter": {
+						"items": { "$ref": "#/components/schemas/LabPermohonanParameterInput" },
+						"type": "array"
+					},
+					"status": { "type": "integer" },
+					"tanggal": { "format": "date", "type": "string" },
+					"titikPantauId": { "format": "uuid", "type": ["string", "null"] }
+				},
+				"type": "object"
+			},
+			"Meta": {
+				"properties": {
+					"currentPage": { "type": "integer" },
+					"limit": { "type": "integer" },
+					"nextPage": { "type": ["integer", "null"] },
+					"prevPage": { "type": ["integer", "null"] },
+					"total": { "type": "integer" },
+					"totalPages": { "type": "integer" }
+				},
+				"required": ["total", "totalPages", "currentPage", "limit"],
+				"type": "object"
+			}
+		},
+		"securitySchemes": { "bearerAuth": { "bearerFormat": "JWT", "scheme": "bearer", "type": "http" } }
+	},
+	"info": {
+		"description": "API untuk Permohonan Pengujian Laboratorium DLH",
+		"title": "Lab Permohonan API",
+		"version": "1.0.0"
+	},
+	"openapi": "3.1.0",
+	"paths": {
+		"/layanan/lab/permohonan": {
+			"get": {
+				"parameters": [
+					{ "in": "query", "name": "page", "schema": { "type": "integer" } },
+					{ "in": "query", "name": "limit", "schema": { "type": "integer" } },
+					{ "in": "query", "name": "search", "schema": { "type": "string" } },
+					{ "in": "query", "name": "jenis", "schema": { "type": "string" } },
+					{ "in": "query", "name": "status", "schema": { "type": "integer" } }
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"items": {
+											"items": { "$ref": "#/components/schemas/LabPermohonanRow" },
+											"type": "array"
+										},
+										"meta": { "$ref": "#/components/schemas/Meta" }
+									},
+									"required": ["items", "meta"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "Daftar permohonan pengujian laboratorium"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "List Permohonan",
+				"tags": ["Layanan Lab"]
+			},
+			"post": {
+				"requestBody": {
+					"content": {
+						"application/json": { "schema": { "$ref": "#/components/schemas/LabPermohonanInput" } }
+					},
+					"required": true
+				},
+				"responses": {
+					"201": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/LabPermohonanRow" } }
+						},
+						"description": "Permohonan pengujian berhasil dibuat"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Create Permohonan",
+				"tags": ["Layanan Lab"]
+			}
+		},
+		"/layanan/lab/permohonan/{id}": {
+			"delete": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": { "deleted": { "type": "boolean" } },
+									"required": ["deleted"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "Permohonan pengujian berhasil dihapus"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Data not found"
+					},
+					"422": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Permohonan terkunci"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Delete Permohonan",
+				"tags": ["Layanan Lab"]
+			},
+			"get": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/LabPermohonanDetail" } }
+						},
+						"description": "Detail permohonan pengujian laboratorium"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Data not found"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Detail Permohonan",
+				"tags": ["Layanan Lab"]
+			},
+			"patch": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": { "schema": { "$ref": "#/components/schemas/LabPermohonanUpdateInput" } }
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/LabPermohonanRow" } }
+						},
+						"description": "Permohonan pengujian berhasil diperbarui"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Data not found"
+					},
+					"422": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Permohonan terkunci"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Update Permohonan",
+				"tags": ["Layanan Lab"]
+			}
+		}
+	},
+	"tags": [{ "description": "Layanan Laboratorium Lingkungan", "name": "Layanan Lab" }]
+}

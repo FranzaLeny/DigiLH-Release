@@ -1,0 +1,114 @@
+{
+	"$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
+	"assist": {
+		"actions": {
+			"source": {
+				"organizeImports": {
+					"level": "on",
+					"options": {
+						"groups": [
+							[":BUN:", ":NODE:"],
+							":BLANK_LINE:",
+							[":PACKAGE:", "!@/**", "!@modules/**", "!@core/**"],
+							":BLANK_LINE:",
+							["@/**", "@modules/**", "@core/**"],
+							":BLANK_LINE:",
+							[":ALIAS:", ":PATH:"]
+						]
+					}
+				}
+			}
+		},
+		"enabled": true
+	},
+	"css": { "parser": { "tailwindDirectives": true } },
+	"files": {
+		"ignoreUnknown": true,
+		"includes": ["src/**", "!src/components/ui/shadcn", "electron/**", "shared/**"]
+	},
+	"formatter": {
+		"attributePosition": "auto",
+		"bracketSameLine": false,
+		"bracketSpacing": true,
+		"enabled": true,
+		"expand": "never",
+		"formatWithErrors": false,
+		"indentStyle": "tab",
+		"indentWidth": 1,
+		"lineEnding": "lf",
+		"lineWidth": 100,
+		"useEditorconfig": true
+	},
+	"javascript": {
+		"formatter": {
+			"arrowParentheses": "always",
+			"attributePosition": "auto",
+			"bracketSameLine": false,
+			"bracketSpacing": true,
+			"expand": "never",
+			"indentStyle": "tab",
+			"indentWidth": 1,
+			"jsxQuoteStyle": "single",
+			"operatorLinebreak": "after",
+			"quoteProperties": "asNeeded",
+			"quoteStyle": "single",
+			"semicolons": "always",
+			"trailingCommas": "none"
+		},
+		"globals": []
+	},
+	"json": { "parser": { "allowComments": true } },
+	"linter": {
+		"domains": { "next": "recommended", "react": "recommended", "tailwind": "recommended" },
+		"enabled": true,
+		"rules": {
+			"a11y": { "noStaticElementInteractions": "off", "useKeyWithClickEvents": "off" },
+			"complexity": {
+				"noUselessCatch": "on",
+				"noUselessCatchBinding": { "fix": "safe", "level": "on" }
+			},
+			"correctness": {
+				"noUnreachable": "on",
+				"noUnsafeOptionalChaining": "off",
+				"noUnusedImports": { "fix": "safe", "level": "on" },
+				"noUnusedVariables": { "fix": "unsafe", "level": "error" }
+			},
+			"nursery": { "useTailwindSortedClasses": { "fix": "safe", "level": "error" } },
+			"performance": { "noImgElement": "off" },
+			"preset": "recommended",
+			"style": {
+				"noNonNullAssertion": "off",
+				"useConsistentTypeDefinitions": "off",
+				"useTemplate": { "fix": "safe", "level": "on" }
+			},
+			"suspicious": {
+				"noArrayIndexKey": "off",
+				"noConsole": {
+					"fix": "unsafe",
+					"level": "warn",
+					"options": { "allow": ["info", "error", "warn"] }
+				},
+				"noExplicitAny": "error"
+			}
+		}
+	},
+	"overrides": [
+		{
+			"includes": ["scripts/**", "__tests__/**"],
+			"linter": {
+				"rules": { "suspicious": { "noConsole": "off", "noExplicitAny": "off", "noTsIgnore": "off" } }
+			}
+		},
+		{
+			"formatter": { "enabled": false },
+			"includes": ["src/components/ui/shadcn/**"],
+			"linter": { "enabled": false }
+		},
+		{
+			"assist": { "actions": { "source": { "useSortedKeys": "on" } } },
+			"includes": ["biome.json", "docs/**/*.json"]
+		}
+	],
+	"tailwind": { "attributes": ["class", "className"], "mergeFunctions": ["cn"] },
+	"vcs": { "clientKind": "git", "enabled": false, "useIgnoreFile": false }
+}

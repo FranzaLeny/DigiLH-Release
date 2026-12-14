@@ -1,0 +1,146 @@
+{
+	"components": {
+		"schemas": {
+			"ErrorResponse": {
+				"properties": { "error": { "type": "string" }, "message": { "type": "string" } },
+				"required": ["error", "message"],
+				"type": "object"
+			},
+			"SuratMasukRow": {
+				"properties": {
+					"id": { "format": "uuid", "type": "string" },
+					"namaPenerima": { "type": "string" },
+					"namaSkpd": { "type": "string" },
+					"nipPenerima": { "type": ["string", "null"] },
+					"noBerkas": { "type": ["string", "null"] },
+					"noPaket": { "type": ["string", "null"] },
+					"noPetunjuk": { "type": ["string", "null"] },
+					"noSurat": { "type": "string" },
+					"noUrut": { "type": "integer" },
+					"pangkatPenerima": { "type": ["string", "null"] },
+					"pegawaiId": { "format": "uuid", "type": ["string", "null"] },
+					"pengirim": { "type": "string" },
+					"penomoranId": { "format": "uuid", "type": "string" },
+					"perihal": { "type": "string" },
+					"sifat": { "type": "string" },
+					"skpdId": { "format": "uuid", "type": "string" },
+					"status": { "type": "integer" },
+					"tahun": { "type": "integer" },
+					"tanggalSurat": { "format": "date", "type": "string" },
+					"tanggalTerima": { "format": "date", "type": "string" }
+				},
+				"required": [
+					"id",
+					"skpdId",
+					"namaSkpd",
+					"penomoranId",
+					"tahun",
+					"noUrut",
+					"pengirim",
+					"tanggalSurat",
+					"noSurat",
+					"perihal",
+					"sifat",
+					"tanggalTerima",
+					"namaPenerima",
+					"status"
+				],
+				"type": "object"
+			}
+		}
+	},
+	"info": { "title": "Umum Surat Masuk API", "version": "1.0.0" },
+	"openapi": "3.1.0",
+	"paths": {
+		"/umum/surat/masuk": {
+			"get": {
+				"responses": { "200": { "description": "Daftar Surat Masuk" } },
+				"summary": "List Surat Masuk",
+				"tags": ["Umum - Surat Masuk"]
+			},
+			"post": {
+				"responses": {
+					"201": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/SuratMasukRow" } }
+						},
+						"description": "Surat Masuk berhasil dibuat"
+					}
+				},
+				"summary": "Create Surat Masuk",
+				"tags": ["Umum - Surat Masuk"]
+			}
+		},
+		"/umum/surat/masuk/{id}": {
+			"delete": {
+				"responses": { "200": { "description": "Surat Masuk berhasil dihapus" } },
+				"summary": "Delete Surat Masuk",
+				"tags": ["Umum - Surat Masuk"]
+			},
+			"get": {
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/SuratMasukRow" } }
+						},
+						"description": "Detail Surat Masuk"
+					}
+				},
+				"summary": "Detail Surat Masuk",
+				"tags": ["Umum - Surat Masuk"]
+			},
+			"patch": {
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/SuratMasukRow" } }
+						},
+						"description": "Surat Masuk berhasil diperbarui"
+					}
+				},
+				"summary": "Update Surat Masuk",
+				"tags": ["Umum - Surat Masuk"]
+			}
+		},
+		"/umum/surat/masuk/{id}/lock": {
+			"delete": {
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/SuratMasukRow" } }
+						},
+						"description": "Kunci Surat Masuk dibatalkan"
+					}
+				},
+				"summary": "Unlock Surat Masuk",
+				"tags": ["Umum - Surat Masuk"]
+			},
+			"post": {
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/SuratMasukRow" } }
+						},
+						"description": "Surat Masuk dikunci dan nomor urut dibuat"
+					}
+				},
+				"summary": "Lock Surat Masuk",
+				"tags": ["Umum - Surat Masuk"]
+			}
+		},
+		"/umum/surat/masuk/agenda": {
+			"get": {
+				"responses": { "200": { "description": "Daftar Agenda Surat Masuk" } },
+				"summary": "Agenda Surat Masuk",
+				"tags": ["Umum - Surat Masuk"]
+			}
+		},
+		"/umum/surat/masuk/count": {
+			"get": {
+				"responses": { "200": { "description": "Total Surat Masuk" } },
+				"summary": "Count Surat Masuk",
+				"tags": ["Umum - Surat Masuk"]
+			}
+		}
+	}
+}

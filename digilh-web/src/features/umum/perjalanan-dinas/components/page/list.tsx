@@ -1,0 +1,172 @@
+'use client';
+
+import {
+	BookOpenIcon,
+	ChartBarIcon,
+	CircleXIcon,
+	CopyIcon,
+	EyeIcon,
+	type LucideIcon,
+	PenSquareIcon,
+	SparklesIcon,
+	TrashIcon
+} from 'lucide-react';
+
+import { useSessionContext } from '@/features/sistem/auth/providers/session-provider';
+import { Link } from '@/shared/components/ui/link';
+import { Loading } from '@/shared/components/ui/loading';
+import { Button } from '@/shared/components/ui/shadcn/button';
+import {
+	TableActionSection,
+	TableBodyData,
+	TableCell,
+	TableHead,
+	TableHeaderSticky,
+	TableHeadSort,
+	TablePaginationSection,
+	TableRow,
+	TableSection
+} from '@/shared/components/ui/table-data';
+import { usePaginationQuery } from '@/shared/hooks/use-pagination-query';
+import { getYear } from '@/shared/utils/date';
+import {
+	API_PATH,
+	PATHNAME,
+	type PerjalananDinasAction,
+	QUERY_KEYS,
+	REGISTERED_PATHNAME,
+	REKAP_PATHNAME,
+	STATUS_PERJALANAN_DINAS,
+	TITLES
+} from '../../constants';
+import { getPerjalananDinasActions } from '../../service';
+import type { PerjalananDinasListItem } from '../../types';
+import { PelaksanaList } from '../common/pelaksana-list';
+import { TanggalList } from '../common/tanggal-list';
+
+const ACTION_ICONS: { key: PerjalananDinasAction; Icon: LucideIcon; isConfirm?: boolean }[] = [
+	{ key: 'view', Icon: EyeIcon },
+	{ key: 'edit', Icon: PenSquareIcon },
+	{ key: 'copy', Icon: CopyIcon },
+	{ key: 'laporan', Icon: SparklesIcon },
+	{ key: 'delete', Icon: TrashIcon, isConfirm: true },
+	{ key: 'register', Icon: PenSquareIcon, isConfirm: true },
+	{ key: 'unregister', Icon: CircleXIcon, isConfirm: true }
+];
+
+const PARAMS = { limit: 10, tahun: getYear() };
+
+const getActionItems = (
+	props: { userRole?: string | null; userId?: string | null } & PerjalananDinasListItem
+) => {
+	const { status, id, userRole, withSpd, spdStatus, userId, createdBy } = props;
+	const actions = getPerjalananDinasActions({
+		status,
+		userRole,
+		withSpd,
+		spdStatus,
+		userId,
+		createdBy
+	});
+
+	if (actions.size === 0) return null;
+	const listTitle = TITLES.list;
+	return ACTION_ICONS.filter(({ key }) => actions.has(key)).map(({ key, Icon, isConfirm }) => {
+		const actionStr = key.toLowerCase();
+		const title = TITLES[actionStr as PerjalananDinasAction]?.replace(listTitle, '')?.trim();
+		let href = `${PATHNAME}/${id}/${actionStr}`;
+		if (isConfirm) href = `${PATHNAME}/${id}/confirm/${actionStr}`;
+		return { key: actionStr, title, icon: Icon, href };
+	});
+};
+
+export const PerjalananDinasListPage = () => {
+	const { user } = useSessionContext();
+	const { data, meta, isLoading, isRefetching, refetch } =
+		usePaginationQuery<PerjalananDinasListItem>({
+			endpoint: API_PATH,
+			queryKey: QUERY_KEYS.list(),
+			pathname: PATHNAME,
+			params: PARAMS
+		});
+	const maxNumber = (data?.length + meta.startNumber)?.toString()?.length;
+	return (
+		<>
+			{isRefetching && <Loading className='absolute z-20' />}
+			<TableActionSection
+				isFetching={isRefetching}
+				onRefetch={refetch}
+				pathname={PATHNAME}
+				status={{ items: STATUS_PERJALANAN_DINAS, name: 'status', clearParams: ['page'] }}
+				tahun={{ clearParams: ['page'], defaultValue: PARAMS.tahun }}
+			>
+				<Button
+					disabled={isRefetching}
+					nativeButton={false}
+					render={<Link href={REGISTERED_PATHNAME} prefetch={false} />}
+					variant='outline'
+				>
+					<BookOpenIcon />
+					Buku Register
+				</Button>
+				<Button
+					disabled={isRefetching}
+					nativeButton={false}
+					render={<Link href={REKAP_PATHNAME} prefetch={false} />}
+					variant='outline'
+				>
+					<ChartBarIcon />
+					Rekap
+				</Button>
+			</TableActionSection>
+			<TableSection>
+				<TableHeaderSticky>
+					<TableRow>
+						<TableHead>No.</TableHead>
+						<TableHeadSort columnName='maksudPd'>Maksud (Lanjutan)</TableHeadSort>
+						<TableHeadSort columnName='tempatTujuan'>Tempat Tujuan</TableHeadSort>
+						<TableHead>Pelaksana</TableHead>
+						<TableHeadSort columnName='tanggalBerangkat' firstSort='desc'>
+							Tanggal
+						</TableHeadSort>
+						<TableHead className='text-center'>#</TableHead>
+					</TableRow>
+				</TableHeaderSticky>
+				<TableBodyData
+					data={data}
+					getMenu={getActionItems}
+					isLoading={isLoading}
+					maxNumber={maxNumber}
+					menuArgs={{ userRole: user?.role, userId: user?.id }}
+					skeletonRows={meta.limit}
+					startNumber={meta.startNumber}
+					totalColumns={6}
+				>
+					{(item) => (
+						<>
+							<TableCell className='font-medium'>
+								{item.maksudPd} {item.isLanjutan ? `(${item.maksudPdLanjutan})` : ''}
+							</TableCell>
+
+							<TableCell>{item.tempatTujuan}</TableCell>
+							<TableCell>
+								<PelaksanaList items={item.namaPelaksana} />
+							</TableCell>
+							<TableCell>
+								<TanggalList
+									pathname={PATHNAME}
+									perjalananDinasId={item.id}
+									tanggal={item.tanggal}
+									tanggalBerangkat={item.tanggalBerangkat}
+									tanggalPulang={item.tanggalPulang}
+									tanggalSpd={item.spdTanggal}
+								/>
+							</TableCell>
+						</>
+					)}
+				</TableBodyData>
+			</TableSection>
+			<TablePaginationSection {...meta} />
+		</>
+	);
+};

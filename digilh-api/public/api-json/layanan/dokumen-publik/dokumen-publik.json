@@ -1,0 +1,529 @@
+{
+	"components": {
+		"schemas": {
+			"DokumenPublikDetail": {
+				"allOf": [
+					{ "$ref": "#/components/schemas/DokumenPublikRow" },
+					{
+						"properties": {
+							"kategori": {
+								"anyOf": [{ "$ref": "#/components/schemas/KategoriDokumenRow" }, { "type": "null" }]
+							}
+						},
+						"type": "object"
+					}
+				]
+			},
+			"DokumenPublikInput": {
+				"properties": {
+					"apakahUnggulan": { "type": "boolean" },
+					"deskripsi": { "type": ["string", "null"] },
+					"fileSizeBytes": { "type": ["integer", "null"] },
+					"fileTipe": { "type": "string" },
+					"fileUkuran": { "type": "string" },
+					"fileUrl": { "type": "string" },
+					"judul": { "type": "string" },
+					"kategoriId": { "format": "uuid", "type": "string" },
+					"nomorDokumen": { "type": ["string", "null"] },
+					"publishedAt": { "format": "date-time", "type": "string" },
+					"tahun": { "type": "string" }
+				},
+				"required": ["kategoriId", "judul", "tahun", "fileUrl", "fileUkuran"],
+				"type": "object"
+			},
+			"DokumenPublikRow": {
+				"properties": {
+					"apakahUnggulan": { "type": "boolean" },
+					"createdAt": { "format": "date-time", "type": "string" },
+					"createdBy": { "format": "uuid", "type": ["string", "null"] },
+					"deskripsi": { "type": ["string", "null"] },
+					"fileSizeBytes": { "type": ["integer", "null"] },
+					"fileTipe": { "type": "string" },
+					"fileUkuran": { "type": "string" },
+					"fileUrl": { "type": "string" },
+					"id": { "format": "uuid", "type": "string" },
+					"judul": { "type": "string" },
+					"kategoriId": { "format": "uuid", "type": "string" },
+					"nomorDokumen": { "type": ["string", "null"] },
+					"publishedAt": { "format": "date-time", "type": "string" },
+					"slug": { "type": "string" },
+					"status": { "type": "integer" },
+					"tahun": { "type": "string" },
+					"updatedAt": { "format": "date-time", "type": "string" },
+					"updatedBy": { "format": "uuid", "type": ["string", "null"] }
+				},
+				"required": [
+					"id",
+					"kategoriId",
+					"judul",
+					"slug",
+					"tahun",
+					"fileUrl",
+					"fileTipe",
+					"fileUkuran",
+					"apakahUnggulan",
+					"status",
+					"publishedAt",
+					"createdAt",
+					"updatedAt"
+				],
+				"type": "object"
+			},
+			"ErrorResponse": {
+				"properties": { "error": { "type": "string" }, "message": { "type": "string" } },
+				"required": ["error", "message"],
+				"type": "object"
+			},
+			"KategoriDokumenInput": {
+				"properties": {
+					"deskripsi": { "type": ["string", "null"] },
+					"icon": { "type": "string" },
+					"nama": { "type": "string" },
+					"status": { "type": "integer" },
+					"urutan": { "type": "integer" }
+				},
+				"required": ["nama"],
+				"type": "object"
+			},
+			"KategoriDokumenRow": {
+				"properties": {
+					"createdAt": { "format": "date-time", "type": "string" },
+					"createdBy": { "format": "uuid", "type": ["string", "null"] },
+					"deskripsi": { "type": ["string", "null"] },
+					"icon": { "type": "string" },
+					"id": { "format": "uuid", "type": "string" },
+					"nama": { "type": "string" },
+					"slug": { "type": "string" },
+					"status": { "type": "integer" },
+					"updatedAt": { "format": "date-time", "type": "string" },
+					"updatedBy": { "format": "uuid", "type": ["string", "null"] },
+					"urutan": { "type": "integer" }
+				},
+				"required": ["id", "nama", "slug", "icon", "urutan", "status", "createdAt", "updatedAt"],
+				"type": "object"
+			},
+			"Meta": {
+				"properties": {
+					"currentPage": { "type": "integer" },
+					"limit": { "type": "integer" },
+					"nextPage": { "type": ["integer", "null"] },
+					"prevPage": { "type": ["integer", "null"] },
+					"total": { "type": "integer" },
+					"totalPages": { "type": "integer" }
+				},
+				"required": ["total", "totalPages", "currentPage", "nextPage", "prevPage", "limit"],
+				"type": "object"
+			}
+		},
+		"securitySchemes": { "bearerAuth": { "bearerFormat": "JWT", "scheme": "bearer", "type": "http" } }
+	},
+	"info": {
+		"description": "API untuk mengelola direktori regulasi, dokumen publik, dan standar operasional prosedur (SOP)",
+		"title": "Dokumen Publik API",
+		"version": "1.0.0"
+	},
+	"openapi": "3.1.0",
+	"paths": {
+		"/layanan/dokumen": {
+			"get": {
+				"parameters": [
+					{ "in": "query", "name": "page", "required": false, "schema": { "type": "integer" } },
+					{ "in": "query", "name": "limit", "required": false, "schema": { "type": "integer" } },
+					{ "in": "query", "name": "search", "required": false, "schema": { "type": "string" } },
+					{
+						"in": "query",
+						"name": "kategoriId",
+						"required": false,
+						"schema": { "format": "uuid", "type": "string" }
+					},
+					{ "in": "query", "name": "tahun", "required": false, "schema": { "type": "string" } },
+					{
+						"in": "query",
+						"name": "apakahUnggulan",
+						"required": false,
+						"schema": { "type": "boolean" }
+					},
+					{ "in": "query", "name": "status", "required": false, "schema": { "type": "integer" } }
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"items": {
+											"items": { "$ref": "#/components/schemas/DokumenPublikDetail" },
+											"type": "array"
+										},
+										"meta": { "$ref": "#/components/schemas/Meta" }
+									},
+									"required": ["items", "meta"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "Daftar dokumen publik paginasi"
+					}
+				},
+				"summary": "List Dokumen Publik",
+				"tags": ["Layanan Dokumen Publik"]
+			},
+			"post": {
+				"requestBody": {
+					"content": {
+						"application/json": { "schema": { "$ref": "#/components/schemas/DokumenPublikInput" } }
+					},
+					"required": true
+				},
+				"responses": {
+					"201": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/DokumenPublikRow" } }
+						},
+						"description": "Dokumen publik berhasil dibuat"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Create Dokumen Publik",
+				"tags": ["Layanan Dokumen Publik"]
+			}
+		},
+		"/layanan/dokumen/{id}": {
+			"delete": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": { "deleted": { "type": "boolean" } },
+									"required": ["deleted"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "Dokumen berhasil dihapus"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Data not found"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Delete Dokumen Publik",
+				"tags": ["Layanan Dokumen Publik"]
+			},
+			"get": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/DokumenPublikDetail" } }
+						},
+						"description": "Detail dokumen publik"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Data not found"
+					}
+				},
+				"summary": "Get Dokumen Publik",
+				"tags": ["Layanan Dokumen Publik"]
+			},
+			"patch": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"requestBody": {
+					"content": { "application/json": { "schema": { "type": "object" } } },
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/DokumenPublikRow" } }
+						},
+						"description": "Dokumen publik berhasil diperbarui"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Data not found"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Update Dokumen Publik",
+				"tags": ["Layanan Dokumen Publik"]
+			}
+		},
+		"/layanan/dokumen/kategori": {
+			"get": {
+				"parameters": [
+					{ "in": "query", "name": "page", "required": false, "schema": { "type": "integer" } },
+					{ "in": "query", "name": "limit", "required": false, "schema": { "type": "integer" } },
+					{ "in": "query", "name": "search", "required": false, "schema": { "type": "string" } },
+					{ "in": "query", "name": "status", "required": false, "schema": { "type": "integer" } }
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"items": {
+											"items": { "$ref": "#/components/schemas/KategoriDokumenRow" },
+											"type": "array"
+										},
+										"meta": { "$ref": "#/components/schemas/Meta" }
+									},
+									"required": ["items", "meta"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "Daftar kategori dokumen"
+					}
+				},
+				"summary": "List Kategori Dokumen",
+				"tags": ["Layanan Dokumen Publik"]
+			},
+			"post": {
+				"requestBody": {
+					"content": {
+						"application/json": { "schema": { "$ref": "#/components/schemas/KategoriDokumenInput" } }
+					},
+					"required": true
+				},
+				"responses": {
+					"201": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/KategoriDokumenRow" } }
+						},
+						"description": "Kategori dokumen berhasil dibuat"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Create Kategori Dokumen",
+				"tags": ["Layanan Dokumen Publik"]
+			}
+		},
+		"/layanan/dokumen/kategori/{id}": {
+			"delete": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": { "deleted": { "type": "boolean" } },
+									"required": ["deleted"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "Kategori dokumen berhasil dihapus"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Data not found"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Delete Kategori Dokumen",
+				"tags": ["Layanan Dokumen Publik"]
+			},
+			"get": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/KategoriDokumenRow" } }
+						},
+						"description": "Detail kategori dokumen"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Data not found"
+					}
+				},
+				"summary": "Get Kategori Dokumen",
+				"tags": ["Layanan Dokumen Publik"]
+			},
+			"patch": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"requestBody": {
+					"content": { "application/json": { "schema": { "type": "object" } } },
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/KategoriDokumenRow" } }
+						},
+						"description": "Kategori dokumen berhasil diperbarui"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Data not found"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Update Kategori Dokumen",
+				"tags": ["Layanan Dokumen Publik"]
+			}
+		}
+	},
+	"tags": [
+		{
+			"description": "Endpoints untuk direktori dokumen publik dan kategori dokumen",
+			"name": "Layanan Dokumen Publik"
+		}
+	]
+}

@@ -1,0 +1,76 @@
+import type { SuratKlasifikasiListItem } from '../klasifikasi-surat/types';
+import type { PenomoranListItem } from '../penomoran/types';
+import type { SkpdListItem } from '../skpd/types';
+
+export type SuratKeluarRow = {
+	id: string;
+	skpdId: string;
+	klasifikasiId: string;
+	penomoranId: string;
+	namaSkpd: string;
+	tanggal: string;
+	noTemplate: string | null;
+	noUrut: number;
+	tujuan: string[];
+	tembusan: string[];
+	perihal: string;
+	isiRingkas: string;
+	sifat: string;
+	keterangan: string | null;
+	status: number;
+	createdAt: string;
+	updatedAt: string;
+	createdBy: string;
+	updatedBy: string;
+};
+
+export type SuratKeluarCreateInput = CreateInput<
+	SuratKeluarRow,
+	| 'skpdId'
+	| 'penomoranId'
+	| 'klasifikasiId'
+	| 'namaSkpd'
+	| 'tanggal'
+	| 'tujuan'
+	| 'tembusan'
+	| 'perihal'
+	| 'isiRingkas'
+	| 'sifat'
+>;
+
+export type SuratKeluarUpdateInput = Partial<SuratKeluarCreateInput>;
+
+export type SuratKeluarListItem = Pick<
+	SuratKeluarRow,
+	| 'id'
+	| 'namaSkpd'
+	| 'tanggal'
+	| 'noUrut'
+	| 'perihal'
+	| 'sifat'
+	| 'status'
+	| 'createdBy'
+	| 'tujuan'
+	| 'penomoranId'
+	| 'noTemplate'
+>;
+
+export type SuratKeluar = SuratKeluarRow & {
+	createdByUser: { name: string; username: string | null };
+	updatedByUser: { name: string; username: string | null };
+	penomoran?: PenomoranListItem | null;
+	klasifikasi?: SuratKlasifikasiListItem | null;
+	skpd?: SkpdListItem | null;
+};
+
+export type GetSuratKeluarParams = {
+	search?: string;
+	limit?: number;
+	sort?: string | string[];
+	status?: number | number[];
+	tahun?: number;
+	skpdId?: string;
+	penomoranId?: string | string[];
+};
+
+export type GetOneSuratKeluarParams = { status?: number };

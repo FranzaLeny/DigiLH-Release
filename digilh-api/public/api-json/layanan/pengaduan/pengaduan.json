@@ -1,0 +1,499 @@
+{
+	"components": {
+		"schemas": {
+			"ErrorResponse": {
+				"properties": { "error": { "type": "string" }, "message": { "type": "string" } },
+				"required": ["error", "message"],
+				"type": "object"
+			},
+			"Meta": {
+				"properties": {
+					"currentPage": { "type": "integer" },
+					"limit": { "type": "integer" },
+					"nextPage": { "type": ["integer", "null"] },
+					"prevPage": { "type": ["integer", "null"] },
+					"total": { "type": "integer" },
+					"totalPages": { "type": "integer" }
+				},
+				"required": ["total", "totalPages", "currentPage", "nextPage", "prevPage", "limit"],
+				"type": "object"
+			},
+			"PengaduanDetail": {
+				"allOf": [
+					{ "$ref": "#/components/schemas/PengaduanRow" },
+					{
+						"properties": {
+							"createdByUser": { "$ref": "#/components/schemas/UserBasic" },
+							"updatedByUser": { "$ref": "#/components/schemas/UserBasic" }
+						},
+						"type": "object"
+					}
+				]
+			},
+			"PengaduanList": {
+				"properties": {
+					"createdAt": { "format": "date-time", "type": "string" },
+					"dampak": { "maxLength": 511, "type": "string" },
+					"id": { "format": "uuid", "type": "string" },
+					"lokasi": { "maxLength": 255, "type": "string" },
+					"namaPelapor": { "maxLength": 63, "type": "string" },
+					"status": { "type": "integer" },
+					"tanggalKejadian": { "maxLength": 15, "type": "string" },
+					"teleponPelapor": { "maxLength": 31, "type": "string" },
+					"waktuKejadian": { "maxLength": 15, "type": "string" }
+				},
+				"required": [
+					"id",
+					"namaPelapor",
+					"teleponPelapor",
+					"status",
+					"createdAt",
+					"lokasi",
+					"waktuKejadian",
+					"tanggalKejadian",
+					"dampak"
+				],
+				"type": "object"
+			},
+			"PengaduanRow": {
+				"properties": {
+					"alamatPelapor": { "maxLength": 255, "type": "string" },
+					"alamatTerlapor": { "maxLength": 255, "type": ["string", "null"] },
+					"buktiKejadian": { "maxLength": 511, "type": ["string", "null"] },
+					"buktiTindakan": { "maxLength": 511, "type": ["string", "null"] },
+					"createdAt": { "format": "date-time", "type": "string" },
+					"createdBy": { "format": "uuid", "type": ["string", "null"] },
+					"createdByUser": { "$ref": "#/components/schemas/UserBasic" },
+					"dampak": { "maxLength": 511, "type": "string" },
+					"desaPelapor": { "maxLength": 63, "type": "string" },
+					"desaPencemaran": { "maxLength": 63, "type": ["string", "null"] },
+					"emailPelapor": { "maxLength": 63, "type": "string" },
+					"harapanTindakan": { "maxLength": 511, "type": ["string", "null"] },
+					"hubunganPelapor": { "maxLength": 63, "type": ["string", "null"] },
+					"id": { "format": "uuid", "type": "string" },
+					"jabatanPenerima": { "maxLength": 255, "type": ["string", "null"] },
+					"jenisKegiatan": { "maxLength": 255, "type": ["string", "null"] },
+					"jenisTindakan": { "maxLength": 255, "type": ["string", "null"] },
+					"kabupatenPelapor": { "maxLength": 63, "type": "string" },
+					"kabupatenPencemaran": { "maxLength": 63, "type": ["string", "null"] },
+					"kecamatanPelapor": { "maxLength": 63, "type": "string" },
+					"kecamatanPencemaran": { "maxLength": 63, "type": ["string", "null"] },
+					"keteranganPengaduanSebelumnya": { "maxLength": 511, "type": ["string", "null"] },
+					"latitude": { "maxLength": 31, "type": "string" },
+					"lokasi": { "maxLength": 255, "type": "string" },
+					"longitude": { "maxLength": 31, "type": "string" },
+					"mediaLingkungan": { "maxLength": 63, "type": "string" },
+					"namaPelapor": { "maxLength": 63, "type": "string" },
+					"namaPenerima": { "maxLength": 255, "type": ["string", "null"] },
+					"nipPenerima": { "maxLength": 31, "type": ["string", "null"] },
+					"noWaPelapor": { "maxLength": 31, "type": "string" },
+					"provinsiPelapor": { "maxLength": 63, "type": "string" },
+					"provinsiPencemaran": { "maxLength": 63, "type": ["string", "null"] },
+					"status": { "type": "integer" },
+					"sumberPencemaran": { "maxLength": 63, "type": ["string", "null"] },
+					"tanggalKejadian": { "maxLength": 15, "type": "string" },
+					"tanggalTindakan": { "maxLength": 15, "type": ["string", "null"] },
+					"teleponPelapor": { "maxLength": 31, "type": "string" },
+					"teleponTerlapor": { "maxLength": 31, "type": ["string", "null"] },
+					"updatedAt": { "format": "date-time", "type": "string" },
+					"updatedBy": { "format": "uuid", "type": ["string", "null"] },
+					"updatedByUser": { "$ref": "#/components/schemas/UserBasic" },
+					"uraianTindakan": { "maxLength": 511, "type": ["string", "null"] },
+					"waktuKejadian": { "maxLength": 15, "type": "string" },
+					"waktuTindakan": { "maxLength": 15, "type": ["string", "null"] }
+				},
+				"required": [
+					"id",
+					"status",
+					"namaPelapor",
+					"emailPelapor",
+					"teleponPelapor",
+					"noWaPelapor",
+					"alamatPelapor",
+					"desaPelapor",
+					"kecamatanPelapor",
+					"kabupatenPelapor",
+					"provinsiPelapor",
+					"mediaLingkungan",
+					"lokasi",
+					"waktuKejadian",
+					"tanggalKejadian",
+					"dampak",
+					"createdAt",
+					"updatedAt"
+				],
+				"type": "object"
+			},
+			"UserBasic": {
+				"properties": { "name": { "type": "string" }, "username": { "type": ["string", "null"] } },
+				"required": ["name"],
+				"type": ["object", "null"]
+			}
+		},
+		"securitySchemes": { "bearerAuth": { "bearerFormat": "JWT", "scheme": "bearer", "type": "http" } }
+	},
+	"info": {
+		"description": "Referensi API untuk Fitur Layanan Pengaduan",
+		"title": "Layanan Pengaduan API",
+		"version": "1.0.0"
+	},
+	"openapi": "3.1.0",
+	"paths": {
+		"/layanan/pengaduan": {
+			"get": {
+				"description": "Retrieve a paginated list of Pengaduan reports with optional status filtering.",
+				"parameters": [
+					{ "in": "query", "name": "page", "schema": { "type": "integer" } },
+					{ "in": "query", "name": "limit", "schema": { "type": "integer" } },
+					{
+						"in": "query",
+						"name": "status",
+						"schema": {
+							"oneOf": [{ "type": "integer" }, { "items": { "type": "integer" }, "type": "array" }]
+						}
+					},
+					{ "in": "query", "name": "search", "schema": { "type": "string" } }
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"items": { "items": { "$ref": "#/components/schemas/PengaduanList" }, "type": "array" },
+										"meta": { "$ref": "#/components/schemas/Meta" }
+									},
+									"required": ["items", "meta"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "Paginated list of Pengaduan"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "List Pengaduan",
+				"tags": ["Layanan Pengaduan"]
+			},
+			"post": {
+				"description": "Submit a new Pengaduan report with details about the incident and reporter information.",
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"additionalProperties": false,
+								"properties": {
+									"alamatPelapor": { "maxLength": 255, "minLength": 1, "type": "string" },
+									"alamatTerlapor": { "maxLength": 255, "type": ["string", "null"] },
+									"buktiKejadian": { "maxLength": 511, "type": ["string", "null"] },
+									"dampak": { "maxLength": 511, "minLength": 1, "type": "string" },
+									"desaPelapor": { "maxLength": 63, "minLength": 1, "type": "string" },
+									"desaPencemaran": { "maxLength": 63, "type": ["string", "null"] },
+									"emailPelapor": { "maxLength": 63, "minLength": 1, "type": "string" },
+									"harapanTindakan": { "maxLength": 511, "type": ["string", "null"] },
+									"hubunganPelapor": { "maxLength": 63, "type": ["string", "null"] },
+									"jabatanPenerima": { "maxLength": 255, "type": ["string", "null"] },
+									"jenisKegiatan": { "maxLength": 255, "type": ["string", "null"] },
+									"kabupatenPelapor": { "maxLength": 63, "minLength": 1, "type": "string" },
+									"kabupatenPencemaran": { "maxLength": 63, "type": ["string", "null"] },
+									"kecamatanPelapor": { "maxLength": 63, "minLength": 1, "type": "string" },
+									"kecamatanPencemaran": { "maxLength": 63, "type": ["string", "null"] },
+									"keteranganPengaduanSebelumnya": { "maxLength": 511, "type": ["string", "null"] },
+									"latitude": { "maxLength": 31, "minLength": 1, "type": "string" },
+									"lokasi": { "maxLength": 255, "minLength": 1, "type": "string" },
+									"longitude": { "maxLength": 31, "minLength": 1, "type": "string" },
+									"mediaLingkungan": { "maxLength": 63, "minLength": 1, "type": "string" },
+									"namaPelapor": { "maxLength": 63, "minLength": 1, "type": "string" },
+									"namaPenerima": { "maxLength": 255, "type": ["string", "null"] },
+									"nipPenerima": { "maxLength": 31, "type": ["string", "null"] },
+									"noWaPelapor": { "maxLength": 31, "minLength": 1, "type": "string" },
+									"provinsiPelapor": { "maxLength": 63, "minLength": 1, "type": "string" },
+									"provinsiPencemaran": { "maxLength": 63, "type": ["string", "null"] },
+									"status": { "default": 1, "type": "integer" },
+									"sumberPencemaran": { "maxLength": 63, "type": ["string", "null"] },
+									"tanggalKejadian": { "maxLength": 15, "minLength": 1, "type": "string" },
+									"teleponPelapor": { "maxLength": 31, "minLength": 1, "type": "string" },
+									"teleponTerlapor": { "maxLength": 31, "type": ["string", "null"] },
+									"waktuKejadian": { "maxLength": 15, "minLength": 1, "type": "string" }
+								},
+								"required": [
+									"namaPelapor",
+									"emailPelapor",
+									"teleponPelapor",
+									"noWaPelapor",
+									"alamatPelapor",
+									"desaPelapor",
+									"kecamatanPelapor",
+									"kabupatenPelapor",
+									"provinsiPelapor",
+									"mediaLingkungan",
+									"lokasi",
+									"waktuKejadian",
+									"tanggalKejadian",
+									"dampak"
+								],
+								"type": "object"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"201": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/PengaduanRow" } }
+						},
+						"description": "Pengaduan created successfully"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Create Pengaduan",
+				"tags": ["Layanan Pengaduan"]
+			}
+		},
+		"/layanan/pengaduan/{id}": {
+			"delete": {
+				"description": "Permanently remove a Pengaduan report from the system.",
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": { "deleted": { "type": "boolean" } },
+									"required": ["deleted"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "Pengaduan deleted successfully"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Pengaduan not found"
+					},
+					"422": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unprocessable entity"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Delete Pengaduan",
+				"tags": ["Layanan Pengaduan"]
+			},
+			"get": {
+				"description": "Get full details of a specific Pengaduan report by its unique ID, including audit information.",
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/PengaduanDetail" } }
+						},
+						"description": "Pengaduan details"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Pengaduan not found"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Get Pengaduan",
+				"tags": ["Layanan Pengaduan"]
+			},
+			"patch": {
+				"description": "Update existing Pengaduan report data. Only provided fields will be modified.",
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"oneOf": [
+									{
+										"additionalProperties": false,
+										"properties": { "status": { "type": "integer" } },
+										"required": ["status"],
+										"type": "object"
+									},
+									{
+										"additionalProperties": false,
+										"minProperties": 1,
+										"properties": {
+											"alamatPelapor": { "maxLength": 255, "type": "string" },
+											"alamatTerlapor": { "maxLength": 255, "type": ["string", "null"] },
+											"buktiKejadian": { "maxLength": 511, "type": ["string", "null"] },
+											"buktiTindakan": { "maxLength": 511, "type": ["string", "null"] },
+											"dampak": { "maxLength": 511, "type": "string" },
+											"desaPelapor": { "maxLength": 63, "type": "string" },
+											"desaPencemaran": { "maxLength": 63, "type": ["string", "null"] },
+											"emailPelapor": { "maxLength": 63, "type": "string" },
+											"harapanTindakan": { "maxLength": 511, "type": ["string", "null"] },
+											"hubunganPelapor": { "maxLength": 63, "type": ["string", "null"] },
+											"jabatanPenerima": { "maxLength": 255, "type": ["string", "null"] },
+											"jenisKegiatan": { "maxLength": 255, "type": ["string", "null"] },
+											"jenisTindakan": { "maxLength": 255, "type": ["string", "null"] },
+											"kabupatenPelapor": { "maxLength": 63, "type": "string" },
+											"kabupatenPencemaran": { "maxLength": 63, "type": ["string", "null"] },
+											"kecamatanPelapor": { "maxLength": 63, "type": "string" },
+											"kecamatanPencemaran": { "maxLength": 63, "type": ["string", "null"] },
+											"keteranganPengaduanSebelumnya": { "maxLength": 511, "type": ["string", "null"] },
+											"latitude": { "maxLength": 31, "type": "string" },
+											"lokasi": { "maxLength": 255, "type": "string" },
+											"longitude": { "maxLength": 31, "type": "string" },
+											"mediaLingkungan": { "maxLength": 63, "type": "string" },
+											"namaPelapor": { "maxLength": 63, "type": "string" },
+											"namaPenerima": { "maxLength": 255, "type": ["string", "null"] },
+											"nipPenerima": { "maxLength": 31, "type": ["string", "null"] },
+											"noWaPelapor": { "maxLength": 31, "type": "string" },
+											"provinsiPelapor": { "maxLength": 63, "type": "string" },
+											"provinsiPencemaran": { "maxLength": 63, "type": ["string", "null"] },
+											"sumberPencemaran": { "maxLength": 63, "type": ["string", "null"] },
+											"tanggalKejadian": { "maxLength": 15, "type": "string" },
+											"tanggalTindakan": { "maxLength": 15, "type": ["string", "null"] },
+											"teleponPelapor": { "maxLength": 31, "type": "string" },
+											"teleponTerlapor": { "maxLength": 31, "type": ["string", "null"] },
+											"uraianTindakan": { "maxLength": 511, "type": ["string", "null"] },
+											"waktuKejadian": { "maxLength": 15, "type": "string" },
+											"waktuTindakan": { "maxLength": 15, "type": ["string", "null"] }
+										},
+										"type": "object"
+									}
+								]
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/PengaduanRow" } }
+						},
+						"description": "Pengaduan updated successfully"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Pengaduan not found"
+					},
+					"422": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unprocessable entity"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Update Pengaduan",
+				"tags": ["Layanan Pengaduan"]
+			}
+		},
+		"/layanan/pengaduan/count": {
+			"get": {
+				"parameters": [
+					{ "in": "query", "name": "search", "schema": { "type": "string" } },
+					{
+						"in": "query",
+						"name": "status",
+						"schema": {
+							"oneOf": [{ "type": "integer" }, { "items": { "type": "integer" }, "type": "array" }]
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": { "count": { "type": "integer" } },
+									"required": ["count"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "Total number of Pengaduan reports"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Count Pengaduan",
+				"tags": ["Layanan Pengaduan"]
+			}
+		}
+	},
+	"tags": [{ "description": "Endpoints manajemen layanan pengaduan", "name": "Layanan Pengaduan" }]
+}

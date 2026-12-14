@@ -1,0 +1,727 @@
+{
+	"components": {
+		"schemas": {
+			"ErrorResponse": {
+				"properties": { "error": { "type": "string" }, "message": { "type": "string" } },
+				"required": ["error", "message"],
+				"type": "object"
+			},
+			"JenisNaskahList": {
+				"properties": {
+					"deskripsi": { "maxLength": 255, "type": ["string", "null"] },
+					"id": { "format": "uuid", "type": "string" },
+					"isTerpusat": { "type": "boolean" },
+					"kode": { "maxLength": 31, "type": ["string", "null"] },
+					"nama": { "maxLength": 127, "type": "string" },
+					"status": { "type": "integer" },
+					"updatedAt": { "format": "date-time", "type": "string" }
+				},
+				"required": ["id", "nama", "isTerpusat", "status", "updatedAt"],
+				"type": "object"
+			},
+			"JenisNaskahRow": {
+				"properties": {
+					"createdAt": { "format": "date-time", "type": "string" },
+					"deskripsi": { "maxLength": 255, "type": ["string", "null"] },
+					"id": { "format": "uuid", "type": "string" },
+					"isTerpusat": { "type": "boolean" },
+					"kode": { "maxLength": 31, "type": ["string", "null"] },
+					"nama": { "maxLength": 127, "type": "string" },
+					"status": { "type": "integer" },
+					"updatedAt": { "format": "date-time", "type": "string" }
+				},
+				"required": ["id", "nama", "isTerpusat", "status", "createdAt", "updatedAt"],
+				"type": "object"
+			},
+			"Meta": {
+				"properties": {
+					"currentPage": { "type": "integer" },
+					"limit": { "type": "integer" },
+					"nextPage": { "type": ["integer", "null"] },
+					"prevPage": { "type": ["integer", "null"] },
+					"total": { "type": "integer" },
+					"totalPages": { "type": "integer" }
+				},
+				"required": ["total", "totalPages", "currentPage", "nextPage", "prevPage", "limit"],
+				"type": "object"
+			},
+			"PenomoranDetail": {
+				"properties": {
+					"createdAt": { "format": "date-time", "type": "string" },
+					"createdBy": { "format": "uuid", "type": "string" },
+					"createdByUser": { "$ref": "#/components/schemas/UserBasic" },
+					"deskripsi": { "maxLength": 255, "type": ["string", "null"] },
+					"id": { "format": "uuid", "type": "string" },
+					"jenisNaskah": {
+						"properties": {
+							"id": { "format": "uuid", "type": "string" },
+							"isTerpusat": { "type": "boolean" },
+							"kode": { "maxLength": 31, "type": ["string", "null"] },
+							"nama": { "maxLength": 127, "type": "string" },
+							"status": { "type": "integer" }
+						},
+						"required": ["id", "nama", "isTerpusat", "status"],
+						"type": "object"
+					},
+					"jenisNaskahId": { "format": "uuid", "type": "string" },
+					"kategori": {
+						"enum": ["SURAT-KELUAR", "SPD", "SPT", "SURAT-KEPUTUSAN", "LHU"],
+						"type": "string"
+					},
+					"keterangan": { "maxLength": 255, "type": ["string", "null"] },
+					"kode": { "maxLength": 63, "type": ["string", "null"] },
+					"kodeSkpd": { "maxLength": 63, "type": ["string", "null"] },
+					"nama": { "maxLength": 255, "type": "string" },
+					"nomorUrut": { "type": "integer" },
+					"skpd": {
+						"properties": {
+							"kode": { "maxLength": 63, "type": "string" },
+							"nama": { "maxLength": 255, "type": "string" },
+							"singkatan": { "type": ["string", "null"] },
+							"skpdId": { "format": "uuid", "type": ["string", "null"] },
+							"status": { "type": "integer" }
+						},
+						"type": "object"
+					},
+					"skpdId": { "format": "uuid", "type": "string" },
+					"status": { "type": "integer" },
+					"tahun": { "type": "integer" },
+					"tanggalTerakhir": { "format": "date", "type": ["string", "null"] },
+					"template": { "maxLength": 127, "type": ["string", "null"] },
+					"updatedAt": { "format": "date-time", "type": "string" },
+					"updatedBy": { "format": "uuid", "type": "string" },
+					"updatedByUser": { "$ref": "#/components/schemas/UserBasic" }
+				},
+				"required": [
+					"id",
+					"jenisNaskahId",
+					"kategori",
+					"tahun",
+					"skpdId",
+					"nama",
+					"nomorUrut",
+					"status"
+				],
+				"type": "object"
+			},
+			"PenomoranList": {
+				"properties": {
+					"deskripsi": { "maxLength": 255, "type": ["string", "null"] },
+					"id": { "format": "uuid", "type": "string" },
+					"jenisNaskahId": { "format": "uuid", "type": "string" },
+					"kategori": {
+						"enum": ["SURAT-KELUAR", "SPD", "SPT", "SURAT-KEPUTUSAN", "LHU"],
+						"type": "string"
+					},
+					"keterangan": { "maxLength": 255, "type": ["string", "null"] },
+					"kode": { "maxLength": 63, "type": ["string", "null"] },
+					"kodeSkpd": { "maxLength": 63, "type": ["string", "null"] },
+					"nama": { "maxLength": 255, "type": "string" },
+					"nomorUrut": { "type": "integer" },
+					"skpdId": { "format": "uuid", "type": "string" },
+					"status": { "type": "integer" },
+					"tahun": { "type": "integer" },
+					"tanggalTerakhir": { "format": "date", "type": ["string", "null"] },
+					"template": { "maxLength": 127, "type": ["string", "null"] },
+					"updatedBy": { "format": "uuid", "type": "string" }
+				},
+				"required": [
+					"id",
+					"status",
+					"nama",
+					"updatedBy",
+					"jenisNaskahId",
+					"kategori",
+					"nomorUrut",
+					"tahun",
+					"skpdId"
+				],
+				"type": "object"
+			},
+			"PenomoranRow": {
+				"properties": {
+					"id": { "format": "uuid", "type": "string" },
+					"jenisNaskahId": { "format": "uuid", "type": "string" },
+					"kategori": {
+						"enum": ["SURAT-KELUAR", "SPD", "SPT", "SURAT-KEPUTUSAN", "LHU"],
+						"type": "string"
+					},
+					"kode": { "maxLength": 63, "type": ["string", "null"] },
+					"kodeSkpd": { "maxLength": 63, "type": ["string", "null"] },
+					"nama": { "maxLength": 255, "type": "string" },
+					"nomorUrut": { "type": "integer" },
+					"skpdId": { "format": "uuid", "type": "string" },
+					"status": { "type": "integer" },
+					"tahun": { "type": "integer" },
+					"tanggalTerakhir": { "format": "date", "type": ["string", "null"] },
+					"template": { "maxLength": 127, "type": ["string", "null"] }
+				},
+				"required": [
+					"id",
+					"jenisNaskahId",
+					"kategori",
+					"tahun",
+					"skpdId",
+					"nama",
+					"nomorUrut",
+					"status"
+				],
+				"type": "object"
+			},
+			"UserBasic": {
+				"properties": { "name": { "type": "string" }, "username": { "type": ["string", "null"] } },
+				"required": ["name"],
+				"type": "object"
+			}
+		},
+		"securitySchemes": { "bearerAuth": { "bearerFormat": "JWT", "scheme": "bearer", "type": "http" } }
+	},
+	"info": {
+		"description": "Referensi API untuk Fitur Umum Penomoran dan Jenis Naskah",
+		"title": "Umum Penomoran API",
+		"version": "1.0.0"
+	},
+	"openapi": "3.1.0",
+	"paths": {
+		"/umum/penomoran": {
+			"get": {
+				"description": "Retrieve a paginated list of Penomoran records.",
+				"parameters": [
+					{ "in": "query", "name": "page", "schema": { "type": "integer" } },
+					{ "in": "query", "name": "limit", "schema": { "type": "integer" } },
+					{ "in": "query", "name": "search", "schema": { "type": "string" } },
+					{
+						"in": "query",
+						"name": "status",
+						"schema": { "items": { "type": "integer" }, "type": ["integer", "array"] }
+					},
+					{
+						"in": "query",
+						"name": "jenisNaskahId",
+						"schema": { "items": { "format": "uuid", "type": "string" }, "type": ["string", "array"] }
+					},
+					{
+						"in": "query",
+						"name": "skpdId",
+						"schema": { "items": { "format": "uuid", "type": "string" }, "type": ["string", "array"] }
+					},
+					{
+						"description": "Tahun anggaran (Default: Tahun berjalan)",
+						"in": "query",
+						"name": "tahun",
+						"schema": { "type": "integer" }
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"items": { "items": { "$ref": "#/components/schemas/PenomoranList" }, "type": "array" },
+										"meta": { "$ref": "#/components/schemas/Meta" }
+									},
+									"required": ["items", "meta"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "Paginated list"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "List Penomoran",
+				"tags": ["Umum Penomoran"]
+			},
+			"post": {
+				"description": "Create a new Penomoran entry for document sequencing.",
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"additionalProperties": false,
+								"properties": {
+									"deskripsi": { "maxLength": 255, "type": ["string", "null"] },
+									"jenisNaskahId": { "format": "uuid", "type": "string" },
+									"kategori": {
+										"default": "SURAT-KELUAR",
+										"enum": ["SURAT-KELUAR", "SPD", "SPT", "SURAT-KEPUTUSAN", "LHU"],
+										"type": "string"
+									},
+									"keterangan": { "maxLength": 255, "type": ["string", "null"] },
+									"kode": { "maxLength": 63, "type": ["string", "null"] },
+									"kodeSkpd": { "maxLength": 63, "type": ["string", "null"] },
+									"nama": { "maxLength": 255, "type": "string" },
+									"nomorUrut": { "default": 0, "type": "integer" },
+									"skpdId": { "format": "uuid", "type": "string" },
+									"tahun": { "type": "integer" },
+									"template": { "maxLength": 127, "type": ["string", "null"] }
+								},
+								"required": ["nama", "jenisNaskahId", "tahun", "skpdId"],
+								"type": "object"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"201": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/PenomoranRow" } }
+						},
+						"description": "Created"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Jenis Naskah not found"
+					},
+					"409": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Duplicate Penomoran"
+					},
+					"422": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Jenis Naskah inactive"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Create Penomoran",
+				"tags": ["Umum Penomoran"]
+			}
+		},
+		"/umum/penomoran/{id}": {
+			"delete": {
+				"description": "Permanently delete a Penomoran entry.",
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": { "properties": { "deleted": { "type": "boolean" } }, "type": "object" }
+							}
+						},
+						"description": "Deleted"
+					},
+					"422": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Delete Penomoran",
+				"tags": ["Umum Penomoran"]
+			},
+			"get": {
+				"description": "Get full details of a specific Penomoran entry.",
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/PenomoranDetail" } }
+						},
+						"description": "Details"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Get Penomoran",
+				"tags": ["Umum Penomoran"]
+			},
+			"patch": {
+				"description": "Update existing Penomoran data.",
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"oneOf": [
+									{
+										"additionalProperties": false,
+										"properties": { "status": { "type": "integer" } },
+										"required": ["status"],
+										"type": "object"
+									},
+									{
+										"additionalProperties": false,
+										"minProperties": 1,
+										"properties": {
+											"deskripsi": { "maxLength": 255, "type": ["string", "null"] },
+											"jenisNaskahId": { "format": "uuid", "type": "string" },
+											"keterangan": { "maxLength": 255, "type": ["string", "null"] },
+											"kode": { "maxLength": 63, "type": ["string", "null"] },
+											"kodeSkpd": { "maxLength": 63, "type": ["string", "null"] },
+											"nama": { "maxLength": 255, "type": "string" },
+											"nomorUrut": { "type": "integer" },
+											"skpdId": { "format": "uuid", "type": "string" },
+											"tahun": { "type": "integer" },
+											"tanggalTerakhir": { "format": "date", "type": ["string", "null"] },
+											"template": { "maxLength": 127, "type": ["string", "null"] }
+										},
+										"type": "object"
+									}
+								]
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/PenomoranRow" } }
+						},
+						"description": "Updated"
+					},
+					"409": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Duplicate Penomoran"
+					},
+					"422": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Update Penomoran",
+				"tags": ["Umum Penomoran"]
+			}
+		},
+		"/umum/penomoran/count": {
+			"get": {
+				"description": "Get the total count of Penomoran records.",
+				"parameters": [
+					{ "in": "query", "name": "search", "schema": { "type": "string" } },
+					{
+						"in": "query",
+						"name": "status",
+						"schema": { "items": { "type": "integer" }, "type": ["integer", "array"] }
+					},
+					{
+						"description": "Tahun anggaran (Default: Tahun berjalan)",
+						"in": "query",
+						"name": "tahun",
+						"schema": { "type": "integer" }
+					},
+					{
+						"in": "query",
+						"name": "jenisNaskahId",
+						"schema": { "items": { "format": "uuid", "type": "string" }, "type": ["string", "array"] }
+					},
+					{
+						"in": "query",
+						"name": "skpdId",
+						"schema": { "items": { "format": "uuid", "type": "string" }, "type": ["string", "array"] }
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": { "properties": { "count": { "type": "integer" } }, "type": "object" }
+							}
+						},
+						"description": "Total count"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Get Penomoran Count",
+				"tags": ["Umum Penomoran"]
+			}
+		},
+		"/umum/penomoran/jenis-naskah": {
+			"get": {
+				"description": "Retrieve a paginated list of Jenis Naskah.",
+				"parameters": [
+					{ "in": "query", "name": "page", "schema": { "type": "integer" } },
+					{ "in": "query", "name": "limit", "schema": { "type": "integer" } },
+					{ "in": "query", "name": "search", "schema": { "type": "string" } },
+					{
+						"in": "query",
+						"name": "status",
+						"schema": { "items": { "type": "integer" }, "type": ["integer", "array"] }
+					},
+					{ "in": "query", "name": "isTerpusat", "schema": { "type": "boolean" } }
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"items": { "items": { "$ref": "#/components/schemas/JenisNaskahList" }, "type": "array" },
+										"meta": { "$ref": "#/components/schemas/Meta" }
+									},
+									"required": ["items", "meta"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "Paginated list of Jenis Naskah"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "List Jenis Naskah",
+				"tags": ["Umum Penomoran"]
+			},
+			"post": {
+				"description": "Create a new Jenis Naskah entry.",
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"additionalProperties": false,
+								"properties": {
+									"deskripsi": { "maxLength": 255, "type": ["string", "null"] },
+									"isTerpusat": { "default": false, "type": "boolean" },
+									"kode": { "maxLength": 31, "type": ["string", "null"] },
+									"nama": { "maxLength": 127, "type": "string" }
+								},
+								"required": ["nama"],
+								"type": "object"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"201": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/JenisNaskahRow" } }
+						},
+						"description": "Created"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"409": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Duplicate Jenis Naskah"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Create Jenis Naskah",
+				"tags": ["Umum Penomoran"]
+			}
+		},
+		"/umum/penomoran/jenis-naskah/{id}": {
+			"delete": {
+				"description": "Permanently delete a Jenis Naskah.",
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": { "properties": { "deleted": { "type": "boolean" } }, "type": "object" }
+							}
+						},
+						"description": "Deleted"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Jenis Naskah not found"
+					},
+					"409": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Jenis Naskah in use"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Delete Jenis Naskah",
+				"tags": ["Umum Penomoran"]
+			},
+			"get": {
+				"description": "Get full details of a specific Jenis Naskah.",
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/JenisNaskahRow" } }
+						},
+						"description": "Details"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Jenis Naskah not found"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Get Jenis Naskah",
+				"tags": ["Umum Penomoran"]
+			},
+			"patch": {
+				"description": "Update existing Jenis Naskah data.",
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"oneOf": [
+									{
+										"additionalProperties": false,
+										"properties": { "status": { "type": "integer" } },
+										"required": ["status"],
+										"type": "object"
+									},
+									{
+										"additionalProperties": false,
+										"minProperties": 1,
+										"properties": {
+											"deskripsi": { "maxLength": 255, "type": ["string", "null"] },
+											"isTerpusat": { "type": "boolean" },
+											"kode": { "maxLength": 31, "type": ["string", "null"] },
+											"nama": { "maxLength": 127, "type": "string" }
+										},
+										"type": "object"
+									}
+								]
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/JenisNaskahRow" } }
+						},
+						"description": "Updated"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Jenis Naskah not found"
+					},
+					"409": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Duplicate Jenis Naskah"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Update Jenis Naskah",
+				"tags": ["Umum Penomoran"]
+			}
+		},
+		"/umum/penomoran/salin-tahun": {
+			"post": {
+				"description": "Copy active Penomoran counters from source year to target year with nomorUrut reset to 0.",
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"additionalProperties": false,
+								"properties": {
+									"skpdId": { "format": "uuid", "type": "string" },
+									"tahunSumber": { "type": "integer" },
+									"tahunTujuan": { "type": "integer" }
+								},
+								"required": ["tahunSumber", "tahunTujuan"],
+								"type": "object"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"201": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"items": { "items": { "$ref": "#/components/schemas/PenomoranRow" }, "type": "array" }
+									},
+									"required": ["items"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "Copied counters"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Copy Penomoran to Next Year",
+				"tags": ["Umum Penomoran"]
+			}
+		}
+	},
+	"tags": [
+		{ "description": "Endpoints manajemen penomoran dan jenis naskah", "name": "Umum Penomoran" }
+	]
+}

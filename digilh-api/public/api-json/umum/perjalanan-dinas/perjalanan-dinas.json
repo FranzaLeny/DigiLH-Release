@@ -1,0 +1,1147 @@
+{
+	"components": {
+		"schemas": {
+			"ErrorResponse": {
+				"properties": { "error": { "type": "string" }, "message": { "type": "string" } },
+				"required": ["error", "message"],
+				"type": "object"
+			},
+			"KlasifikasiBasic": {
+				"properties": { "kode": { "type": "string" }, "nama": { "type": "string" } },
+				"required": ["kode", "nama"],
+				"type": "object"
+			},
+			"KopSuratBasic": {
+				"properties": {
+					"bottomBaris1": { "type": ["string", "null"] },
+					"bottomBaris1Style": { "type": ["object", "null"] },
+					"bottomBaris2": { "type": ["string", "null"] },
+					"bottomBaris2Style": { "type": ["object", "null"] },
+					"bottomBaris3": { "type": ["string", "null"] },
+					"bottomBaris3Style": { "type": ["object", "null"] },
+					"bottomBaris4": { "type": ["string", "null"] },
+					"bottomBaris4Style": { "type": ["object", "null"] },
+					"bottomLogo1": { "type": ["string", "null"] },
+					"bottomLogo1Style": { "type": ["object", "null"] },
+					"bottomLogo2": { "type": ["string", "null"] },
+					"bottomLogo2Style": { "type": ["object", "null"] },
+					"bottomPemisah": { "type": ["boolean", "null"] },
+					"id": { "format": "uuid", "type": "string" },
+					"jenis": { "type": "integer" },
+					"nama": { "type": "string" },
+					"skpdId": { "format": "uuid", "type": ["string", "null"] },
+					"status": { "type": "integer" },
+					"topBaris1": { "type": ["string", "null"] },
+					"topBaris1Style": { "type": ["object", "null"] },
+					"topBaris2": { "type": ["string", "null"] },
+					"topBaris2Style": { "type": ["object", "null"] },
+					"topBaris3": { "type": ["string", "null"] },
+					"topBaris3Style": { "type": ["object", "null"] },
+					"topBaris4": { "type": ["string", "null"] },
+					"topBaris4Style": { "type": ["object", "null"] },
+					"topBaris5": { "type": ["string", "null"] },
+					"topBaris5Style": { "type": ["object", "null"] },
+					"topLogo1": { "type": ["string", "null"] },
+					"topLogo1Style": { "type": ["object", "null"] },
+					"topLogo2": { "type": ["string", "null"] },
+					"topLogo2Style": { "type": ["object", "null"] },
+					"topPemisah": { "type": ["boolean", "null"] }
+				},
+				"required": ["id", "status", "jenis", "nama"],
+				"type": ["object", "null"]
+			},
+			"Meta": {
+				"properties": {
+					"currentPage": { "type": "integer" },
+					"limit": { "type": "integer" },
+					"nextPage": { "type": ["integer", "null"] },
+					"prevPage": { "type": ["integer", "null"] },
+					"total": { "type": "integer" },
+					"totalPages": { "type": "integer" }
+				},
+				"required": ["total", "totalPages", "currentPage", "nextPage", "prevPage", "limit"],
+				"type": "object"
+			},
+			"PelaksanaDetail": {
+				"properties": {
+					"isPengikut": { "type": "integer" },
+					"jabatan": { "maxLength": 255, "type": "string" },
+					"jenisPegawai": { "enum": ["PNS", "PPPK", "NON_ASN"], "type": "string" },
+					"keterangan": { "maxLength": 511, "type": ["string", "null"] },
+					"nama": { "maxLength": 127, "type": "string" },
+					"nip": { "maxLength": 31, "type": ["string", "null"] },
+					"nomorUrut": { "type": "integer" },
+					"pangkatGol": { "maxLength": 63, "type": ["string", "null"] },
+					"pangkatGolongan": {
+						"properties": {
+							"golongan": { "type": "string" },
+							"keterangan": { "type": ["string", "null"] },
+							"pangkat": { "type": ["string", "null"] },
+							"ruang": { "type": ["string", "null"] }
+						},
+						"type": ["object", "null"]
+					},
+					"pegawaiId": { "format": "uuid", "type": ["string", "null"] },
+					"tanggalLahir": { "format": "date", "type": ["string", "null"] },
+					"unitKerja": { "maxLength": 255, "type": "string" }
+				},
+				"required": ["nama", "jabatan", "unitKerja", "jenisPegawai"],
+				"type": "object"
+			},
+			"PelaksanaInput": {
+				"additionalProperties": false,
+				"properties": {
+					"isPengikut": { "default": 0, "type": "integer" },
+					"jabatan": { "maxLength": 255, "minLength": 1, "type": "string" },
+					"jenisPegawai": { "enum": ["PNS", "PPPK", "NON_ASN"], "type": "string" },
+					"keterangan": { "maxLength": 511, "type": ["string", "null"] },
+					"nama": { "maxLength": 127, "minLength": 1, "type": "string" },
+					"nip": { "maxLength": 31, "type": ["string", "null"] },
+					"nomorUrut": { "default": 1, "type": "integer" },
+					"pangkatGol": { "maxLength": 63, "type": ["string", "null"] },
+					"pegawaiId": { "format": "uuid", "type": ["string", "null"] },
+					"tanggalLahir": { "format": "date", "type": ["string", "null"] },
+					"unitKerja": { "maxLength": 255, "minLength": 1, "type": "string" }
+				},
+				"required": ["jenisPegawai", "nama", "jabatan", "unitKerja"],
+				"type": "object"
+			},
+			"PelaksanaOverlap": {
+				"properties": {
+					"maksudPd": { "type": "string" },
+					"nama": { "type": "string" },
+					"pegawaiId": { "format": "uuid", "type": ["string", "null"] },
+					"spdStatus": { "type": "integer" },
+					"status": { "type": "integer" },
+					"tanggalBerangkat": { "format": "date", "type": "string" },
+					"tanggalPulang": { "format": "date", "type": "string" }
+				},
+				"required": ["nama", "maksudPd", "tanggalBerangkat", "tanggalPulang", "status", "spdStatus"],
+				"type": "object"
+			},
+			"PerjalananDinasDetail": {
+				"allOf": [
+					{
+						"properties": {
+							"akunId": { "format": "uuid", "type": ["string", "null"] },
+							"alatAngkut": { "maxLength": 63, "type": "string" },
+							"createdAt": { "format": "date-time", "type": "string" },
+							"createdBy": { "format": "uuid", "type": "string" },
+							"hasilPd": { "items": { "type": "string" }, "type": ["array", "null"] },
+							"id": { "format": "uuid", "type": "string" },
+							"isLanjutan": { "type": "integer" },
+							"jabatanTtd": { "maxLength": 255, "type": "string" },
+							"jenisNaskahId": { "format": "uuid", "type": "string" },
+							"jumlahHari": { "type": "integer" },
+							"klasifikasiId": { "format": "uuid", "type": "string" },
+							"kodeRekening": { "maxLength": 63, "type": ["string", "null"] },
+							"kopSuratId": { "format": "uuid", "type": ["string", "null"] },
+							"maksudPd": { "maxLength": 511, "type": "string" },
+							"maksudPdLanjutan": { "maxLength": 511, "type": ["string", "null"] },
+							"namaTtd": { "maxLength": 127, "type": "string" },
+							"nipTtd": { "maxLength": 31, "type": "string" },
+							"noTemplate": { "maxLength": 127, "type": ["string", "null"] },
+							"noUrut": { "type": "integer" },
+							"pangkatTtd": { "maxLength": 127, "type": "string" },
+							"pegawaiTtdId": { "format": "uuid", "type": "string" },
+							"penomoranId": { "format": "uuid", "type": "string" },
+							"skpdId": { "format": "uuid", "type": "string" },
+							"spdJabatanTtd": { "maxLength": 255, "type": ["string", "null"] },
+							"spdKlasifikasiId": { "format": "uuid", "type": ["string", "null"] },
+							"spdKopSuratId": { "format": "uuid", "type": ["string", "null"] },
+							"spdNamaTtd": { "maxLength": 127, "type": ["string", "null"] },
+							"spdNipTtd": { "maxLength": 31, "type": ["string", "null"] },
+							"spdNoTemplate": { "maxLength": 127, "type": ["string", "null"] },
+							"spdNoUrut": { "type": "integer" },
+							"spdPangkatTtd": { "maxLength": 127, "type": ["string", "null"] },
+							"spdPegawaiTtdId": { "format": "uuid", "type": ["string", "null"] },
+							"spdPenomoranId": { "format": "uuid", "type": ["string", "null"] },
+							"spdStatus": { "type": ["integer", "null"] },
+							"spdTanggal": { "format": "date", "type": ["string", "null"] },
+							"spdTempatTtd": { "maxLength": 127, "type": ["string", "null"] },
+							"status": { "type": "integer" },
+							"subBlId": { "format": "uuid", "type": ["string", "null"] },
+							"tahun": { "type": "integer" },
+							"tanggal": { "format": "date", "type": "string" },
+							"tanggalBerangkat": { "format": "date", "type": "string" },
+							"tanggalPulang": { "format": "date", "type": "string" },
+							"tempatBerangkat": { "maxLength": 255, "type": "string" },
+							"tempatTtd": { "maxLength": 127, "type": "string" },
+							"tempatTujuan": { "maxLength": 255, "type": "string" },
+							"tingkatPd": { "maxLength": 63, "type": "string" },
+							"unitId": { "format": "uuid", "type": ["string", "null"] },
+							"updatedAt": { "format": "date-time", "type": "string" },
+							"updatedBy": { "format": "uuid", "type": "string" },
+							"withSpd": { "type": "integer" }
+						},
+						"required": [
+							"id",
+							"isLanjutan",
+							"withSpd",
+							"tingkatPd",
+							"maksudPd",
+							"tahun",
+							"tanggalBerangkat",
+							"tanggalPulang",
+							"jumlahHari",
+							"alatAngkut",
+							"tempatBerangkat",
+							"tempatTujuan",
+							"tanggal",
+							"namaTtd",
+							"jabatanTtd",
+							"pangkatTtd",
+							"nipTtd",
+							"tempatTtd",
+							"pegawaiTtdId",
+							"klasifikasiId",
+							"penomoranId",
+							"status",
+							"skpdId",
+							"createdAt",
+							"updatedAt"
+						],
+						"type": "object"
+					},
+					{
+						"properties": {
+							"createdByUser": { "$ref": "#/components/schemas/UserBasic" },
+							"dasar": {
+								"items": {
+									"properties": { "dasar": { "maxLength": 511, "type": "string" } },
+									"type": "object"
+								},
+								"type": "array"
+							},
+							"klasifikasi": { "$ref": "#/components/schemas/KlasifikasiBasic" },
+							"kopSurat": { "$ref": "#/components/schemas/KopSuratBasic" },
+							"pegawaiTtd": {
+								"properties": { "nama": { "type": "string" }, "nip": { "type": ["string", "null"] } },
+								"type": ["object", "null"]
+							},
+							"pelaksana": {
+								"items": { "$ref": "#/components/schemas/PelaksanaDetail" },
+								"type": "array"
+							},
+							"penomoran": {
+								"properties": { "nama": { "type": "string" }, "nomorUrut": { "type": "integer" } },
+								"type": ["object", "null"]
+							},
+							"spdKlasifikasi": { "$ref": "#/components/schemas/KlasifikasiBasic" },
+							"spdKopSurat": { "$ref": "#/components/schemas/KopSuratBasic" },
+							"spdPegawaiTtd": {
+								"properties": { "nama": { "type": "string" }, "nip": { "type": ["string", "null"] } },
+								"type": ["object", "null"]
+							},
+							"spdPenomoran": {
+								"properties": {
+									"id": { "format": "uuid", "type": "string" },
+									"nama": { "type": "string" },
+									"nomorUrut": { "type": "integer" }
+								},
+								"type": ["object", "null"]
+							},
+							"tujuan": {
+								"items": {
+									"properties": { "tujuan": { "maxLength": 511, "type": "string" } },
+									"type": "object"
+								},
+								"type": "array"
+							},
+							"updatedByUser": { "$ref": "#/components/schemas/UserBasic" }
+						},
+						"type": "object"
+					}
+				]
+			},
+			"PerjalananDinasHasil": {
+				"properties": { "hasilPd": { "items": { "type": "string" }, "type": "array" } },
+				"required": ["hasilPd"],
+				"type": "object"
+			},
+			"PerjalananDinasList": {
+				"properties": {
+					"id": { "format": "uuid", "type": "string" },
+					"isLanjutan": { "type": "integer" },
+					"maksudPd": { "maxLength": 511, "type": "string" },
+					"maksudPdLanjutan": { "maxLength": 511, "type": ["string", "null"] },
+					"spdStatus": { "type": ["integer", "null"] },
+					"status": { "type": "integer" },
+					"tanggal": { "format": "date", "type": "string" },
+					"tanggalBerangkat": { "format": "date", "type": "string" },
+					"tempatTujuan": { "maxLength": 255, "type": "string" },
+					"updatedBy": { "format": "uuid", "type": "string" },
+					"withSpd": { "type": "integer" }
+				},
+				"required": [
+					"id",
+					"status",
+					"withSpd",
+					"tanggal",
+					"tanggalBerangkat",
+					"tempatTujuan",
+					"maksudPd",
+					"isLanjutan"
+				],
+				"type": "object"
+			},
+			"PerjalananDinasRegister": {
+				"properties": {
+					"action": { "default": "register", "enum": ["register", "unregister"], "type": "string" },
+					"documentType": { "enum": ["st", "spd"], "type": "string" }
+				},
+				"type": "object"
+			},
+			"PerjalananDinasRekapItem": {
+				"properties": {
+					"jabatan": { "type": "string" },
+					"jenisPegawai": { "enum": ["PNS", "PPPK", "NON_ASN"], "type": "string" },
+					"nama": { "type": "string" },
+					"nip": { "type": ["string", "null"] },
+					"pangkatGol": { "type": ["string", "null"] },
+					"pegawaiId": { "format": "uuid", "type": ["string", "null"] },
+					"perjalanan": {
+						"items": { "$ref": "#/components/schemas/PerjalananDinasRekapPerjalanan" },
+						"type": "array"
+					},
+					"totalHari": { "type": "integer" },
+					"totalPerjalanan": { "type": "integer" }
+				},
+				"required": [
+					"pegawaiId",
+					"nama",
+					"nip",
+					"jabatan",
+					"pangkatGol",
+					"jenisPegawai",
+					"totalPerjalanan",
+					"totalHari",
+					"perjalanan"
+				],
+				"type": "object"
+			},
+			"PerjalananDinasRekapPerjalanan": {
+				"properties": {
+					"id": { "format": "uuid", "type": "string" },
+					"isPengikut": { "type": "integer" },
+					"jumlahHari": { "type": "integer" },
+					"kodeRekening": { "type": ["string", "null"] },
+					"maksudPd": { "type": "string" },
+					"nomorSpd": { "type": ["string", "null"] },
+					"nomorSt": { "type": ["string", "null"] },
+					"tanggalBerangkat": { "format": "date", "type": "string" },
+					"tanggalPulang": { "format": "date", "type": "string" },
+					"tanggalSt": { "format": "date", "type": "string" },
+					"tempatTujuan": { "type": "string" }
+				},
+				"required": [
+					"id",
+					"nomorSt",
+					"nomorSpd",
+					"tanggalSt",
+					"maksudPd",
+					"tempatTujuan",
+					"tanggalBerangkat",
+					"tanggalPulang",
+					"jumlahHari",
+					"kodeRekening",
+					"isPengikut"
+				],
+				"type": "object"
+			},
+
+			"PerjalananDinasReportItem": {
+				"properties": {
+					"jabatan": { "type": "string" },
+					"nama": { "type": "string" },
+					"nip": { "type": ["string", "null"] },
+					"pegawaiId": { "format": "uuid", "type": ["string", "null"] },
+					"totalHari": { "type": "integer" },
+					"totalPerjalanan": { "type": "integer" },
+					"totalPerRekening": {
+						"items": {
+							"properties": {
+								"jumlah": { "type": "integer" },
+								"kodeRekening": { "type": ["string", "null"] }
+							},
+							"type": "object"
+						},
+						"type": "array"
+					},
+					"unitKerja": { "type": "string" }
+				},
+				"required": [
+					"nama",
+					"jabatan",
+					"unitKerja",
+					"totalPerjalanan",
+					"totalHari",
+					"totalPerRekening"
+				],
+				"type": "object"
+			},
+			"PerjalananDinasReportPelaksana": {
+				"properties": {
+					"jabatan": { "type": "string" },
+					"nama": { "type": "string" },
+					"nip": { "type": ["string", "null"] },
+					"pegawaiId": { "format": "uuid", "type": ["string", "null"] },
+					"totalHari": { "type": "integer" },
+					"totalPerjalanan": { "type": "integer" },
+					"totalPerRekening": {
+						"items": {
+							"properties": {
+								"jumlah": { "type": "integer" },
+								"kodeRekening": { "type": ["string", "null"] }
+							},
+							"type": "object"
+						},
+						"type": "array"
+					},
+					"unitKerja": { "type": "string" }
+				},
+				"required": [
+					"nama",
+					"jabatan",
+					"unitKerja",
+					"totalPerjalanan",
+					"totalHari",
+					"totalPerRekening"
+				],
+				"type": "object"
+			},
+			"UserBasic": {
+				"properties": { "name": { "type": "string" }, "username": { "type": ["string", "null"] } },
+				"required": ["name"],
+				"type": "object"
+			}
+		},
+		"securitySchemes": { "bearerAuth": { "bearerFormat": "JWT", "scheme": "bearer", "type": "http" } }
+	},
+	"info": {
+		"description": "Referensi API untuk Fitur Umum Surat Perjalanan Dinas",
+		"title": "Umum Surat Perjalanan Dinas API",
+		"version": "1.0.0"
+	},
+	"openapi": "3.1.0",
+	"paths": {
+		"/umum/surat/perjalanan-dinas": {
+			"get": {
+				"description": "Retrieve a paginated list of Perjalanan Dinas records with filtering by status, SKPD, and person name.",
+				"parameters": [
+					{ "in": "query", "name": "page", "schema": { "type": "integer" } },
+					{ "in": "query", "name": "limit", "schema": { "type": "integer" } },
+					{ "in": "query", "name": "search", "schema": { "type": "string" } },
+					{
+						"in": "query",
+						"name": "status",
+						"schema": {
+							"oneOf": [{ "type": "integer" }, { "items": { "type": "integer" }, "type": "array" }]
+						}
+					},
+					{
+						"in": "query",
+						"name": "sort",
+						"schema": {
+							"oneOf": [{ "type": "string" }, { "items": { "type": "string" }, "type": "array" }]
+						}
+					},
+					{ "in": "query", "name": "unitId", "schema": { "format": "uuid", "type": "string" } },
+					{
+						"in": "query",
+						"name": "skpdId",
+						"schema": {
+							"oneOf": [
+								{ "format": "uuid", "type": "string" },
+								{ "items": { "format": "uuid", "type": "string" }, "type": "array" }
+							]
+						}
+					},
+					{ "in": "query", "name": "tahun", "schema": { "type": "integer" } }
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"items": {
+											"items": { "$ref": "#/components/schemas/PerjalananDinasList" },
+											"type": "array"
+										},
+										"meta": { "$ref": "#/components/schemas/Meta" }
+									},
+									"required": ["items", "meta"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "Paginated list of Perjalanan Dinas records"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "List Perjalanan Dinas",
+				"tags": ["Umum Surat Perjalanan Dinas"]
+			},
+			"post": {
+				"description": "Create a new Perjalanan Dinas record, including details about the purpose, destination, timing, and executors.",
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"additionalProperties": false,
+								"properties": {
+									"alatAngkut": { "minLength": 1, "type": "string" },
+									"dasar": {
+										"items": { "maxLength": 511, "minLength": 1, "type": "string" },
+										"type": "array"
+									},
+									"isLanjutan": { "default": 0, "type": "integer" },
+									"jabatanTtd": { "minLength": 1, "type": "string" },
+									"jumlahHari": { "type": "integer" },
+									"klasifikasiId": { "format": "uuid", "type": "string" },
+									"kopSuratId": { "format": "uuid", "type": ["string", "null"] },
+									"maksudPd": { "minLength": 1, "type": "string" },
+									"maksudPdLanjutan": { "type": ["string", "null"] },
+									"namaTtd": { "minLength": 1, "type": "string" },
+									"nipTtd": { "minLength": 1, "type": "string" },
+									"noTemplate": { "maxLength": 127, "minLength": 1, "type": ["string", "null"] },
+									"noUrut": { "default": 0, "type": "integer" },
+									"pangkatTtd": { "minLength": 1, "type": "string" },
+									"pegawaiTtdId": { "format": "uuid", "type": "string" },
+									"pelaksana": {
+										"items": { "$ref": "#/components/schemas/PelaksanaInput" },
+										"type": "array"
+									},
+									"penomoranId": { "format": "uuid", "type": "string" },
+									"skpdId": { "format": "uuid", "type": "string" },
+									"spdNoTemplate": { "maxLength": 127, "type": ["string", "null"] },
+									"spdPenomoranId": { "format": "uuid", "type": ["string", "null"] },
+									"spdStatus": { "default": 1, "type": "integer" },
+									"status": { "default": 0, "type": "integer" },
+									"tahun": { "default": 2026, "type": "integer" },
+									"tanggal": { "format": "date", "type": "string" },
+									"tanggalBerangkat": { "format": "date", "type": "string" },
+									"tanggalPulang": { "format": "date", "type": "string" },
+									"tempatBerangkat": { "minLength": 1, "type": "string" },
+									"tempatTtd": { "minLength": 1, "type": "string" },
+									"tempatTujuan": { "minLength": 1, "type": "string" },
+									"tingkatPd": { "minLength": 1, "type": "string" },
+									"tujuan": {
+										"items": { "maxLength": 511, "minLength": 1, "type": "string" },
+										"type": "array"
+									},
+									"withSpd": { "default": 0, "type": "integer" }
+								},
+								"required": [
+									"tingkatPd",
+									"maksudPd",
+									"tanggalBerangkat",
+									"tanggalPulang",
+									"jumlahHari",
+									"alatAngkut",
+									"tempatBerangkat",
+									"tempatTujuan",
+									"tanggal",
+									"namaTtd",
+									"jabatanTtd",
+									"pangkatTtd",
+									"nipTtd",
+									"tempatTtd",
+									"pegawaiTtdId",
+									"klasifikasiId",
+									"penomoranId",
+									"skpdId",
+									"pelaksana",
+									"dasar",
+									"tujuan"
+								],
+								"type": "object"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"201": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/PerjalananDinasDetail" } }
+						},
+						"description": "Perjalanan Dinas record created"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Create Perjalanan Dinas",
+				"tags": ["Umum Surat Perjalanan Dinas"]
+			}
+		},
+		"/umum/surat/perjalanan-dinas/{id}": {
+			"delete": {
+				"description": "Permanently delete a Perjalanan Dinas record from the system.",
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": { "deleted": { "type": "boolean" } },
+									"required": ["deleted"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "Perjalanan Dinas record deleted successfully"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Data not found"
+					},
+					"422": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unprocessable entity"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Delete Perjalanan Dinas",
+				"tags": ["Umum Surat Perjalanan Dinas"]
+			},
+			"get": {
+				"description": "Get full details of a specific Perjalanan Dinas record, including all related entities like executors and base documents.",
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/PerjalananDinasDetail" } }
+						},
+						"description": "Perjalanan Dinas record details"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Data not found"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Get Perjalanan Dinas",
+				"tags": ["Umum Surat Perjalanan Dinas"]
+			},
+			"patch": {
+				"description": "Update existing Perjalanan Dinas record. Only provided fields will be modified.",
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"oneOf": [
+									{
+										"additionalProperties": false,
+										"properties": { "status": { "type": "integer" } },
+										"required": ["status"],
+										"type": "object"
+									},
+									{
+										"additionalProperties": false,
+										"minProperties": 1,
+										"properties": {
+											"akunId": { "format": "uuid", "type": ["string", "null"] },
+											"alatAngkut": { "minLength": 1, "type": "string" },
+											"dasar": { "items": { "maxLength": 511, "type": "string" }, "type": "array" },
+											"isLanjutan": { "type": "integer" },
+											"jabatanTtd": { "minLength": 1, "type": "string" },
+											"jumlahHari": { "type": "integer" },
+											"klasifikasiId": { "format": "uuid", "type": "string" },
+											"kodeRekening": { "maxLength": 63, "type": ["string", "null"] },
+											"kopSuratId": { "format": "uuid", "type": ["string", "null"] },
+											"maksudPd": { "minLength": 1, "type": "string" },
+											"maksudPdLanjutan": { "type": ["string", "null"] },
+											"namaTtd": { "minLength": 1, "type": "string" },
+											"nipTtd": { "minLength": 1, "type": "string" },
+											"noTemplate": { "maxLength": 127, "type": ["string", "null"] },
+											"noUrut": { "type": "integer" },
+											"pangkatTtd": { "minLength": 1, "type": "string" },
+											"pegawaiTtdId": { "format": "uuid", "type": "string" },
+											"pelaksana": {
+												"items": { "$ref": "#/components/schemas/PelaksanaInput" },
+												"type": "array"
+											},
+											"penomoranId": { "format": "uuid", "type": "string" },
+											"skpdId": { "format": "uuid", "type": "string" },
+											"spdJabatanTtd": { "maxLength": 255, "type": ["string", "null"] },
+											"spdKlasifikasiId": { "format": "uuid", "type": ["string", "null"] },
+											"spdKopSuratId": { "format": "uuid", "type": ["string", "null"] },
+											"spdNamaTtd": { "maxLength": 63, "type": ["string", "null"] },
+											"spdNipTtd": { "maxLength": 31, "type": ["string", "null"] },
+											"spdNoTemplate": { "maxLength": 127, "type": ["string", "null"] },
+											"spdNoUrut": { "type": "integer" },
+											"spdPangkatTtd": { "maxLength": 63, "type": ["string", "null"] },
+											"spdPegawaiTtdId": { "format": "uuid", "type": ["string", "null"] },
+											"spdPenomoranId": { "format": "uuid", "type": ["string", "null"] },
+											"spdStatus": { "type": "integer" },
+											"spdTanggal": { "format": "date", "type": ["string", "null"] },
+											"spdTempatTtd": { "maxLength": 63, "type": ["string", "null"] },
+											"subBlId": { "format": "uuid", "type": ["string", "null"] },
+											"tahun": { "type": "integer" },
+											"tanggal": { "format": "date", "type": "string" },
+											"tanggalBerangkat": { "format": "date", "type": "string" },
+											"tanggalPulang": { "format": "date", "type": "string" },
+											"tempatBerangkat": { "minLength": 1, "type": "string" },
+											"tempatTtd": { "minLength": 1, "type": "string" },
+											"tempatTujuan": { "minLength": 1, "type": "string" },
+											"tingkatPd": { "minLength": 1, "type": "string" },
+											"tujuan": { "items": { "maxLength": 511, "type": "string" }, "type": "array" },
+											"unitId": { "format": "uuid", "type": ["string", "null"] },
+											"withSpd": { "type": "integer" }
+										},
+										"type": "object"
+									}
+								]
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/PerjalananDinasDetail" } }
+						},
+						"description": "Perjalanan Dinas record updated"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Data not found"
+					},
+					"422": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unprocessable entity"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Update Perjalanan Dinas",
+				"tags": ["Umum Surat Perjalanan Dinas"]
+			}
+		},
+		"/umum/surat/perjalanan-dinas/{id}/register": {
+			"post": {
+				"description": "Register or unregister a booking number for ST and/or SPD.",
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": { "schema": { "$ref": "#/components/schemas/PerjalananDinasRegister" } }
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/PerjalananDinasDetail" } }
+						},
+						"description": "Perjalanan Dinas registered/unregistered successfully"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Data not found"
+					},
+					"422": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Business validation error"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Register or Unregister ST or SPD Number",
+				"tags": ["Umum Surat Perjalanan Dinas"]
+			}
+		},
+		"/umum/surat/perjalanan-dinas/count": {
+			"get": {
+				"parameters": [
+					{ "in": "query", "name": "search", "schema": { "type": "string" } },
+					{
+						"in": "query",
+						"name": "status",
+						"schema": {
+							"oneOf": [{ "type": "integer" }, { "items": { "type": "integer" }, "type": "array" }]
+						}
+					},
+					{ "in": "query", "name": "unitId", "schema": { "format": "uuid", "type": "string" } },
+					{
+						"in": "query",
+						"name": "skpdId",
+						"schema": {
+							"oneOf": [
+								{ "format": "uuid", "type": "string" },
+								{ "items": { "format": "uuid", "type": "string" }, "type": "array" }
+							]
+						}
+					},
+					{ "in": "query", "name": "tahun", "schema": { "type": "integer" } }
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": { "count": { "type": "integer" } },
+									"required": ["count"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "Total number of Perjalanan Dinas records"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Count Perjalanan Dinas",
+				"tags": ["Umum Surat Perjalanan Dinas"]
+			}
+		},
+		"/umum/surat/perjalanan-dinas/hasil/{id}": {
+			"get": {
+				"description": "Retrieve existing narrative result points or generate them using Google Gemini AI if not yet generated.",
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/PerjalananDinasHasil" } }
+						},
+						"description": "Hasil narasi perjalanan dinas"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Data not found"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Get or Generate Hasil Perjalanan Dinas",
+				"tags": ["Umum Surat Perjalanan Dinas"]
+			}
+		},
+		"/umum/surat/perjalanan-dinas/pelaksana": {
+			"get": {
+				"description": "Check employee travel overlap/availability",
+				"parameters": [
+					{
+						"in": "query",
+						"name": "pegawaiIds",
+						"schema": {
+							"oneOf": [
+								{ "format": "uuid", "type": "string" },
+								{ "items": { "format": "uuid", "type": "string" }, "type": "array" }
+							]
+						}
+					},
+					{
+						"in": "query",
+						"name": "tanggalBerangkat",
+						"required": true,
+						"schema": { "format": "date", "type": "string" }
+					},
+					{
+						"in": "query",
+						"name": "tanggalPulang",
+						"required": true,
+						"schema": { "format": "date", "type": "string" }
+					},
+					{ "in": "query", "name": "excludeId", "schema": { "format": "uuid", "type": "string" } },
+					{ "default": true, "in": "query", "name": "onlyRegistered", "schema": { "type": "boolean" } }
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"items": { "items": { "$ref": "#/components/schemas/PelaksanaOverlap" }, "type": "array" }
+									},
+									"required": ["items"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "List of overlapping travel records"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Check Pelaksana Overlap",
+				"tags": ["Umum Surat Perjalanan Dinas"]
+			}
+		},
+		"/umum/surat/perjalanan-dinas/rekap": {
+			"get": {
+				"description": "Retrieve a recapitulation of Perjalanan Dinas grouped by executor for a specific SKPD and year.",
+				"parameters": [
+					{
+						"in": "query",
+						"name": "skpdId",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					},
+					{ "in": "query", "name": "tahun", "required": true, "schema": { "type": "integer" } },
+					{ "in": "query", "name": "tanggalMulai", "schema": { "format": "date", "type": "string" } },
+					{ "in": "query", "name": "tanggalAkhir", "schema": { "format": "date", "type": "string" } },
+					{ "in": "query", "name": "pegawaiId", "schema": { "format": "uuid", "type": "string" } },
+					{
+						"in": "query",
+						"name": "status",
+						"schema": {
+							"oneOf": [{ "type": "integer" }, { "items": { "type": "integer" }, "type": "array" }]
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"items": {
+											"items": { "$ref": "#/components/schemas/PerjalananDinasRekapItem" },
+											"type": "array"
+										}
+									},
+									"required": ["items"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "Rekapitulasi Perjalanan Dinas grouped by executor"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Get Rekapitulasi Perjalanan Dinas",
+				"tags": ["Umum Surat Perjalanan Dinas"]
+			}
+		},
+		"/umum/surat/perjalanan-dinas/report/pelaksana": {
+			"get": {
+				"description": "Retrieve a summary report of Perjalanan Dinas activities grouped by individual executors within a specific date range.",
+				"parameters": [
+					{
+						"in": "query",
+						"name": "tanggalMulai",
+						"required": true,
+						"schema": { "format": "date", "type": "string" }
+					},
+					{
+						"in": "query",
+						"name": "tanggalAkhir",
+						"required": true,
+						"schema": { "format": "date", "type": "string" }
+					},
+					{
+						"in": "query",
+						"name": "status",
+						"schema": {
+							"oneOf": [{ "type": "integer" }, { "items": { "type": "integer" }, "type": "array" }]
+						}
+					},
+					{ "in": "query", "name": "skpdId", "schema": { "format": "uuid", "type": "string" } }
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"items": {
+											"items": { "$ref": "#/components/schemas/PerjalananDinasReportPelaksana" },
+											"type": "array"
+										}
+									},
+									"required": ["items"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "Grouped report by executor"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Get Report Pelaksana",
+				"tags": ["Umum Surat Perjalanan Dinas"]
+			}
+		}
+	},
+	"tags": [
+		{
+			"description": "Endpoints untuk manajemen surat perjalanan dinas",
+			"name": "Umum Surat Perjalanan Dinas"
+		}
+	]
+}

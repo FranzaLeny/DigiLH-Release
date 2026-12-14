@@ -1,0 +1,145 @@
+name: Release Changed Clean Apps
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag rilis (contoh: v1.0.0)'
+        required: true
+        type: string
+      apps:
+        description: 'Target app (all atau pisahkan koma: api,web,sync,infra)'
+        required: true
+        default: 'all'
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Package & Release Changed Source Apps
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Release Repo
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Detect Changed Apps & Prepare Assets
+        id: pack
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ "${{ github.event_name }}" = "push" ]; then
+            TAG="${GITHUB_REF_NAME}"
+          else
+            TAG="${{ github.event.inputs.tag }}"
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+          mkdir -p release-assets
+          TARGETS=""
+          MOBILE_CHANGED=false
+
+          PREV_REL=$(gh release list --limit 20 --json tagName --jq '.[].tagName' | grep -v "^${TAG}$" | head -n 1 || true)
+
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            APPS=",${{ github.event.inputs.apps }},"
+            if echo "$APPS" | grep -q ",all,"; then
+              TARGETS="digilh-api digilh-web digilh-sync digilh-infra"
+            else
+              echo "$APPS" | grep -q ",api," && TARGETS="$TARGETS digilh-api"
+              echo "$APPS" | grep -q ",web," && TARGETS="$TARGETS digilh-web"
+              echo "$APPS" | grep -q ",sync," && TARGETS="$TARGETS digilh-sync"
+              echo "$APPS" | grep -q ",infra," && TARGETS="$TARGETS digilh-infra"
+            fi
+          else
+            PREV_TAG=$(git describe --tags --abbrev=0 "${TAG}^" 2>/dev/null || true)
+            if [ -z "$PREV_TAG" ]; then
+              TARGETS="digilh-api digilh-web digilh-sync digilh-infra"
+            else
+              CHANGED=$(git diff --name-only "$PREV_TAG" "$TAG" 2>/dev/null || true)
+              for app in digilh-api digilh-web digilh-sync digilh-infra; do
+                if echo "$CHANGED" | grep -q "^${app}/"; then
+                  TARGETS="$TARGETS $app"
+                fi
+              done
+              if echo "$CHANGED" | grep -q "^digilh-mobile/"; then
+                MOBILE_CHANGED=true
+              fi
+            fi
+          fi
+
+          BUILT=""
+          CARRIED=""
+          for app in digilh-api digilh-web digilh-sync digilh-infra; do
+            [ -d "$app" ] || continue
+            if [ "$app" = "digilh-infra" ]; then
+              APP_VER=$(tr -d '[:space:]' < "${app}/VERSION" 2>/dev/null || echo "${TAG#v}")
+              APP_TAG="v${APP_VER}"
+              ZIP_NAME="digilh-infra-${APP_TAG}.zip"
+            else
+              APP_VER=$(jq -r '.version' "${app}/package.json" 2>/dev/null || echo "${TAG#v}")
+              APP_TAG="v${APP_VER}"
+              ZIP_NAME="${app}-src-${APP_TAG}.zip"
+            fi
+
+            if echo " $TARGETS " | grep -q " ${app} "; then
+              (cd "$app" && zip -qr "../release-assets/${ZIP_NAME}" . -x '*.md' '.github/*' '*/.github/*')
+              BUILT="$BUILT $ZIP_NAME"
+            elif [ -n "$PREV_REL" ] && gh release download "$PREV_REL" --pattern "${app}-*.zip" --dir release-assets 2>/dev/null; then
+              CARRIED_FILE=$(ls release-assets/${app}-*.zip | head -n 1 | xargs -n 1 basename)
+              CARRIED="$CARRIED $CARRIED_FILE"
+            else
+              (cd "$app" && zip -qr "../release-assets/${ZIP_NAME}" . -x '*.md' '.github/*' '*/.github/*')
+              BUILT="$BUILT $ZIP_NAME"
+            fi
+          done
+
+          if [ "$MOBILE_CHANGED" = false ] && [ -n "$PREV_REL" ]; then
+            gh release download "$PREV_REL" --pattern "*.apk" --dir release-assets 2>/dev/null || true
+          fi
+
+          HAS_ASSETS=false
+          if ls release-assets/* >/dev/null 2>&1; then
+            HAS_ASSETS=true
+          fi
+
+          echo "built=$BUILT" >> "$GITHUB_OUTPUT"
+          echo "carried=$CARRIED" >> "$GITHUB_OUTPUT"
+          echo "has_assets=$HAS_ASSETS" >> "$GITHUB_OUTPUT"
+
+      - name: Create or Update GitHub Release
+        if: ${{ steps.pack.outputs.has_assets == 'true' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ steps.pack.outputs.tag }}"
+          NOTES=$(cat <<EOF
+          Rilis DigiLH ${TAG}.
+
+          Urutan paket rilis:
+          1. \`DigiLH-android-new-arm64-*.apk\`
+          2. \`DigiLH-android-old-arm32-*.apk\`
+          3. \`DigiLH-android-x86-*.apk\`
+          4. \`digilh-api-src-${TAG}.zip\`
+          5. \`digilh-web-src-${TAG}.zip\`
+          6. \`digilh-sync-src-${TAG}.zip\`
+          7. \`digilh-infra-${TAG}.zip\`
+
+          Dikemas ulang (berubah):${{ steps.pack.outputs.built }}
+          Disalin dari rilis sebelumnya:${{ steps.pack.outputs.carried }}
+          EOF
+          )
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" release-assets/* --clobber
+          else
+            gh release create "$TAG" release-assets/* \
+              --title "DigiLH ${TAG}" \
+              --notes "$NOTES"
+          fi

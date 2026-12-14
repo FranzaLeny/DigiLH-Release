@@ -1,0 +1,47 @@
+{
+	"name": "digilh-api",
+	"version": "0.1.0",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"openapi": "bun run scripts/openapi/command.ts",
+		"dev": "NODE_ENV=development bun --hot src/server-dev.ts",
+		"start": "NODE_ENV=production bun src/server-bun.ts",
+		"preview": "PORT=5000 NODE_ENV=production bun src/index.js",
+		"check": "biome check --write . && tsc --noEmit --incremental false",
+		"db": "bun run scripts/db/command.ts",
+		"seed": "bun run seed/index.ts",
+		"build:bun": "bun run scripts/build/bun.ts",
+		"build:vercel": "bun run scripts/build/vercel.ts",
+		"build:node": "bun run scripts/build/node.ts",
+		"build:compile": "bun run scripts/build/compile.ts",
+		"test:cov": "NODE_ENV=test bun run scripts/test-cov.ts",
+		"test:ci": "bun test --coverage --coverage-reporter=lcov --coverage-dir=coverage --reporter=dots",
+		"auth:generate": "bunx auth generate --config ./src/core/lib/auth.ts"
+	},
+	"dependencies": {
+		"@aws-sdk/client-s3": "^3.1189.0",
+		"@aws-sdk/s3-request-presigner": "^3.1189.0",
+		"@better-auth/api-key": "^1.7.30",
+		"@better-auth/expo": "^1.7.30",
+		"@hono/node-server": "^2.1.11",
+		"@neondatabase/serverless": "^1.2.2",
+		"@scalar/hono-api-reference": "^0.12.31",
+		"better-auth": "^1.7.30",
+		"dotenv": "^18.0.10",
+		"drizzle-orm": "^0.45.4",
+		"hono": "^5.0.1",
+		"hono-rate-limiter": "^0.5.4",
+		"postgres": "^4.3.0",
+		"resend": "^6.44.0",
+		"zod": "^4.6.7"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "^2.6.10",
+		"@types/bun": "^1.4.5",
+		"@types/pg": "^8.23.1",
+		"drizzle-kit": "^0.31.11",
+		"typescript": "^7.0.2"
+	},
+	"resolutions": { "esbuild": "^0.25.0" }
+}
