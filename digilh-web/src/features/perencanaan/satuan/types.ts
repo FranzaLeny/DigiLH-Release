@@ -13,7 +13,8 @@ export type SatuanPerencanaanRow = {
 export type SatuanPerencanaanCreateInput = Pick<SatuanPerencanaanRow, 'namaSatuan'>;
 
 export type SatuanPerencanaanUpdateInput =
-	{ status: number } | Partial<SatuanPerencanaanCreateInput>;
+	| { status: number }
+	| Partial<SatuanPerencanaanCreateInput>;
 
 export type SatuanPerencanaan = SatuanPerencanaanRow;
 

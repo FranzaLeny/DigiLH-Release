@@ -116,7 +116,8 @@ export type PerjalananDinasCreateInput = Omit<
 > & { dasar: string[]; pelaksana: PerjalananDinasPelaksanaInput[]; tujuan: string[] };
 
 export type PerjalananDinasUpdateInput =
-	{ status?: number; spdStatus?: number } | Partial<PerjalananDinasCreateInput>;
+	| { status?: number; spdStatus?: number }
+	| Partial<PerjalananDinasCreateInput>;
 
 export type PerjalananDinas = PerjalananDinasRow & {
 	dasar: DasarRow[];

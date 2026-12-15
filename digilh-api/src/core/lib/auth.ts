@@ -62,7 +62,7 @@ const options = {
 		customRules: {
 			'/revoke-session': false,
 			'/admin/*': false,
-			'/sign-in/*': { window: 60, max: 2 },
+			'/sign-in/*': { window: 60, max: 6 },
 			'/sign-up/*': { window: 60 * 30, max: 5 },
 			'/change-password': { window: 60 * 30, max: 5 },
 			'/email-otp/*': { window: 60 * 30, max: 5 }

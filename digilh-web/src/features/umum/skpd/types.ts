@@ -22,7 +22,8 @@ export type SkpdRow = {
 export type SkpdCreateInput = CreateInput<SkpdRow, 'kode' | 'nama'>;
 
 export type SkpdUpdateInput =
-	{ status: number; isDefault?: number | null } | Partial<SkpdCreateInput>;
+	| { status: number; isDefault?: number | null }
+	| Partial<SkpdCreateInput>;
 
 export type SkpdListItem = Pick<
 	SkpdRow,

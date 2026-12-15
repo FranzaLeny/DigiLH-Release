@@ -19,7 +19,8 @@ type ResApi400<T extends UnknownRecord> = {
 };
 
 type ResApiAction<T extends UnknownRecord, U extends UnknownRecord = T> =
-	ResApi400<T> | (U & { error: undefined });
+	| ResApi400<T>
+	| (U & { error: undefined });
 
 type MetaPagination = {
 	total?: number;

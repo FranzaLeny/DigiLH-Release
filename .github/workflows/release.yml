@@ -119,7 +119,10 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TAG="${{ steps.pack.outputs.tag }}"
-          NOTES=$(cat <<EOF
+          CHANGELOG=$(git log -1 --pretty=%b "$TAG" 2>/dev/null || true)
+
+          NOTES_FILE="$(mktemp)"
+          cat <<EOF > "$NOTES_FILE"
           Rilis DigiLH ${TAG}.
 
           Urutan paket rilis:
@@ -134,12 +137,23 @@ jobs:
           Dikemas ulang (berubah):${{ steps.pack.outputs.built }}
           Disalin dari rilis sebelumnya:${{ steps.pack.outputs.carried }}
           EOF
-          )
+
+          if [ -n "$(printf '%s' "$CHANGELOG" | tr -d '[:space:]')" ]; then
+            {
+              echo ""
+              echo "---"
+              echo ""
+              echo "## Catatan Perubahan"
+              echo ""
+              printf '%s\n' "$CHANGELOG"
+            } >> "$NOTES_FILE"
+          fi
 
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" release-assets/* --clobber
+            gh release edit "$TAG" --notes-file "$NOTES_FILE"
           else
             gh release create "$TAG" release-assets/* \
               --title "DigiLH ${TAG}" \
-              --notes "$NOTES"
+              --notes-file "$NOTES_FILE"
           fi

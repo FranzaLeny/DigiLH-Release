@@ -1,5 +1,9 @@
 export type AgendaTabKategori =
-	'SURAT-KELUAR' | 'SURAT-MASUK' | 'PERJALANAN-DINAS' | 'SURAT-KEPUTUSAN' | 'LHU';
+	| 'SURAT-KELUAR'
+	| 'SURAT-MASUK'
+	| 'PERJALANAN-DINAS'
+	| 'SURAT-KEPUTUSAN'
+	| 'LHU';
 
 export type SuratKeluarAgendaItem = {
 	id: string;
