@@ -63,8 +63,7 @@ export type LogoStyle = {
 export type KopSuratCreateInput = CreateInput<KopSuratRow, 'jenis' | 'nama'>;
 
 export type KopSuratUpdateInput =
-	| { status: number; isDefault?: number | null }
-	| Partial<KopSuratCreateInput>;
+	{ status: number; isDefault?: number | null } | Partial<KopSuratCreateInput>;
 
 export type KopSuratListItem = Pick<
 	KopSuratRow,

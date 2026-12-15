@@ -50,10 +50,7 @@ type AppliedPerjadinParams = {
 type AppliedLhuParams = { kategori: 'LHU'; params: { tahun: number; penomoranId?: string } };
 
 type AppliedConfig =
-	| AppliedSuratParams
-	| AppliedSuratMasukParams
-	| AppliedPerjadinParams
-	| AppliedLhuParams;
+	AppliedSuratParams | AppliedSuratMasukParams | AppliedPerjadinParams | AppliedLhuParams;
 
 export const AgendaReportPage = () => {
 	const router = useRouter();

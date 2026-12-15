@@ -175,13 +175,7 @@ export interface ReportLogData {
 export type PresensiStatusHariType = 'hari_kerja' | 'hari_libur';
 
 export type PresensiStatusPegawaiType =
-	| 'hadir'
-	| 'cuti'
-	| 'sakit'
-	| 'tugas'
-	| 'alpa'
-	| 'belum_presensi'
-	| 'libur';
+	'hadir' | 'cuti' | 'sakit' | 'tugas' | 'alpa' | 'belum_presensi' | 'libur';
 
 export interface ReportPresensiStatus {
 	statusHari: PresensiStatusHariType;

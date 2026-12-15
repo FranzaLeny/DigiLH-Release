@@ -1,6 +1,8 @@
 'use client';
 
 import { ShieldAlertIcon } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
 
 import {
 	Dialog,
@@ -13,9 +15,25 @@ import { useSessionContext } from '../../providers/session-provider';
 import { UpdatePasswordForm } from '../form/update-password';
 
 export const ForceChangePasswordModal = () => {
+	const { refresh } = useRouter();
 	const { user, refetch } = useSessionContext();
+	const [isClosedAfterSuccess, setIsClosedAfterSuccess] = useState(false);
 
-	const open = Boolean(user?.mustChangePassword);
+	const mustChangePassword = Boolean(user?.mustChangePassword);
+
+	useEffect(() => {
+		if (!mustChangePassword) {
+			setIsClosedAfterSuccess(false);
+		}
+	}, [mustChangePassword]);
+
+	const open = mustChangePassword && !isClosedAfterSuccess;
+
+	const handleSuccess = async () => {
+		setIsClosedAfterSuccess(true);
+		await refetch({ query: { disableCookieCache: true } });
+		refresh();
+	};
 
 	return (
 		<Dialog disablePointerDismissal onOpenChange={() => {}} open={open}>
@@ -31,12 +49,7 @@ export const ForceChangePasswordModal = () => {
 					</DialogDescription>
 				</DialogHeader>
 
-				<UpdatePasswordForm
-					embedded
-					onSuccess={() => {
-						void refetch({ query: { disableCookieCache: true } });
-					}}
-				/>
+				<UpdatePasswordForm embedded onSuccess={handleSuccess} />
 			</DialogContent>
 		</Dialog>
 	);

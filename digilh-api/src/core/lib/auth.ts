@@ -3,6 +3,7 @@ import { expo } from '@better-auth/expo';
 import { type BetterAuthOptions, betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { APIError, createAuthMiddleware } from 'better-auth/api';
+import { expireCookie, setCookieCache } from 'better-auth/cookies';
 import { admin as adminPlugin, bearer, emailOTP, username } from 'better-auth/plugins';
 
 import * as schema from '@modules/schema';
@@ -119,10 +120,19 @@ const options = {
 					await ctx.context.internalAdapter.updateUser(ctx.context.newSession.user.id, {
 						mustChangePassword: stillDefault
 					});
+					const updatedUser = { ...ctx.context.newSession.user, mustChangePassword: stillDefault };
+					ctx.context.newSession.user = updatedUser;
 					const returned = ctx.context.returned as { user?: Record<string, unknown> } | undefined;
 					if (returned?.user) {
 						returned.user.mustChangePassword = stillDefault;
 					}
+					const rememberMe = (ctx.body as { rememberMe?: unknown } | undefined)?.rememberMe;
+					expireCookie(ctx, ctx.context.authCookies.sessionData);
+					await setCookieCache(
+						ctx,
+						{ session: ctx.context.newSession.session, user: updatedUser },
+						rememberMe === false
+					);
 				}
 			}
 
@@ -130,6 +140,24 @@ const options = {
 				await ctx.context.internalAdapter.updateUser(ctx.context.session.user.id, {
 					mustChangePassword: false
 				});
+				const returned = ctx.context.returned as { user?: Record<string, unknown> } | undefined;
+				if (returned?.user) {
+					returned.user.mustChangePassword = false;
+				}
+				const activeSession = ctx.context.newSession ?? ctx.context.session;
+				const updatedUser = { ...activeSession.user, mustChangePassword: false };
+				if (ctx.context.newSession) {
+					ctx.context.newSession.user = updatedUser;
+				}
+				const dontRememberMe = Boolean(
+					await ctx.getSignedCookie(ctx.context.authCookies.dontRememberToken.name, ctx.context.secret)
+				);
+				expireCookie(ctx, ctx.context.authCookies.sessionData);
+				await setCookieCache(
+					ctx,
+					{ session: activeSession.session, user: updatedUser },
+					dontRememberMe
+				);
 			}
 		})
 	},

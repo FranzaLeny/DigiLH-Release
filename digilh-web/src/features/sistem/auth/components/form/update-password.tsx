@@ -19,7 +19,7 @@ import {
 } from '../../schema';
 import { changePassword } from '../../service';
 
-type UpdatePasswordFormProps = { onSuccess?: () => void; embedded?: boolean };
+type UpdatePasswordFormProps = { onSuccess?: () => void | Promise<void>; embedded?: boolean };
 
 export const UpdatePasswordForm = ({ onSuccess, embedded = false }: UpdatePasswordFormProps) => {
 	const {
@@ -41,10 +41,10 @@ export const UpdatePasswordForm = ({ onSuccess, embedded = false }: UpdatePasswo
 					revokeOtherSessions: true
 				},
 				{
-					onSuccess: () => {
+					onSuccess: async () => {
 						reset();
 						toast.success('Kata sandi berhasil diubah');
-						onSuccess?.();
+						await onSuccess?.();
 					},
 					onError: (ctx) => {
 						toast.error('Gagal mengubah kata sandi', {
