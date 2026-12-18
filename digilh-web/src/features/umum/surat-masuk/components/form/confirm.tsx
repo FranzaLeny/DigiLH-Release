@@ -4,6 +4,8 @@ import { useRouter } from 'next/navigation';
 import { useTransition } from 'react';
 import { toast } from 'sonner';
 
+import { QUERY_KEYS as AGENDA_QUERY_KEYS } from '@/features/umum/agenda/constants';
+import { QUERY_KEYS as PENOMORAN_QUERY_KEYS } from '@/features/umum/penomoran/constants';
 import { LoadingOverlay } from '@/shared/components/ui/loading';
 import { Button } from '@/shared/components/ui/shadcn/button';
 import { useReactQuery } from '@/shared/hooks/use-react-query';
@@ -56,7 +58,16 @@ export const ConfirmForm = ({ data, action, onClose }: ConfirmFormProps) => {
 	const { invalidateQueries } = useReactQuery();
 	const [isPending, startTransition] = useTransition();
 
-	const refetchData = () => invalidateQueries(queryKey, { removeQuery: data.id });
+	const refetchData = () => {
+		const tasks: Promise<unknown>[] = [invalidateQueries(queryKey, { removeQuery: data.id })];
+		if (action === 'lock' || action === 'unlock') {
+			tasks.push(
+				invalidateQueries(PENOMORAN_QUERY_KEYS.all, { isIntercept: false }),
+				invalidateQueries(AGENDA_QUERY_KEYS.all, { isIntercept: false })
+			);
+		}
+		return Promise.all(tasks);
+	};
 	const config = actionConfigs[action];
 
 	const handleClose = () => {

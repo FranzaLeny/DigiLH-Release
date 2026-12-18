@@ -4,6 +4,10 @@ import { useRouter } from 'next/navigation';
 import { useTransition } from 'react';
 import { toast } from 'sonner';
 
+import { QUERY_KEYS as AGENDA_QUERY_KEYS } from '@/features/umum/agenda/constants';
+import { QUERY_KEYS as PENOMORAN_QUERY_KEYS } from '@/features/umum/penomoran/constants';
+import { PATHNAME as SURAT_PENGANTAR_PATHNAME } from '@/features/umum/surat-pengantar/constants';
+import { Link } from '@/shared/components/ui/link';
 import { LoadingOverlay } from '@/shared/components/ui/loading';
 import { Button } from '@/shared/components/ui/shadcn/button';
 import { useReactQuery } from '@/shared/hooks/use-react-query';
@@ -54,7 +58,16 @@ export const ConfirmForm = ({ data, action, onClose }: ConfirmFormProps) => {
 
 	const [isPending, startTransition] = useTransition();
 
-	const refetcData = () => invalidateQueries(queryKey, { removeQuery: data.id });
+	const refetcData = () => {
+		const tasks: Promise<unknown>[] = [invalidateQueries(queryKey, { removeQuery: data.id })];
+		if (action === 'register-number' || action === 'revoke-register-number') {
+			tasks.push(
+				invalidateQueries(PENOMORAN_QUERY_KEYS.all, { isIntercept: false }),
+				invalidateQueries(AGENDA_QUERY_KEYS.all, { isIntercept: false })
+			);
+		}
+		return Promise.all(tasks);
+	};
 
 	const config = actionConfigs[action];
 
@@ -92,6 +105,33 @@ export const ConfirmForm = ({ data, action, onClose }: ConfirmFormProps) => {
 		action === 'revoke-register-number' &&
 		Boolean(data.penomoran) &&
 		data.noUrut !== data.penomoran?.nomorUrut;
+
+	if (data.suratPengantar) {
+		return (
+			<div className='flex flex-col gap-4'>
+				<div className='confirm-content'>
+					<p>
+						Data surat keluar <b>{data.perihal}</b> terhubung satu-ke-satu dengan{' '}
+						<strong>Surat Pengantar</strong>. Aksi <strong>{config?.label}</strong> harus dilakukan
+						melalui modul Surat Pengantar agar keduanya tetap sinkron.
+					</p>
+				</div>
+				<div className='confirm-actions'>
+					<Button onClick={handleClose} type='button' variant='destructive'>
+						Kembali
+					</Button>
+					<Button
+						nativeButton={false}
+						render={
+							<Link href={`${SURAT_PENGANTAR_PATHNAME}/${data.suratPengantar.id}/confirm/${action}`} />
+						}
+					>
+						Lanjutkan di Surat Pengantar
+					</Button>
+				</div>
+			</div>
+		);
+	}
 
 	return (
 		<>

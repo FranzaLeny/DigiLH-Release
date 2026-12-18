@@ -16,6 +16,7 @@ const _user = {
 	penomoran: ['list'] as const,
 	surat_keluar: ['list'] as const,
 	surat_masuk: ['list'] as const,
+	surat_pengantar: ['list'] as const,
 	perjalanan_dinas: ['list'] as const,
 	presensi_pengaturan: ['list'] as const,
 	presensi_hari_libur: ['list'] as const,
@@ -68,6 +69,7 @@ const _pegawai = {
 	penomoran: ['list', 'get'] as const,
 	surat_keluar: ['list', 'get', 'create'] as const,
 	surat_masuk: ['list', 'get', 'create'] as const,
+	surat_pengantar: ['list', 'get', 'create'] as const,
 	perjalanan_dinas: ['list', 'get', 'create'] as const,
 	presensi_pengaturan: ['get', 'list'] as const,
 	presensi_hari_libur: ['list', 'get'] as const,
@@ -121,6 +123,7 @@ const _adminPegawai = {
 	skpd: [..._pegawai.skpd, 'create', 'update', 'delete'] as const,
 	surat_keluar: [..._pegawai.surat_keluar, 'delete', 'register', 'create', 'update'] as const,
 	surat_masuk: [..._pegawai.surat_masuk, 'update', 'delete', 'lock'] as const,
+	surat_pengantar: [..._pegawai.surat_pengantar, 'update', 'delete', 'register'] as const,
 	surat_klasifikasi: [..._pegawai.surat_klasifikasi, 'create', 'update', 'delete'] as const,
 	perjalanan_dinas: [
 		..._pegawai.perjalanan_dinas,

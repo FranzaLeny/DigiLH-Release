@@ -10,12 +10,14 @@ import type { SuratKlasifikasiListItem } from '@/features/umum/klasifikasi-surat
 import { FormPenomoranField } from '@/features/umum/penomoran/components/common/field-penomoran';
 import type { PenomoranListItem } from '@/features/umum/penomoran/types';
 import { FormSkpdField } from '@/features/umum/skpd/components/common/field-skpd';
+import { PATHNAME as SURAT_PENGANTAR_PATHNAME } from '@/features/umum/surat-pengantar/constants';
 import { FormDateField } from '@/shared/components/field/date';
 import { ReadonlyField } from '@/shared/components/field/readonly';
 import { FormSelectField } from '@/shared/components/field/select';
 import { FormSortableCardListField } from '@/shared/components/field/sortable-card-list';
 import { FormTextField } from '@/shared/components/field/text';
 import { FormTextareaField } from '@/shared/components/field/textarea';
+import { Link } from '@/shared/components/ui/link';
 import { LoadingOverlay } from '@/shared/components/ui/loading';
 import { Button } from '@/shared/components/ui/shadcn/button';
 import { STATUS } from '@/shared/constants/status';
@@ -144,6 +146,31 @@ export const EditForm = ({ onClose, data }: EditFormProps) => {
 				});
 			});
 	};
+
+	if (data.suratPengantar) {
+		return (
+			<div className='flex flex-col gap-4'>
+				<div className='confirm-content'>
+					<p>
+						Data surat keluar <b>{data.perihal}</b> terhubung satu-ke-satu dengan{' '}
+						<strong>Surat Pengantar</strong>. Perubahan data harus dilakukan melalui modul Surat Pengantar
+						agar keduanya tetap sinkron.
+					</p>
+				</div>
+				<div className='form-actions'>
+					<Button onClick={hadleClose} type='button' variant='destructive'>
+						Kembali
+					</Button>
+					<Button
+						nativeButton={false}
+						render={<Link href={`${SURAT_PENGANTAR_PATHNAME}/${data.suratPengantar.id}/edit`} />}
+					>
+						Ubah di Surat Pengantar
+					</Button>
+				</div>
+			</div>
+		);
+	}
 
 	return (
 		<>

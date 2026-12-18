@@ -15,6 +15,13 @@
       "when": 1797185318680,
       "tag": "0001_charming_vector",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797614078416,
+      "tag": "0002_smart_zarda",
+      "breakpoints": true
     }
   ]
 }

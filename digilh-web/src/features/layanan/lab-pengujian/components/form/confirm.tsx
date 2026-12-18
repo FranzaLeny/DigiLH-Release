@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useTransition } from 'react';
 import { toast } from 'sonner';
 
+import { QUERY_KEYS as PENOMORAN_QUERY_KEYS } from '@/features/umum/penomoran/constants';
 import { ReadonlyField } from '@/shared/components/field/readonly';
 import { LoadingOverlay } from '@/shared/components/ui/loading';
 import { Button } from '@/shared/components/ui/shadcn/button';
@@ -105,7 +106,13 @@ export const ConfirmForm = ({ data, onClose, action }: ConfirmFormProps) => {
 
 			await serviceFn(data.id)
 				.then(async () => {
-					await invalidateQueries(QUERY_KEYS.all, { removeQuery: data.id });
+					const tasks: Promise<unknown>[] = [
+						invalidateQueries(QUERY_KEYS.all, { removeQuery: data.id })
+					];
+					if (action === 'register-number' || action === 'revoke-register-number') {
+						tasks.push(invalidateQueries(PENOMORAN_QUERY_KEYS.all, { isIntercept: false }));
+					}
+					await Promise.all(tasks);
 					toast.success('Berhasil', { description: config.successMessage });
 					handleClose();
 				})

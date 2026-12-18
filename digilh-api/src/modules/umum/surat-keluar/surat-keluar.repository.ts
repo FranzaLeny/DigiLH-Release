@@ -1,12 +1,17 @@
-import { and, asc, desc, eq, inArray, lt, ne, type SQL, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, getTableName, inArray, lt, ne, type SQL, sql } from 'drizzle-orm';
+import type { PgColumn, PgTable } from 'drizzle-orm/pg-core';
 
 import { STATUS } from '@core/constants/status';
 import db, { type DbTransaction } from '@core/lib/db';
 import { suratKlasifikasi } from '@modules/umum/klasifikasi-surat/klasifikasi-surat.schema';
 import { jenisNaskah, penomoran } from '@modules/umum/penomoran/penomoran.schema';
+import { suratPengantar } from '@modules/umum/surat-pengantar/surat-pengantar.schema';
 
 import type { SuratKeluarColumnKey, SuratKeluarInsert } from './surat-keluar.model';
 import { suratKeluar } from './surat-keluar.schema';
+
+const qual = (table: PgTable, col: PgColumn) =>
+	sql`${sql.identifier(getTableName(table))}.${sql.identifier(col.name)}`;
 
 export interface FindManySuratKeluarOptions {
 	limit?: number;
@@ -103,9 +108,11 @@ export const findManySuratKeluar = async (params: FindManySuratKeluarParams) => 
 			noUrut: suratKeluar.noUrut,
 			penomoranId: suratKeluar.penomoranId,
 			status: suratKeluar.status,
-			createdBy: suratKeluar.createdBy
+			createdBy: suratKeluar.createdBy,
+			suratPengantarId: suratPengantar.id
 		})
 		.from(suratKeluar)
+		.leftJoin(suratPengantar, eq(suratPengantar.suratKeluarId, suratKeluar.id))
 		.where(whereClause)
 		.limit(limit)
 		.offset(offset)
@@ -124,6 +131,15 @@ export const findSuratKeluarById = async (params: FindSuratKeluarByIdParams) => 
 		with: {
 			createdByUser: { columns: { name: true, username: true } },
 			updatedByUser: { columns: { name: true, username: true } },
+			suratPengantar: {
+				columns: {
+					id: true,
+					tempatTujuan: true,
+					namaTtd: true,
+					tanggalTerima: true,
+					namaPenerima: true
+				}
+			},
 			skpd: {
 				columns: {
 					id: true,
@@ -192,15 +208,18 @@ interface UpdateSuratKeluarParams {
 	query?: { lt?: { status?: number } };
 }
 
+const notLinkedToSuratPengantar = () =>
+	sql`NOT EXISTS (SELECT 1 FROM ${suratPengantar} WHERE ${qual(suratPengantar, suratPengantar.suratKeluarId)} = ${qual(suratKeluar, suratKeluar.id)})`;
+
 export const updateSuratKeluar = async (params: UpdateSuratKeluarParams) => {
 	const { id, data, client = db, query } = params;
-	const conditions = [eq(suratKeluar.id, id)];
+	const conditions = [eq(suratKeluar.id, id), notLinkedToSuratPengantar()];
 
 	if (query?.lt?.status !== undefined) {
 		conditions.push(lt(suratKeluar.status, query.lt.status));
 	}
 
-	const whereClause = conditions.length > 1 ? and(...conditions) : conditions[0];
+	const whereClause = and(...conditions);
 
 	const result = await client
 		.update(suratKeluar)
@@ -229,13 +248,13 @@ interface DeleteSuratKeluarParams {
 
 export const deleteSuratKeluar = async (params: DeleteSuratKeluarParams) => {
 	const { id, client = db, query } = params;
-	const conditions = [eq(suratKeluar.id, id)];
+	const conditions = [eq(suratKeluar.id, id), notLinkedToSuratPengantar()];
 
 	if (query?.lt?.status !== undefined) {
 		conditions.push(lt(suratKeluar.status, query.lt.status));
 	}
 
-	const whereClause = conditions.length > 1 ? and(...conditions) : conditions[0];
+	const whereClause = and(...conditions);
 
 	const result = await client.delete(suratKeluar).where(whereClause).returning();
 	return result[0];

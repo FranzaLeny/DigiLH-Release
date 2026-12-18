@@ -1,6 +1,6 @@
 {
 	"name": "digilh-api",
-	"version": "0.1.2",
+	"version": "0.2.0",
 	"private": true,
 	"type": "module",
 	"scripts": {
@@ -20,20 +20,20 @@
 		"auth:generate": "bunx auth generate --config ./src/core/lib/auth.ts"
 	},
 	"dependencies": {
-		"@aws-sdk/client-s3": "^3.1190.0",
-		"@aws-sdk/s3-request-presigner": "^3.1190.0",
+		"@aws-sdk/client-s3": "^3.1193.0",
+		"@aws-sdk/s3-request-presigner": "^3.1193.0",
 		"@better-auth/api-key": "^1.7.30",
 		"@better-auth/expo": "^1.7.30",
-		"@hono/node-server": "^2.1.12",
+		"@hono/node-server": "^2.1.13",
 		"@neondatabase/serverless": "^1.2.2",
-		"@scalar/hono-api-reference": "^0.12.31",
+		"@scalar/hono-api-reference": "^0.12.34",
 		"better-auth": "^1.7.30",
 		"dotenv": "^18.0.10",
 		"drizzle-orm": "^0.45.4",
 		"hono": "^5.0.3",
 		"hono-rate-limiter": "^0.5.4",
 		"postgres": "^4.3.0",
-		"resend": "^6.45.0",
+		"resend": "^6.49.0",
 		"zod": "^4.6.7"
 	},
 	"devDependencies": {
@@ -41,7 +41,7 @@
 		"@types/bun": "^1.4.5",
 		"@types/pg": "^8.23.1",
 		"drizzle-kit": "^0.31.11",
-		"typescript": "^7.0.2"
+		"typescript": "^7.1.2"
 	},
 	"resolutions": { "esbuild": "^0.25.0" }
 }

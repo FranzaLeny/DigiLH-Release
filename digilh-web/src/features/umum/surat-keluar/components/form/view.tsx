@@ -3,7 +3,9 @@
 import { useRouter } from 'next/navigation';
 
 import { formatJenisNaskahLabel } from '@/features/umum/penomoran/components/common/field-jenis-naskah';
+import { PATHNAME as SURAT_PENGANTAR_PATHNAME } from '@/features/umum/surat-pengantar/constants';
 import { ReadonlyAuthorField, ReadonlyField } from '@/shared/components/field/readonly';
+import { Link } from '@/shared/components/ui/link';
 import { Button } from '@/shared/components/ui/shadcn/button';
 import { formatLongDate } from '@/shared/utils/date';
 import { fillNomorSurat, joinArrayString } from '@/shared/utils/format';
@@ -63,6 +65,24 @@ export const ViewForm = ({ onClose, data }: ViewFormProps) => {
 				/>
 			</div>
 			<div className='form-actions'>
+				{data.suratPengantar && (
+					<>
+						<Button
+							nativeButton={false}
+							render={<Link href={`${SURAT_PENGANTAR_PATHNAME}/${data.suratPengantar.id}/view`} />}
+							variant='outline'
+						>
+							Lihat Surat Pengantar
+						</Button>
+						<Button
+							nativeButton={false}
+							render={<Link href={`${SURAT_PENGANTAR_PATHNAME}/${data.suratPengantar.id}/cetak`} />}
+							variant='outline'
+						>
+							Cetak Surat Pengantar
+						</Button>
+					</>
+				)}
 				<Button onClick={handleClose} type='button' variant={'destructive'}>
 					Kembali
 				</Button>

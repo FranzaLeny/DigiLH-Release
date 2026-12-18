@@ -25,6 +25,7 @@ Commands:
 	seed-dokumen-publik  Seed default kategori & dokumen publik DLH (options: --target=dev|test|all)
 	seed-jenis-naskah    Seed master Jenis Naskah (options: --target=dev|test|all)
 	seed-portal          Seed seluruh data portal DLH sekaligus (options: --target=dev|test|all)
+	seed-dummy           Reset & seed/backup data dummy menggunakan DEMO_DATABASE_URL (options: --seed | --backup)
 	seed                 Seed seluruh modul (User, Layanan & Penomoran Lab) (options: --target=dev|test|all)
 
 Examples:
@@ -98,6 +99,9 @@ switch (command) {
 		break;
 	case 'seed-portal':
 		run('bun', 'run', 'scripts/db/seed-portal.ts', ...otherArgs);
+		break;
+	case 'seed-dummy':
+		run('bun', 'run', 'scripts/db/seed-dummy.ts', ...otherArgs);
 		break;
 	case 'seed':
 		run('bun', 'run', 'seed/index.ts', ...otherArgs);

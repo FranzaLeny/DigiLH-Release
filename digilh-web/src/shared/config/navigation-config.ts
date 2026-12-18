@@ -203,9 +203,9 @@ const UMUM_MENU: NavItem[] = [
 	},
 	{
 		icon: MailIcon,
-		title: 'Agenda Surat',
+		title: 'Persuratan',
 		description:
-			'Pencatatan surat keluar, agenda surat keluar, buku register surat tugas/SPD, serta pengelolaan penomoran surat.',
+			'Pencatatan surat keluar, surat masuk, surat pengantar, buku register surat tugas/SPD, serta pengelolaan penomoran surat.',
 		keywords: [
 			'agenda surat',
 			'penomoran surat',
@@ -245,6 +245,21 @@ const UMUM_MENU: NavItem[] = [
 					'lembar disposisi',
 					'penerimaan surat',
 					'arsip surat'
+				]
+			},
+			{
+				title: 'Surat Pengantar',
+				url: '/umum/surat/pengantar',
+				access: ['surat_pengantar', ['list']],
+				description:
+					'Pembuatan Surat Keluar berjenis Surat Pengantar (penomoran Surat Keluar), tanda terima, dan cetak resmi sesuai Permendagri Nomor 1 Tahun 2023.',
+				keywords: [
+					'surat pengantar',
+					'pengantar',
+					'kirim naskah',
+					'kirim dokumen',
+					'tanda terima',
+					'agenda surat pengantar'
 				]
 			},
 			{

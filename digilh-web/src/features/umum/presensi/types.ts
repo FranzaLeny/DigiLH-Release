@@ -137,13 +137,7 @@ export type PresensiReportPegawai = {
 
 export type PresensiStatusHari = 'hari_kerja' | 'hari_libur';
 export type PresensiStatusPegawai =
-	| 'hadir'
-	| 'cuti'
-	| 'sakit'
-	| 'tugas'
-	| 'alpa'
-	| 'belum_presensi'
-	| 'libur';
+	'hadir' | 'cuti' | 'sakit' | 'tugas' | 'alpa' | 'belum_presensi' | 'libur';
 
 export type PresensiReportStatus = {
 	statusHari: PresensiStatusHari;

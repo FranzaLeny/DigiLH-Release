@@ -52,6 +52,10 @@ export const routeErrorHandler = async (err: unknown): Promise<ResultError> => {
 		errorCode: 'INTERNAL_SERVER_ERROR'
 	};
 
+	if (process.env.VERCEL_ENV === 'preview') {
+		console.error(err);
+	}
+
 	if (
 		err instanceof APIError ||
 		(err &&

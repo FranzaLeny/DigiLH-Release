@@ -3,9 +3,11 @@
 import {
 	BookOpenIcon,
 	EyeIcon,
+	FilePlus2Icon,
 	HashIcon,
 	type LucideIcon,
 	PenSquareIcon,
+	PrinterIcon,
 	TrashIcon,
 	XIcon
 } from 'lucide-react';
@@ -15,6 +17,7 @@ import { PATHNAME as AGENDA_PATHNAME } from '@/features/umum/agenda/constants';
 import { PenomoranSearchParam } from '@/features/umum/penomoran/components/common/field-penomoran';
 import { SkpdSearchParam } from '@/features/umum/skpd/components/common/field-skpd';
 import { useGetSkpdDetail } from '@/features/umum/skpd/hooks';
+import { PATHNAME as SURAT_PENGANTAR_PATHNAME } from '@/features/umum/surat-pengantar/constants';
 import { Link } from '@/shared/components/ui/link';
 import { Loading } from '@/shared/components/ui/loading';
 import { Button } from '@/shared/components/ui/shadcn/button';
@@ -54,17 +57,59 @@ const ACTION_ICONS: { key: SuratKeluarAction; Icon: LucideIcon; isConfirm?: bool
 const PARAMS = { limit: 10, sort: ['status', '-tanggal', 'createdAt'] };
 
 const getActionItems = (props: { userRole?: string | null } & SuratKeluarListItem) => {
-	const { status, id, userRole } = props;
+	const { status, id, userRole, suratPengantarId } = props;
 	const actions = getSuratKeluarActions({ status, userRole });
 
 	if (actions.size === 0) return null;
 	const listTitle = TITLES.list;
-	return ACTION_ICONS.filter(({ key }) => actions.has(key)).map(({ key, Icon, isConfirm }) => {
-		const title = TITLES[key]?.replace(listTitle, '');
-		let href = `${PATHNAME}/${id}/${key}`;
-		if (isConfirm) href = `${PATHNAME}/${id}/confirm/${key}`;
-		return { key, title: title.trim(), icon: Icon, href };
-	});
+	const items: { key: string; title: string; icon: LucideIcon; href: string }[] =
+		ACTION_ICONS.filter(({ key }) => actions.has(key)).map(({ key, Icon, isConfirm }) => {
+			if (suratPengantarId && key === 'edit') {
+				return {
+					key,
+					title: 'Ubah Surat Pengantar',
+					icon: Icon,
+					href: `${SURAT_PENGANTAR_PATHNAME}/${suratPengantarId}/edit`
+				};
+			}
+			if (suratPengantarId && key === 'register-number') {
+				return {
+					key,
+					title: 'Ambil Nomor Surat Pengantar',
+					icon: Icon,
+					href: `${SURAT_PENGANTAR_PATHNAME}/${suratPengantarId}/confirm/register-number`
+				};
+			}
+			if (suratPengantarId && key === 'revoke-register-number') {
+				return {
+					key,
+					title: 'Batalkan Nomor Surat Pengantar',
+					icon: Icon,
+					href: `${SURAT_PENGANTAR_PATHNAME}/${suratPengantarId}/confirm/revoke-register-number`
+				};
+			}
+			if (suratPengantarId && key === 'delete') {
+				return {
+					key,
+					title: 'Hapus Surat Pengantar',
+					icon: Icon,
+					href: `${SURAT_PENGANTAR_PATHNAME}/${suratPengantarId}/confirm/delete`
+				};
+			}
+			const title = TITLES[key]?.replace(listTitle, '');
+			let href = `${PATHNAME}/${id}/${key}`;
+			if (isConfirm) href = `${PATHNAME}/${id}/confirm/${key}`;
+			return { key, title: title.trim(), icon: Icon, href };
+		});
+	if (suratPengantarId) {
+		items.push({
+			key: 'cetak-surat-pengantar',
+			title: 'Cetak Surat Pengantar',
+			icon: PrinterIcon,
+			href: `${SURAT_PENGANTAR_PATHNAME}/${suratPengantarId}/cetak`
+		});
+	}
+	return items;
 };
 
 export const SuratKeluarListPage = () => {
@@ -101,6 +146,15 @@ export const SuratKeluarListPage = () => {
 			>
 				<SkpdSearchParam defaultValue={skpdId} multiple={false} />
 				<PenomoranSearchParam params={{ skpdId: skpdId || undefined, tahun }} />
+				<Button
+					disabled={isRefetching}
+					nativeButton={false}
+					render={<Link href={`${SURAT_PENGANTAR_PATHNAME}/create`} prefetch={false} />}
+					variant='outline'
+				>
+					<FilePlus2Icon />
+					Buat Surat Pengantar
+				</Button>
 				<Button
 					disabled={isRefetching}
 					nativeButton={false}

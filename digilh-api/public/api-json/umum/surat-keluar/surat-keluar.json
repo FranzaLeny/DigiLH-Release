@@ -86,6 +86,16 @@
 								"type": ["object", "null"]
 							},
 							"skpd": { "$ref": "#/components/schemas/SkpdBasic" },
+							"suratPengantar": {
+								"properties": {
+									"id": { "format": "uuid", "type": "string" },
+									"namaPenerima": { "type": ["string", "null"] },
+									"namaTtd": { "type": "string" },
+									"tanggalTerima": { "format": "date", "type": ["string", "null"] },
+									"tempatTujuan": { "type": ["string", "null"] }
+								},
+								"type": ["object", "null"]
+							},
 							"updatedByUser": { "$ref": "#/components/schemas/UserBasic" }
 						},
 						"type": "object"
@@ -103,6 +113,7 @@
 					"perihal": { "maxLength": 511, "type": "string" },
 					"sifat": { "maxLength": 63, "type": "string" },
 					"status": { "type": "integer" },
+					"suratPengantarId": { "format": "uuid", "type": ["string", "null"] },
 					"tanggal": { "maxLength": 31, "type": "string" },
 					"tujuan": { "items": { "maxLength": 511, "type": "string" }, "type": "array" }
 				},

@@ -110,7 +110,7 @@ jobs:
           fi
 
           echo "built=$BUILT" >> "$GITHUB_OUTPUT"
-          echo "carried=$CARRIED" >> "$GITHUB_OUTPUT"
+          echo "mobile_changed=$MOBILE_CHANGED" >> "$GITHUB_OUTPUT"
           echo "has_assets=$HAS_ASSETS" >> "$GITHUB_OUTPUT"
 
       - name: Create or Update GitHub Release
@@ -119,41 +119,69 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TAG="${{ steps.pack.outputs.tag }}"
+          BUILT_ITEMS="${{ steps.pack.outputs.built }}"
+          MOBILE_CHANGED="${{ steps.pack.outputs.mobile_changed }}"
+          RAW_TITLE=$(git log -1 --pretty=%s "$TAG" 2>/dev/null | tr -d '\r\n' || true)
+          RELEASE_TITLE="${RAW_TITLE:-DigiLH ${TAG}}"
           CHANGELOG=$(git log -1 --pretty=%b "$TAG" 2>/dev/null || true)
+          CHANGELOG_TRIMMED="$(printf '%s' "$CHANGELOG" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
+
+          ASSETS_LIST_FILE="$(mktemp)"
+          {
+            ANY_CHANGED=false
+            for pkg in $BUILT_ITEMS; do
+              echo "- \`${pkg}\`"
+              ANY_CHANGED=true
+            done
+            if [ "$MOBILE_CHANGED" = "true" ]; then
+              for apk in release-assets/*.apk; do
+                [ -f "$apk" ] || continue
+                echo "- \`$(basename "$apk")\`"
+                ANY_CHANGED=true
+              done
+            fi
+            if [ "$ANY_CHANGED" = "false" ]; then
+              echo "- Tidak ada paket aplikasi yang berubah."
+            fi
+          } > "$ASSETS_LIST_FILE"
 
           NOTES_FILE="$(mktemp)"
-          cat <<EOF > "$NOTES_FILE"
-          Rilis DigiLH ${TAG}.
-
-          Urutan paket rilis:
-          1. \`DigiLH-android-new-arm64-*.apk\`
-          2. \`DigiLH-android-old-arm32-*.apk\`
-          3. \`DigiLH-android-x86-*.apk\`
-          4. \`digilh-api-src-${TAG}.zip\`
-          5. \`digilh-web-src-${TAG}.zip\`
-          6. \`digilh-sync-src-${TAG}.zip\`
-          7. \`digilh-infra-${TAG}.zip\`
-
-          Dikemas ulang (berubah):${{ steps.pack.outputs.built }}
-          Disalin dari rilis sebelumnya:${{ steps.pack.outputs.carried }}
-          EOF
-
-          if [ -n "$(printf '%s' "$CHANGELOG" | tr -d '[:space:]')" ]; then
+          if printf '%s' "$CHANGELOG_TRIMMED" | grep -q '^## Ringkasan'; then
             {
+              printf '%s\n' "$CHANGELOG"
               echo ""
               echo "---"
               echo ""
-              echo "## Catatan Perubahan"
+              echo "### Paket Rilis yang Berubah"
+              cat "$ASSETS_LIST_FILE"
+            } > "$NOTES_FILE"
+          else
+            {
+              echo "Rilis DigiLH ${TAG}."
               echo ""
-              printf '%s\n' "$CHANGELOG"
-            } >> "$NOTES_FILE"
+              echo "Paket rilis yang berubah:"
+              cat "$ASSETS_LIST_FILE"
+            } > "$NOTES_FILE"
+
+            if [ -n "$(printf '%s' "$CHANGELOG" | tr -d '[:space:]')" ]; then
+              {
+                echo ""
+                echo "---"
+                echo ""
+                echo "## Catatan Perubahan"
+                echo ""
+                printf '%s\n' "$CHANGELOG"
+              } >> "$NOTES_FILE"
+            fi
           fi
 
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" release-assets/* --clobber
-            gh release edit "$TAG" --notes-file "$NOTES_FILE"
+            gh release edit "$TAG" \
+              --title "$RELEASE_TITLE" \
+              --notes-file "$NOTES_FILE"
           else
             gh release create "$TAG" release-assets/* \
-              --title "DigiLH ${TAG}" \
+              --title "$RELEASE_TITLE" \
               --notes-file "$NOTES_FILE"
           fi

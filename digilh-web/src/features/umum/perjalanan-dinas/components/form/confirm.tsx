@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
+import { QUERY_KEYS as PENOMORAN_QUERY_KEYS } from '@/features/umum/penomoran/constants';
 import { CheckboxField } from '@/shared/components/field/checkbox';
 import { LoadingOverlay } from '@/shared/components/ui/loading';
 import { Button } from '@/shared/components/ui/shadcn/button';
@@ -73,7 +74,16 @@ export const ConfirmForm = ({ data, action, onClose }: ConfirmFormProps) => {
 			: data.withSpd === 1 && data.spdStatus === STATUS.REGISTERED
 	);
 
-	const refetchData = () => invalidateQueries(QUERY_KEYS.all, { removeQuery: data.id });
+	const refetchData = () => {
+		const tasks: Promise<unknown>[] = [invalidateQueries(QUERY_KEYS.all, { removeQuery: data.id })];
+		if (action === 'register' || action === 'unregister') {
+			tasks.push(
+				invalidateQueries(PENOMORAN_QUERY_KEYS.all, { isIntercept: false }),
+				invalidateQueries(QUERY_KEYS.registered(), { isIntercept: false })
+			);
+		}
+		return Promise.all(tasks);
+	};
 	const config = actionConfigs[action];
 	const warningActionMessage = warningMessages[action] || '';
 

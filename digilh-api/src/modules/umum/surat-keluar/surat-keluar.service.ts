@@ -1,6 +1,6 @@
 import { STATUS } from '@core/constants/status';
-import db from '@core/lib/db';
-import { resolveOrThrow, unprocessableEntity, validateOrThrow } from '@core/utils/error';
+import db, { type DbTransaction } from '@core/lib/db';
+import { resolveOrThrow, unprocessableEntity } from '@core/utils/error';
 import {
 	decrementPenomoranNomorUrut,
 	findPenomoranByIdForUpdate,
@@ -31,6 +31,27 @@ import {
 } from './surat-keluar.repository';
 
 export type GetSuratKeluarListOptions = FindManySuratKeluarOptions & { page?: number };
+
+const throwSuratKeluarGuardError = async (params: {
+	id: string;
+	verb: 'ubah' | 'hapus' | 'register' | 'batalkan nomor';
+	pastVerb?: 'diubah' | 'dihapus';
+	client?: typeof db | DbTransaction;
+}) => {
+	const { id, verb, pastVerb, client = db } = params;
+	return resolveOrThrow(() => findSuratKeluarById({ id, client }), {
+		id,
+		dataName: 'Surat Keluar',
+		shouldError: (d) =>
+			Boolean(d.suratPengantar) || (pastVerb !== undefined && d.status >= STATUS.REGISTERED),
+		errorCode: (d) => (d.suratPengantar ? 'MANAGED_BY_SURAT_PENGANTAR' : 'DATA_LOCKED'),
+		errorMessage: (d) =>
+			d.suratPengantar
+				? `Data ini merupakan Surat Pengantar. Silakan ${verb} melalui modul Surat Pengantar.`
+				: `Data tidak dapat ${pastVerb} karena sudah diregister.`,
+		errorStatusCode: 422
+	});
+};
 
 export const getSuratKeluarList = async (options: GetSuratKeluarListOptions) => {
 	const { page = 1, limit = 10, ...findOptions } = options;
@@ -98,24 +119,14 @@ export const modifySuratKeluar = async (
 
 	if (result) return result;
 
-	return validateOrThrow(() => findSuratKeluarById({ id }), {
-		id,
-		dataName: 'Surat Keluar',
-		shouldLock: (check) => !!check && check.status >= STATUS.REGISTERED,
-		lockedMessage: 'Data tidak dapat diubah karena sudah diregister.'
-	});
+	return throwSuratKeluarGuardError({ id, verb: 'ubah', pastVerb: 'diubah' });
 };
 
 export const removeSuratKeluar = async (id: string) => {
 	const result = await deleteSuratKeluar({ id, query: { lt: { status: STATUS.REGISTERED } } });
 	if (result) return { deleted: true };
 
-	return validateOrThrow(() => findSuratKeluarById({ id }), {
-		id,
-		dataName: 'Surat Keluar',
-		shouldLock: (check) => !!check && check.status >= STATUS.REGISTERED,
-		lockedMessage: 'Data tidak dapat dihapus karena sudah diregister.'
-	});
+	return throwSuratKeluarGuardError({ id, verb: 'hapus', pastVerb: 'dihapus' });
 };
 
 export const assignSuratKeluarRegisterNumber = async (id: string, userId: string) => {
@@ -169,10 +180,10 @@ export const assignSuratKeluarRegisterNumber = async (id: string, userId: string
 			tanggal: registerDate
 		};
 
-		return resolveOrThrow(() => updateSuratKeluar({ id, data: updateData, client: tx }), {
-			id,
-			dataName: 'Surat Keluar'
-		});
+		const updated = await updateSuratKeluar({ id, data: updateData, client: tx });
+		if (updated) return updated;
+
+		return throwSuratKeluarGuardError({ id, verb: 'register', client: tx });
 	});
 };
 
@@ -204,10 +215,10 @@ export const revokeSuratKeluarRegisterNumber = async (id: string, userId: string
 			updatedBy: userId
 		};
 
-		await resolveOrThrow(() => updateSuratKeluar({ id, data: updateData, client: tx }), {
-			id,
-			dataName: 'Surat Keluar'
-		});
+		const updated = await updateSuratKeluar({ id, data: updateData, client: tx });
+		if (!updated) {
+			return throwSuratKeluarGuardError({ id, verb: 'batalkan nomor', client: tx });
+		}
 
 		const latestSurat = await findLatestSuratKeluarByPenomoran({
 			penomoranId: current.penomoranId,

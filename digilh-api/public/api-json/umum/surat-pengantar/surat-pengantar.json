@@ -1,0 +1,1011 @@
+{
+	"components": {
+		"schemas": {
+			"ErrorResponse": {
+				"properties": { "error": { "type": "string" }, "message": { "type": "string" } },
+				"required": ["error", "message"],
+				"type": "object"
+			},
+			"Meta": {
+				"properties": {
+					"currentPage": { "type": "integer" },
+					"limit": { "type": "integer" },
+					"nextPage": { "type": ["integer", "null"] },
+					"prevPage": { "type": ["integer", "null"] },
+					"total": { "type": "integer" },
+					"totalPages": { "type": "integer" }
+				},
+				"required": ["total", "totalPages", "currentPage", "nextPage", "prevPage", "limit"],
+				"type": "object"
+			},
+			"SuratPengantarAgendaItem": {
+				"properties": {
+					"id": { "format": "uuid", "type": "string" },
+					"jumlahItem": { "type": "integer" },
+					"namaJenisNaskah": { "type": ["string", "null"] },
+					"namaPenerima": { "type": ["string", "null"] },
+					"namaPenomoran": { "type": "string" },
+					"namaTtd": { "type": "string" },
+					"nomor": { "type": "string" },
+					"nomorBerkas": { "type": "integer" },
+					"nomorPetunjuk": { "type": ["string", "null"] },
+					"nomorUrut": { "type": "integer" },
+					"noUrut": { "type": "integer" },
+					"penomoranId": { "format": "uuid", "type": "string" },
+					"perihal": { "type": "string" },
+					"sifat": { "type": "string" },
+					"suratKeluarId": { "format": "uuid", "type": "string" },
+					"tanggal": { "format": "date", "type": "string" },
+					"tanggalTerima": { "format": "date", "type": ["string", "null"] },
+					"tempatTujuan": { "type": ["string", "null"] },
+					"tujuan": { "items": { "type": "string" }, "type": "array" }
+				},
+				"required": [
+					"id",
+					"suratKeluarId",
+					"nomorUrut",
+					"noUrut",
+					"nomorBerkas",
+					"nomorPetunjuk",
+					"nomor",
+					"tanggal",
+					"tujuan",
+					"tempatTujuan",
+					"perihal",
+					"sifat",
+					"namaTtd",
+					"tanggalTerima",
+					"namaPenerima",
+					"jumlahItem",
+					"penomoranId",
+					"namaPenomoran",
+					"namaJenisNaskah"
+				],
+				"type": "object"
+			},
+			"SuratPengantarDetail": {
+				"allOf": [
+					{ "$ref": "#/components/schemas/SuratPengantarRow" },
+					{
+						"properties": {
+							"createdByUser": { "$ref": "#/components/schemas/UserBasic" },
+							"items": { "items": { "$ref": "#/components/schemas/SuratPengantarItem" }, "type": "array" },
+							"klasifikasi": {
+								"properties": {
+									"id": { "format": "uuid", "type": "string" },
+									"kode": { "type": "string" },
+									"nama": { "type": "string" }
+								},
+								"required": ["id", "kode", "nama"],
+								"type": ["object", "null"]
+							},
+							"kopSurat": { "type": ["object", "null"] },
+							"pegawaiTtd": {
+								"properties": {
+									"id": { "format": "uuid", "type": "string" },
+									"jabatan": { "type": ["string", "null"] },
+									"kodePangkatGolongan": { "type": ["string", "null"] },
+									"nama": { "type": "string" },
+									"nip": { "type": ["string", "null"] }
+								},
+								"required": ["id", "nama"],
+								"type": ["object", "null"]
+							},
+							"penomoran": {
+								"properties": {
+									"deskripsi": { "type": ["string", "null"] },
+									"id": { "format": "uuid", "type": "string" },
+									"jenisNaskah": {
+										"properties": {
+											"id": { "format": "uuid", "type": "string" },
+											"kode": { "type": ["string", "null"] },
+											"nama": { "type": "string" }
+										},
+										"required": ["id", "nama"],
+										"type": ["object", "null"]
+									},
+									"jenisNaskahId": { "format": "uuid", "type": "string" },
+									"kategori": { "type": "string" },
+									"keterangan": { "type": ["string", "null"] },
+									"kode": { "type": ["string", "null"] },
+									"kodeSkpd": { "type": ["string", "null"] },
+									"nama": { "type": "string" },
+									"nomorUrut": { "type": "integer" },
+									"skpdId": { "format": "uuid", "type": "string" },
+									"status": { "type": "integer" },
+									"template": { "type": ["string", "null"] },
+									"updatedBy": { "format": "uuid", "type": "string" }
+								},
+								"required": ["id", "status", "nama", "kategori", "nomorUrut", "skpdId", "jenisNaskahId"],
+								"type": ["object", "null"]
+							},
+							"skpd": {
+								"properties": {
+									"createdBy": { "format": "uuid", "type": "string" },
+									"id": { "format": "uuid", "type": "string" },
+									"isDefault": { "type": "integer" },
+									"kode": { "type": "string" },
+									"nama": { "type": "string" },
+									"singkatan": { "type": ["string", "null"] },
+									"skpdId": { "format": "uuid", "type": ["string", "null"] },
+									"status": { "type": "integer" }
+								},
+								"required": ["id", "kode", "nama", "status", "isDefault", "createdBy"],
+								"type": ["object", "null"]
+							},
+							"updatedByUser": { "$ref": "#/components/schemas/UserBasic" }
+						},
+						"required": ["items", "createdByUser", "updatedByUser"],
+						"type": "object"
+					}
+				]
+			},
+			"SuratPengantarInput": {
+				"additionalProperties": false,
+				"properties": {
+					"isiRingkas": { "maxLength": 511, "minLength": 1, "type": ["string", "null"] },
+					"items": {
+						"items": { "$ref": "#/components/schemas/SuratPengantarItemInput" },
+						"minItems": 1,
+						"type": "array"
+					},
+					"jabatanTtd": { "maxLength": 255, "minLength": 1, "type": ["string", "null"] },
+					"keterangan": { "maxLength": 255, "minLength": 1, "type": ["string", "null"] },
+					"klasifikasiId": { "format": "uuid", "type": "string" },
+					"kopSuratId": { "format": "uuid", "type": ["string", "null"] },
+					"namaSkpd": { "maxLength": 255, "minLength": 1, "type": "string" },
+					"namaTtd": { "maxLength": 127, "minLength": 1, "type": ["string", "null"] },
+					"nipTtd": { "maxLength": 31, "minLength": 1, "type": ["string", "null"] },
+					"noTemplate": { "maxLength": 127, "minLength": 1, "type": ["string", "null"] },
+					"pangkatTtd": { "maxLength": 127, "minLength": 1, "type": ["string", "null"] },
+					"pegawaiTtdId": { "format": "uuid", "type": ["string", "null"] },
+					"penomoranId": { "format": "uuid", "type": "string" },
+					"perihal": { "maxLength": 511, "minLength": 1, "type": ["string", "null"] },
+					"sifat": { "maxLength": 63, "minLength": 1, "type": "string" },
+					"skpdId": { "format": "uuid", "type": "string" },
+					"tanggal": { "format": "date", "type": "string" },
+					"tembusan": {
+						"items": { "maxLength": 511, "minLength": 1, "type": "string" },
+						"type": "array"
+					},
+					"tempatTtd": { "maxLength": 127, "minLength": 1, "type": "string" },
+					"tempatTujuan": { "maxLength": 255, "minLength": 1, "type": ["string", "null"] },
+					"tujuan": {
+						"items": { "maxLength": 511, "minLength": 1, "type": "string" },
+						"minItems": 1,
+						"type": "array"
+					}
+				},
+				"required": [
+					"skpdId",
+					"namaSkpd",
+					"penomoranId",
+					"klasifikasiId",
+					"tanggal",
+					"sifat",
+					"tujuan",
+					"tempatTtd",
+					"items"
+				],
+				"type": "object"
+			},
+			"SuratPengantarItem": {
+				"properties": {
+					"banyaknya": { "type": "string" },
+					"id": { "format": "uuid", "type": "string" },
+					"keterangan": { "type": ["string", "null"] },
+					"nomorUrut": { "type": "integer" },
+					"suratPengantarId": { "format": "uuid", "type": "string" },
+					"uraian": { "type": "string" }
+				},
+				"required": ["id", "suratPengantarId", "nomorUrut", "uraian", "banyaknya", "keterangan"],
+				"type": "object"
+			},
+			"SuratPengantarItemInput": {
+				"additionalProperties": false,
+				"properties": {
+					"banyaknya": { "maxLength": 127, "minLength": 1, "type": "string" },
+					"keterangan": { "maxLength": 511, "minLength": 1, "type": ["string", "null"] },
+					"nomorUrut": { "minimum": 1, "type": "integer" },
+					"uraian": { "maxLength": 511, "minLength": 1, "type": "string" }
+				},
+				"required": ["uraian", "banyaknya"],
+				"type": "object"
+			},
+			"SuratPengantarList": {
+				"properties": {
+					"createdBy": { "format": "uuid", "type": "string" },
+					"id": { "format": "uuid", "type": "string" },
+					"jumlahItem": { "type": "integer" },
+					"namaPenerima": { "type": ["string", "null"] },
+					"namaSkpd": { "type": "string" },
+					"namaTtd": { "type": "string" },
+					"noTemplate": { "type": ["string", "null"] },
+					"noUrut": { "type": "integer" },
+					"penomoranId": { "format": "uuid", "type": "string" },
+					"perihal": { "type": "string" },
+					"sifat": { "type": "string" },
+					"skpdId": { "format": "uuid", "type": "string" },
+					"status": { "type": "integer" },
+					"suratKeluarId": { "format": "uuid", "type": ["string", "null"] },
+					"tahun": { "type": "integer" },
+					"tanggal": { "format": "date", "type": "string" },
+					"tanggalTerima": { "format": "date", "type": ["string", "null"] },
+					"tempatTujuan": { "type": ["string", "null"] },
+					"tujuan": { "items": { "type": "string" }, "type": "array" }
+				},
+				"required": [
+					"id",
+					"suratKeluarId",
+					"skpdId",
+					"namaSkpd",
+					"penomoranId",
+					"tahun",
+					"tanggal",
+					"noTemplate",
+					"noUrut",
+					"sifat",
+					"tujuan",
+					"tempatTujuan",
+					"perihal",
+					"namaTtd",
+					"tanggalTerima",
+					"namaPenerima",
+					"jumlahItem",
+					"status",
+					"createdBy"
+				],
+				"type": "object"
+			},
+			"SuratPengantarRow": {
+				"properties": {
+					"catatanTerima": { "type": ["string", "null"] },
+					"createdAt": { "format": "date-time", "type": "string" },
+					"createdBy": { "format": "uuid", "type": "string" },
+					"id": { "format": "uuid", "type": "string" },
+					"isiRingkas": { "type": "string" },
+					"jabatanPenerima": { "type": ["string", "null"] },
+					"jabatanTtd": { "type": ["string", "null"] },
+					"keterangan": { "type": ["string", "null"] },
+					"klasifikasiId": { "format": "uuid", "type": "string" },
+					"kontakPenerima": { "type": ["string", "null"] },
+					"kopSuratId": { "format": "uuid", "type": ["string", "null"] },
+					"namaPenerima": { "type": ["string", "null"] },
+					"namaSkpd": { "type": "string" },
+					"namaTtd": { "type": "string" },
+					"nipPenerima": { "type": ["string", "null"] },
+					"nipTtd": { "type": ["string", "null"] },
+					"noTemplate": { "type": ["string", "null"] },
+					"noUrut": { "type": "integer" },
+					"pangkatTtd": { "type": ["string", "null"] },
+					"pegawaiTtdId": { "format": "uuid", "type": ["string", "null"] },
+					"penomoranId": { "format": "uuid", "type": "string" },
+					"perihal": { "type": "string" },
+					"sifat": { "type": "string" },
+					"skpdId": { "format": "uuid", "type": "string" },
+					"status": { "type": "integer" },
+					"suratKeluarId": { "format": "uuid", "type": ["string", "null"] },
+					"tahun": { "type": "integer" },
+					"tanggal": { "format": "date", "type": "string" },
+					"tanggalTerima": { "format": "date", "type": ["string", "null"] },
+					"tembusan": { "items": { "type": "string" }, "type": "array" },
+					"tempatTtd": { "type": "string" },
+					"tempatTujuan": { "type": ["string", "null"] },
+					"tujuan": { "items": { "type": "string" }, "type": "array" },
+					"updatedAt": { "format": "date-time", "type": "string" },
+					"updatedBy": { "format": "uuid", "type": "string" }
+				},
+				"required": [
+					"id",
+					"suratKeluarId",
+					"skpdId",
+					"namaSkpd",
+					"penomoranId",
+					"klasifikasiId",
+					"kopSuratId",
+					"tahun",
+					"tanggal",
+					"noTemplate",
+					"noUrut",
+					"sifat",
+					"tujuan",
+					"tempatTujuan",
+					"tembusan",
+					"perihal",
+					"isiRingkas",
+					"keterangan",
+					"pegawaiTtdId",
+					"namaTtd",
+					"jabatanTtd",
+					"pangkatTtd",
+					"nipTtd",
+					"tempatTtd",
+					"tanggalTerima",
+					"namaPenerima",
+					"jabatanPenerima",
+					"nipPenerima",
+					"kontakPenerima",
+					"catatanTerima",
+					"status",
+					"createdBy",
+					"updatedBy",
+					"createdAt",
+					"updatedAt"
+				],
+				"type": "object"
+			},
+			"SuratPengantarTerimaInput": {
+				"additionalProperties": false,
+				"properties": {
+					"catatanTerima": { "maxLength": 511, "minLength": 1, "type": ["string", "null"] },
+					"jabatanPenerima": { "maxLength": 255, "minLength": 1, "type": ["string", "null"] },
+					"kontakPenerima": { "maxLength": 63, "minLength": 1, "type": ["string", "null"] },
+					"namaPenerima": { "maxLength": 127, "minLength": 1, "type": "string" },
+					"nipPenerima": { "maxLength": 31, "minLength": 1, "type": ["string", "null"] },
+					"tanggalTerima": { "format": "date", "type": "string" }
+				},
+				"required": ["tanggalTerima", "namaPenerima"],
+				"type": "object"
+			},
+			"UserBasic": {
+				"properties": { "name": { "type": "string" }, "username": { "type": ["string", "null"] } },
+				"required": ["name", "username"],
+				"type": "object"
+			}
+		},
+		"securitySchemes": { "bearerAuth": { "bearerFormat": "JWT", "scheme": "bearer", "type": "http" } }
+	},
+	"info": {
+		"description": "Referensi API untuk Fitur Umum Surat Pengantar (terintegrasi dengan Surat Keluar dan menggunakan penomoran SURAT-KELUAR) sesuai Permendagri Nomor 1 Tahun 2023",
+		"title": "Umum Surat Pengantar API",
+		"version": "1.0.0"
+	},
+	"openapi": "3.1.0",
+	"paths": {
+		"/umum/surat/pengantar": {
+			"get": {
+				"parameters": [
+					{ "in": "query", "name": "page", "schema": { "type": "integer" } },
+					{ "in": "query", "name": "limit", "schema": { "type": "integer" } },
+					{ "in": "query", "name": "search", "schema": { "type": "string" } },
+					{
+						"in": "query",
+						"name": "status",
+						"schema": {
+							"oneOf": [{ "type": "integer" }, { "items": { "type": "integer" }, "type": "array" }]
+						}
+					},
+					{
+						"in": "query",
+						"name": "skpdId",
+						"schema": {
+							"oneOf": [
+								{ "format": "uuid", "type": "string" },
+								{ "items": { "format": "uuid", "type": "string" }, "type": "array" }
+							]
+						}
+					},
+					{
+						"in": "query",
+						"name": "penomoranId",
+						"schema": {
+							"oneOf": [
+								{ "format": "uuid", "type": "string" },
+								{ "items": { "format": "uuid", "type": "string" }, "type": "array" }
+							]
+						}
+					},
+					{ "in": "query", "name": "sifat", "schema": { "type": "string" } },
+					{ "in": "query", "name": "tahun", "schema": { "type": "integer" } },
+					{ "in": "query", "name": "tanggalMulai", "schema": { "format": "date", "type": "string" } },
+					{ "in": "query", "name": "tanggalAkhir", "schema": { "format": "date", "type": "string" } },
+					{
+						"in": "query",
+						"name": "sort",
+						"schema": {
+							"oneOf": [{ "type": "string" }, { "items": { "type": "string" }, "type": "array" }]
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"items": {
+											"items": { "$ref": "#/components/schemas/SuratPengantarList" },
+											"type": "array"
+										},
+										"meta": { "$ref": "#/components/schemas/Meta" }
+									},
+									"required": ["items", "meta"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "Paginated list of Surat Pengantar"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "List Surat Pengantar",
+				"tags": ["Umum Surat Pengantar"]
+			},
+			"post": {
+				"requestBody": {
+					"content": {
+						"application/json": { "schema": { "$ref": "#/components/schemas/SuratPengantarInput" } }
+					},
+					"required": true
+				},
+				"responses": {
+					"201": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/SuratPengantarDetail" } }
+						},
+						"description": "Surat Pengantar created"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Data not found"
+					},
+					"422": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Business rule validation error"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Create Surat Pengantar",
+				"tags": ["Umum Surat Pengantar"]
+			}
+		},
+		"/umum/surat/pengantar/{id}": {
+			"delete": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": { "deleted": { "type": "boolean" } },
+									"required": ["deleted"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "Surat Pengantar deleted"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Surat Pengantar not found"
+					},
+					"422": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Data locked"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Delete Surat Pengantar",
+				"tags": ["Umum Surat Pengantar"]
+			},
+			"get": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/SuratPengantarDetail" } }
+						},
+						"description": "Surat Pengantar detail"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Surat Pengantar not found"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Get Surat Pengantar",
+				"tags": ["Umum Surat Pengantar"]
+			},
+			"patch": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"additionalProperties": false,
+								"minProperties": 1,
+								"properties": {
+									"isiRingkas": { "maxLength": 511, "minLength": 1, "type": ["string", "null"] },
+									"items": {
+										"items": { "$ref": "#/components/schemas/SuratPengantarItemInput" },
+										"minItems": 1,
+										"type": "array"
+									},
+									"jabatanTtd": { "maxLength": 255, "minLength": 1, "type": ["string", "null"] },
+									"keterangan": { "maxLength": 255, "minLength": 1, "type": ["string", "null"] },
+									"klasifikasiId": { "format": "uuid", "type": "string" },
+									"kopSuratId": { "format": "uuid", "type": ["string", "null"] },
+									"namaSkpd": { "maxLength": 255, "minLength": 1, "type": "string" },
+									"namaTtd": { "maxLength": 127, "minLength": 1, "type": ["string", "null"] },
+									"nipTtd": { "maxLength": 31, "minLength": 1, "type": ["string", "null"] },
+									"noTemplate": { "maxLength": 127, "minLength": 1, "type": ["string", "null"] },
+									"pangkatTtd": { "maxLength": 127, "minLength": 1, "type": ["string", "null"] },
+									"pegawaiTtdId": { "format": "uuid", "type": ["string", "null"] },
+									"penomoranId": { "format": "uuid", "type": "string" },
+									"perihal": { "maxLength": 511, "minLength": 1, "type": ["string", "null"] },
+									"sifat": { "maxLength": 63, "minLength": 1, "type": "string" },
+									"skpdId": { "format": "uuid", "type": "string" },
+									"tanggal": { "format": "date", "type": "string" },
+									"tembusan": {
+										"items": { "maxLength": 511, "minLength": 1, "type": "string" },
+										"type": "array"
+									},
+									"tempatTtd": { "maxLength": 127, "minLength": 1, "type": "string" },
+									"tempatTujuan": { "maxLength": 255, "minLength": 1, "type": ["string", "null"] },
+									"tujuan": {
+										"items": { "maxLength": 511, "minLength": 1, "type": "string" },
+										"minItems": 1,
+										"type": "array"
+									}
+								},
+								"type": "object"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/SuratPengantarDetail" } }
+						},
+						"description": "Surat Pengantar updated"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Surat Pengantar not found"
+					},
+					"422": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Business rule validation error"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Update Surat Pengantar",
+				"tags": ["Umum Surat Pengantar"]
+			}
+		},
+		"/umum/surat/pengantar/{id}/register-number": {
+			"delete": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/SuratPengantarDetail" } }
+						},
+						"description": "Number revoked successfully"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Data not found"
+					},
+					"422": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Business rule validation error"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Revoke Surat Pengantar Number via Surat Keluar",
+				"tags": ["Umum Surat Pengantar"]
+			},
+			"post": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/SuratPengantarDetail" } }
+						},
+						"description": "Number registered successfully"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Data not found"
+					},
+					"422": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Business rule validation error"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Register Surat Pengantar Number via Surat Keluar",
+				"tags": ["Umum Surat Pengantar"]
+			}
+		},
+		"/umum/surat/pengantar/{id}/terima": {
+			"patch": {
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": { "schema": { "$ref": "#/components/schemas/SuratPengantarTerimaInput" } }
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/SuratPengantarDetail" } }
+						},
+						"description": "Tanda terima recorded successfully"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Surat Pengantar not found"
+					},
+					"422": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Business rule validation error"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Record Tanda Terima Surat Pengantar",
+				"tags": ["Umum Surat Pengantar"]
+			}
+		},
+		"/umum/surat/pengantar/agenda": {
+			"get": {
+				"parameters": [
+					{
+						"in": "query",
+						"name": "skpdId",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					},
+					{ "in": "query", "name": "tahun", "schema": { "type": "integer" } },
+					{
+						"in": "query",
+						"name": "penomoranId",
+						"schema": {
+							"oneOf": [
+								{ "format": "uuid", "type": "string" },
+								{ "items": { "format": "uuid", "type": "string" }, "type": "array" }
+							]
+						}
+					},
+					{ "in": "query", "name": "tanggalMulai", "schema": { "format": "date", "type": "string" } },
+					{ "in": "query", "name": "tanggalAkhir", "schema": { "format": "date", "type": "string" } }
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"items": {
+											"items": { "$ref": "#/components/schemas/SuratPengantarAgendaItem" },
+											"type": "array"
+										}
+									},
+									"required": ["items"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "Agenda Surat Pengantar list"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Agenda Surat Pengantar",
+				"tags": ["Umum Surat Pengantar"]
+			}
+		},
+		"/umum/surat/pengantar/count": {
+			"get": {
+				"parameters": [
+					{ "in": "query", "name": "search", "schema": { "type": "string" } },
+					{
+						"in": "query",
+						"name": "status",
+						"schema": {
+							"oneOf": [{ "type": "integer" }, { "items": { "type": "integer" }, "type": "array" }]
+						}
+					},
+					{
+						"in": "query",
+						"name": "skpdId",
+						"schema": {
+							"oneOf": [
+								{ "format": "uuid", "type": "string" },
+								{ "items": { "format": "uuid", "type": "string" }, "type": "array" }
+							]
+						}
+					},
+					{
+						"in": "query",
+						"name": "penomoranId",
+						"schema": {
+							"oneOf": [
+								{ "format": "uuid", "type": "string" },
+								{ "items": { "format": "uuid", "type": "string" }, "type": "array" }
+							]
+						}
+					},
+					{ "in": "query", "name": "sifat", "schema": { "type": "string" } },
+					{ "in": "query", "name": "tahun", "schema": { "type": "integer" } },
+					{ "in": "query", "name": "tanggalMulai", "schema": { "format": "date", "type": "string" } },
+					{ "in": "query", "name": "tanggalAkhir", "schema": { "format": "date", "type": "string" } }
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": { "count": { "type": "integer" } },
+									"required": ["count"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "Total number of Surat Pengantar"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Count Surat Pengantar",
+				"tags": ["Umum Surat Pengantar"]
+			}
+		}
+	},
+	"tags": [
+		{
+			"description": "Endpoints untuk manajemen Surat Pengantar sebagai Surat Keluar, tanda terima, dan buku agenda",
+			"name": "Umum Surat Pengantar"
+		}
+	]
+}

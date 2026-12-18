@@ -68,7 +68,8 @@ Mengelola master kepegawaian, klasifikasi naskah dinas, kop surat multi-SKPD, pe
 | Surat Keluar (Registrasi, Arsip, Pembatalan) & Buku Agenda Ekspor Excel | ✅ | ✅ | Mendukung tab Surat Keluar, SK, Perjalanan Dinas, dan LHU |
 | Surat Masuk & Cetak Lembar Disposisi | ✅ | ✅ | Alur status `DRAFT` → `LOCKED` dengan nomor agenda otomatis |
 | SPT & SPD Perjalanan Dinas, Generator `.docx` & Rekapitulasi Excel | ✅ | ✅ | Pembuatan ST SRIKANDI, Laporan PD (termasuk bantuan narasi AI), & rekap |
-| Kwitansi Perjalanan Dinas, Cetak Tanda Terima Surat & Surat Pengantar | 📅 | 📅 | Direncanakan untuk pengembangan lanjutan |
+| Kwitansi Perjalanan Dinas & Cetak Tanda Terima Surat | 📅 | 📅 | Direncanakan untuk pengembangan lanjutan |
+| Surat Pengantar (Permendagri No. 1 Tahun 2023), Tanda Terima & Buku Agenda | ✅ | ✅ | Bagian dari Surat Keluar (penomoran `SURAT-KELUAR`), cetak A4 Arial 12 pt & ekspor Excel |
 
 ### 3. Presensi & Geofencing Pegawai
 Mendukung presensi harian berbasis lokasi GPS (geofencing), deteksi wajah saat selfie, pencegahan manipulasi jam perangkat, pengajuan izin/cuti, serta sinkronisasi offline di aplikasi Android.

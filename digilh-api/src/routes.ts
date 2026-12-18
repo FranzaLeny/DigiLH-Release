@@ -47,6 +47,7 @@ import { presensiRoutes } from '@modules/umum/presensi/presensi.route';
 import { skpdRoutes } from '@modules/umum/skpd/skpd.route';
 import { suratKeluarRoutes } from '@modules/umum/surat-keluar/surat-keluar.route';
 import { suratMasukRoutes } from '@modules/umum/surat-masuk/surat-masuk.route';
+import { suratPengantarRoutes } from '@modules/umum/surat-pengantar/surat-pengantar.route';
 
 config(id());
 
@@ -81,6 +82,7 @@ app.route('/umum/penomoran', penomoranRoutes);
 app.route('/umum/surat/klasifikasi', suratKlasifikasiRoutes);
 app.route('/umum/surat/keluar', suratKeluarRoutes);
 app.route('/umum/surat/masuk', suratMasukRoutes);
+app.route('/umum/surat/pengantar', suratPengantarRoutes);
 app.route('/umum/surat/perjalanan-dinas', perjalananDinasRoutes);
 
 app.route('/perencanaan/akun', prncAkunRoutes);

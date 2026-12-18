@@ -170,6 +170,10 @@ export * from './umum/surat-masuk/surat-masuk.schema';
 export * from './umum/surat-masuk/surat-masuk.model';
 export * from './umum/surat-masuk/surat-masuk.relations';
 
+export * from './umum/surat-pengantar/surat-pengantar.schema';
+export * from './umum/surat-pengantar/surat-pengantar.model';
+export * from './umum/surat-pengantar/surat-pengantar.relations';
+
 export * from './umum/perjalanan-dinas/perjalanan-dinas.schema';
 export * from './umum/perjalanan-dinas/perjalanan-dinas.model';
 export * from './umum/perjalanan-dinas/perjalanan-dinas.relations';
