@@ -112,7 +112,12 @@ export const RkaSubGiatListPage = () => {
 					searchParamsKeys={['tahun']}
 				/>
 				{isAdmin && (
-					<SkpdSearchParam clearParams={['page']} defaultValue={pegawai?.skpdId} name='skpdId' />
+					<SkpdSearchParam
+						clearParams={['page']}
+						defaultValue={pegawai?.skpdId}
+						name='skpdId'
+						params={{ usedBy: 'rka-sub-kegiatan' }}
+					/>
 				)}
 			</TableActionSection>
 			<TableSection>

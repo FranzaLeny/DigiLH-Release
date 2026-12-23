@@ -39,6 +39,7 @@ export type SelectStatusProps<Multiple extends boolean | undefined = false> = Om
 	showValue?: boolean;
 	id?: string;
 	isLoading?: boolean;
+	className?: string;
 };
 
 export const SelectStatus = <M extends boolean | undefined = false>(
@@ -55,6 +56,7 @@ export const SelectStatus = <M extends boolean | undefined = false>(
 		showValue = true,
 		id,
 		isLoading,
+		className,
 		...rest
 	} = props;
 	const placeholder = _placeholder || `Pilih ${label}...`;
@@ -66,7 +68,13 @@ export const SelectStatus = <M extends boolean | undefined = false>(
 			{...rest}
 			itemToStringLabel={(item) => STATUS_LABEL[item] ?? ''}
 		>
-			<SelectTrigger aria-invalid={invalid} id={id} isLoading={isLoading} onBlur={onBlur}>
+			<SelectTrigger
+				aria-invalid={invalid}
+				className={className}
+				id={id}
+				isLoading={isLoading}
+				onBlur={onBlur}
+			>
 				{showValue ? (
 					<SelectValue aria-invalid={invalid} onBlur={onBlur} placeholder={placeholder} />
 				) : (

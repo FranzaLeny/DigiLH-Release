@@ -9,8 +9,9 @@ const app = new Hono();
 
 app.use('*', appCors);
 app.use(globalRateLimiter);
-app.use(logger());
-
+if (process.env.NODE_ENV !== 'test') {
+	app.use(logger());
+}
 app.route('/', routes);
 
 export default app;

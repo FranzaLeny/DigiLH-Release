@@ -10,6 +10,7 @@ import { StatusBadge } from '@/shared/components/ui/status';
 import { STATUS } from '@/shared/constants/status';
 import { cn } from '@/shared/utils/css';
 import { formatDate } from '@/shared/utils/date';
+import { normalizePerjalananDinasStatus } from '../../constants';
 
 const getStatusTextClass = (status?: number | null) => {
 	switch (status) {
@@ -48,7 +49,10 @@ export const TanggalList = ({
 	return (
 		<HoverCard>
 			<HoverCardTrigger
-				className={cn('flex items-center gap-1 font-mono', getStatusTextClass(status))}
+				className={cn(
+					'flex items-center gap-1 font-mono',
+					getStatusTextClass(normalizePerjalananDinasStatus(status))
+				)}
 				closeDelay={100}
 				delay={10}
 				render={<Link href={`${pathname}/${perjalananDinasId}/view`} />}

@@ -79,6 +79,7 @@ export const RakLaporanPage = () => {
 						className='min-w-48 flex-1'
 						disabled={!jadwalId}
 						onChange={handleSkpdChange}
+						params={{ usedBy: 'rak' }}
 						value={skpdId ?? null}
 					/>
 					<div className='ml-auto'>

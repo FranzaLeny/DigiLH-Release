@@ -6,7 +6,6 @@ import { type Control, useFieldArray, useFormState } from 'react-hook-form';
 import { DasarTujuanModal } from '@/features/umum/perjalanan-dinas/components/form/modals';
 import { SortableTable } from '@/features/umum/perjalanan-dinas/components/form/sortable';
 import { FormTagsField } from '@/shared/components/field/tags';
-import { FormTextField } from '@/shared/components/field/text';
 import { FormTextareaField } from '@/shared/components/field/textarea';
 import { Button } from '@/shared/components/ui/shadcn/button';
 import { TableCell } from '@/shared/components/ui/shadcn/table';
@@ -28,14 +27,14 @@ export const TabSubstansi = ({ control }: TabSubstansiProps) => {
 	return (
 		<TabsContent className='card @container m-0 space-y-6' value='substansi'>
 			<div className='form-content border-b pb-4'>
-				<FormTextField
+				<FormTextareaField
 					className='w-full'
 					control={control}
 					fieldName='perihal'
 					label='Perihal Nota Dinas'
 					placeholder='Otomatis dari maksud perjalanan dinas bila dikosongkan'
 				/>
-				<FormTextField
+				<FormTextareaField
 					className='w-full'
 					control={control}
 					fieldName='isiRingkas'

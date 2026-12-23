@@ -397,15 +397,7 @@ export const AgendaReportPage = () => {
 			<section>
 				<div className='bg-card mb-6 space-y-4 rounded-md p-5 shadow-sm print:hidden'>
 					<div className='flex flex-wrap items-center justify-between gap-4 border-b pb-4'>
-						<div className='grow items-center gap-2 overflow-hidden md:min-w-sm'>
-							<div className='flex max-w-full items-center gap-1.5'>
-								<BookOpenIcon className='text-primary size-5' />
-								<h1 className='text-foreground truncate text-lg font-bold whitespace-nowrap'>
-									{activeTabMeta?.title || 'Agenda Surat'}
-								</h1>
-							</div>
-						</div>
-						<div className='flex flex-wrap items-center gap-2'>
+						<div className='flex grow items-center gap-3 overflow-hidden md:min-w-sm'>
 							<Button
 								onClick={() => router.push(isSuratMasukTab ? SURAT_MASUK_PATHNAME : SURAT_KELUAR_PATHNAME)}
 								size='sm'
@@ -414,6 +406,14 @@ export const AgendaReportPage = () => {
 								<ArrowLeftIcon className='size-4' />
 								Kembali
 							</Button>
+							<div className='flex max-w-full items-center gap-1.5 overflow-hidden'>
+								<BookOpenIcon className='text-primary size-5 shrink-0' />
+								<h1 className='text-foreground truncate text-lg font-bold whitespace-nowrap'>
+									{activeTabMeta?.title || 'Agenda Surat'}
+								</h1>
+							</div>
+						</div>
+						<div className='flex flex-wrap items-center gap-2'>
 							<Button
 								disabled={!hasAppliedForActiveTab || isFetching || isExporting || activeItemCount === 0}
 								onClick={handleExportExcel}
@@ -447,11 +447,12 @@ export const AgendaReportPage = () => {
 
 					<div className='grid grid-cols-1 items-end gap-4 md:grid-cols-2 lg:grid-cols-4'>
 						{!isLhuTab && (
-							<div>
+							<div className='min-w-0'>
 								<label className='text-muted-foreground block pb-1.5 font-medium' htmlFor='skpdId'>
 									Satuan Kerja (SKPD)
 								</label>
 								<SelectSkpd
+									className='w-full'
 									id='skpdId'
 									multiple={false}
 									onChange={(value) => {
@@ -460,17 +461,25 @@ export const AgendaReportPage = () => {
 											setSelectedPenomoranIds([]);
 										}
 									}}
+									params={{
+										usedBy: isSuratMasukTab
+											? 'surat-masuk'
+											: isPerjadinTab
+												? 'perjalanan-dinas'
+												: 'surat-keluar'
+									}}
 									required
 									value={selectedSkpdId}
 								/>
 							</div>
 						)}
 
-						<div>
+						<div className='min-w-0'>
 							<label className='text-muted-foreground block pb-1.5 font-medium' htmlFor='tahun'>
 								Tahun
 							</label>
 							<SelectTahun
+								className='w-full'
 								id='tahun'
 								onValueChange={(value) => {
 									setSelectedTahun(value || defaultTahun);

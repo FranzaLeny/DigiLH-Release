@@ -116,7 +116,9 @@ export const PresensiReportBulananPage = () => {
 						Rekapitulasi Presensi SKPD
 					</h3>
 					<div className='col-span-2 flex flex-wrap items-center justify-end gap-2'>
-						{isAdmin && <SkpdSearchParam clearParams={['page']} name='skpdId' />}
+						{isAdmin && (
+							<SkpdSearchParam clearParams={['page']} name='skpdId' params={{ usedBy: 'presensi' }} />
+						)}
 
 						<Select
 							items={BULAN_LABELS.map((b, i) => ({ value: String(i + 1), label: b }))}

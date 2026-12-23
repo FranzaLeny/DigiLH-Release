@@ -41,15 +41,15 @@ export const DISABLED_ACTIONS: Partial<Record<number, readonly NotaDinasPdAction
 };
 
 export const TITLES: Record<NotaDinasPdAction | 'confirm', string> = {
-	list: 'Nota Dinas Perjalanan Dinas',
-	view: 'Detail Nota Dinas Perjalanan Dinas',
-	create: 'Buat Nota Dinas Perjalanan Dinas',
-	edit: 'Ubah Draft Nota Dinas Perjalanan Dinas',
-	delete: 'Hapus Draft Nota Dinas Perjalanan Dinas',
+	list: 'Nota Dinas PD',
+	view: 'Detail Nota Dinas PD',
+	create: 'Buat Nota Dinas PD',
+	edit: 'Ubah Draft Nota Dinas PD',
+	delete: 'Hapus Draft Nota Dinas PD',
 	'register-number': 'Registrasi Nomor Nota Dinas',
 	'revoke-register-number': 'Batalkan Nomor Nota Dinas',
 	cetak: 'Unduh Nota Dinas Word',
-	confirm: 'Konfirmasi Nota Dinas Perjalanan Dinas'
+	confirm: 'Konfirmasi Nota Dinas PD'
 };
 
 export const PATHNAME: Route = '/umum/surat/nota-dinas-pd' as Route;

@@ -44,6 +44,20 @@ export type SkpdSipd = {
 	bidurIds: number[];
 };
 
+export type SkpdUsedBy =
+	| 'spj'
+	| 'rak'
+	| 'rka-sub-kegiatan'
+	| 'surat-keluar'
+	| 'surat-masuk'
+	| 'surat-pengantar'
+	| 'perjalanan-dinas'
+	| 'nota-dinas-pd'
+	| 'penomoran'
+	| 'pegawai'
+	| 'presensi'
+	| 'kop-surat';
+
 export type GetSkpdParams = {
 	search?: string;
 	limit?: number;
@@ -51,6 +65,7 @@ export type GetSkpdParams = {
 	status?: number | number[];
 	isSkpd?: number;
 	isSubUnit?: number;
+	usedBy?: SkpdUsedBy | SkpdUsedBy[];
 	sort?: string;
 };
 

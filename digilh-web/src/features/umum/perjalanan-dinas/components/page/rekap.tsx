@@ -169,58 +169,100 @@ export const RekapPerjalananDinasPage = () => {
 			{(isLoading || isFetching) && <Loading className='absolute z-20' />}
 
 			<div className='bg-card mb-2 rounded-lg border p-4 print:hidden'>
-				<div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-5'>
-					<SelectSkpd
-						label='SKPD'
-						multiple={false}
-						onChange={(val) => {
-							setSelectedSkpdId(val);
-							setSelectedPegawaiId(null);
-							setSelectedPegawaiNama(undefined);
-						}}
-						onValueChange={(skpd) => setSelectedSkpdNama(skpd?.nama)}
-						value={selectedSkpdId}
-					/>
-					<SelectTahun
-						label='Tahun'
-						onChange={(val) => {
-							if (typeof val === 'number') setSelectedTahun(val);
-						}}
-						value={selectedTahun}
-					/>
-					<div className='flex flex-col gap-1.5'>
-						<span className='text-sm font-medium'>Rentang Tanggal (Opsional)</span>
+				<div className='grid grid-cols-1 items-end gap-4 md:grid-cols-2 lg:grid-cols-12'>
+					<div className='flex min-w-0 flex-col gap-1.5 lg:col-span-3'>
+						<label className='text-muted-foreground text-sm font-medium' htmlFor='rekap-skpd'>
+							SKPD
+						</label>
+						<SelectSkpd
+							className='w-full'
+							id='rekap-skpd'
+							label='SKPD'
+							multiple={false}
+							onChange={(val) => {
+								setSelectedSkpdId(val);
+								setSelectedPegawaiId(null);
+								setSelectedPegawaiNama(undefined);
+							}}
+							onValueChange={(skpd) => setSelectedSkpdNama(skpd?.nama)}
+							params={{ usedBy: 'perjalanan-dinas' }}
+							value={selectedSkpdId}
+						/>
+					</div>
+					<div className='flex min-w-0 flex-col gap-1.5 lg:col-span-2'>
+						<label className='text-muted-foreground text-sm font-medium' htmlFor='rekap-tahun'>
+							Tahun
+						</label>
+						<SelectTahun
+							className='w-full'
+							id='rekap-tahun'
+							label='Tahun'
+							onChange={(val) => {
+								if (typeof val === 'number') setSelectedTahun(val);
+							}}
+							value={selectedTahun}
+						/>
+					</div>
+					<div className='flex min-w-0 flex-col gap-1.5 lg:col-span-3'>
+						<label className='text-muted-foreground text-sm font-medium' htmlFor='rekap-tanggal'>
+							Rentang Tanggal (Opsional)
+						</label>
 						<DateRangeSelect
+							className='w-full'
+							id='rekap-tanggal'
 							onSelect={(range) => setSelectedRange(range)}
 							placeholder='Semua tanggal'
 							selected={selectedRange}
 						/>
 					</div>
-					<SelectPegawai
-						label='Pegawai (Opsional)'
-						onChange={(val) => setSelectedPegawaiId(val)}
-						onValueChange={(peg) => setSelectedPegawaiNama(peg?.nama)}
-						params={selectedSkpdId ? { skpdId: selectedSkpdId, limit: 100 } : undefined}
-						showClear
-						value={selectedPegawaiId}
-					/>
-					<SelectStatus
-						items={STATUS_PERJALANAN_DINAS}
-						label='Status (Opsional)'
-						onValueChange={(val) => {
-							setSelectedStatus(val);
-						}}
-						placeholder='Semua status'
-						showClear
-						value={selectedStatus}
-					/>
+					<div className='flex min-w-0 flex-col gap-1.5 lg:col-span-2'>
+						<label className='text-muted-foreground text-sm font-medium' htmlFor='rekap-pegawai'>
+							Pegawai (Opsional)
+						</label>
+						<SelectPegawai
+							className='w-full'
+							id='rekap-pegawai'
+							label='Pegawai (Opsional)'
+							onChange={(val) => setSelectedPegawaiId(val)}
+							onValueChange={(peg) => setSelectedPegawaiNama(peg?.nama)}
+							params={selectedSkpdId ? { skpdId: selectedSkpdId, limit: 100 } : undefined}
+							showClear
+							value={selectedPegawaiId}
+						/>
+					</div>
+					<div className='flex min-w-0 flex-col gap-1.5 lg:col-span-2'>
+						<label className='text-muted-foreground text-sm font-medium' htmlFor='rekap-status'>
+							Status (Opsional)
+						</label>
+						<SelectStatus
+							className='w-full'
+							id='rekap-status'
+							items={STATUS_PERJALANAN_DINAS}
+							label='Status (Opsional)'
+							onValueChange={(val) => {
+								setSelectedStatus(val);
+							}}
+							placeholder='Semua status'
+							showClear
+							value={selectedStatus}
+						/>
+					</div>
 				</div>
 
 				<div className='mt-4 flex flex-wrap items-center justify-between gap-2'>
+					<Button onClick={() => router.push(PATHNAME)} type='button' variant='outline'>
+						<ArrowLeftIcon />
+						Kembali
+					</Button>
 					<div className='flex flex-wrap items-center gap-2'>
-						<Button disabled={isFetching} onClick={handleTampilkan} type='button'>
-							<FilterIcon />
-							Tampilkan
+						<Button
+							disabled={!appliedState || items.length === 0 || isFetching || isExporting}
+							onClick={handleExportExcel}
+							type='button'
+							variant='outline'
+						>
+							<FileSpreadsheetIcon />
+							{isExporting ? 'Mengunduh...' : 'Unduh Excel'}
 						</Button>
 						<Button
 							disabled={!appliedState || items.length === 0 || isFetching}
@@ -231,20 +273,11 @@ export const RekapPerjalananDinasPage = () => {
 							<PrinterIcon />
 							Cetak
 						</Button>
-						<Button
-							disabled={!appliedState || items.length === 0 || isFetching || isExporting}
-							onClick={handleExportExcel}
-							type='button'
-							variant='outline'
-						>
-							<FileSpreadsheetIcon />
-							{isExporting ? 'Mengunduh...' : 'Unduh Excel'}
+						<Button disabled={isFetching} onClick={handleTampilkan} type='button'>
+							<FilterIcon />
+							Tampilkan
 						</Button>
 					</div>
-					<Button onClick={() => router.push(PATHNAME)} type='button' variant='ghost'>
-						<ArrowLeftIcon />
-						Kembali
-					</Button>
 				</div>
 			</div>
 

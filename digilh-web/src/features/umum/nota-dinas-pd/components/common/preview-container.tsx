@@ -13,7 +13,6 @@ import {
 	Trash2Icon,
 	Undo2Icon
 } from 'lucide-react';
-import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
@@ -65,7 +64,6 @@ const MARGIN_CONFIG: MarginConfig = { top: 1.5, bottom: 1.5, left: 1.5, right: 1
 type PreviewContainerProps = { data: NotaDinasPdDetail; actions: Set<NotaDinasPdAction> };
 
 export const PreviewContainer = ({ data, actions }: PreviewContainerProps) => {
-	const { back } = useRouter();
 	const isMobile = useIsMobile();
 	const { data: defaultKopSurat } = useGetKopSuratDetail({ id: 'default' });
 	const [tabActive, setTabActive] = useState<'preview' | 'info'>('preview');
@@ -205,7 +203,12 @@ export const PreviewContainer = ({ data, actions }: PreviewContainerProps) => {
 		<>
 			<section className='sticky top-15 left-0 z-10 mx-auto w-full flex-none justify-center backdrop-blur not-md:flex md:w-fit print:hidden'>
 				<div className='flex w-fit flex-wrap items-center justify-center gap-2 rounded-lg border p-1 shadow'>
-					<Button onClick={back} size={isMobile ? 'icon' : 'default'} variant='destructive'>
+					<Button
+						nativeButton={false}
+						render={<Link href={PATHNAME as never} />}
+						size={isMobile ? 'icon' : 'default'}
+						variant='destructive'
+					>
 						<ArrowLeftIcon className='size-4' />
 						<span className='not-md:hidden'>Kembali</span>
 					</Button>

@@ -57,21 +57,14 @@ export const TagsField = ({
 			e.preventDefault();
 			const newValue = [...tags].filter(Boolean);
 			newValue.pop();
-			if (newValue.length === 0) {
-				onValueChange?.(null);
-			} else {
-				onValueChange?.(newValue);
-			}
+			onValueChange?.(newValue);
 		}
 	};
 
 	const handleRemove = (tag: string) => {
 		if (disabled || readOnly) return;
 		const newValue = tags.filter((v: string) => v !== tag);
-		if (newValue.length === 0) {
-		} else {
-			onValueChange?.(newValue);
-		}
+		onValueChange?.(newValue);
 	};
 
 	return (

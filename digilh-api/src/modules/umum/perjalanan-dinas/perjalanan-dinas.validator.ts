@@ -24,8 +24,20 @@ import {
 	uuidv7
 } from 'zod/mini';
 
+import { STATUS } from '@core/constants/status';
 import { getCurrentYear } from '@core/utils/date';
 import { asnNipSchema, OffsetSchema, statusSchema } from '@/core/validators/zod';
+
+const PERJALANAN_DINAS_STATUSES: readonly number[] = [
+	STATUS.DRAFT,
+	STATUS.REJECTED,
+	STATUS.PENDING,
+	STATUS.REGISTERED
+];
+
+const perjalananDinasStatusSchema = int32().check(
+	refine((v) => PERJALANAN_DINAS_STATUSES.includes(v), 'Status perjalanan dinas tidak valid')
+);
 
 export const PerjalananDinasParamSchema = strictObject({ id: uuidv7() });
 
@@ -175,8 +187,8 @@ export const PerjalananDinasCreateSchema = strictObject({
 export const PerjalananDinasUpdateSchema = partial(
 	strictObject({
 		...PerjalananDinasFields,
-		status: optional(statusSchema),
-		spdStatus: optional(statusSchema)
+		status: optional(perjalananDinasStatusSchema),
+		spdStatus: optional(perjalananDinasStatusSchema)
 	})
 ).check(
 	refine((data) => Object.keys(data).length > 0, 'Data tidak boleh kosong'),

@@ -188,7 +188,7 @@ const UMUM_MENU: NavItem[] = [
 				]
 			},
 			{
-				title: 'Nota Dinas Perjalanan Dinas',
+				title: 'Nota Dinas PD',
 				url: '/umum/surat/nota-dinas-pd',
 				access: ['nota_dinas_pd', ['list']],
 				description:
@@ -203,7 +203,7 @@ const UMUM_MENU: NavItem[] = [
 				]
 			},
 			{
-				title: 'Rekapitulasi Perjalanan Dinas',
+				title: 'Rekapitulasi PD',
 				url: '/umum/surat/rekap-perjalanan-dinas',
 				access: ['perjalanan_dinas', ['list']],
 				description:

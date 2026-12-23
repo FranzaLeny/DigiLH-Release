@@ -443,7 +443,7 @@ export const SpjLaporanPage = () => {
 						className='min-w-2xs flex-1'
 						multiple={false}
 						onChange={handleSkpdChange}
-						params={{ isSkpd: 1 }}
+						params={{ isSkpd: 1, usedBy: 'spj' }}
 						value={skpdId ?? null}
 					/>
 					<div className='ml-auto flex items-center gap-2'>

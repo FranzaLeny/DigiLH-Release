@@ -185,7 +185,7 @@ export const SuratKeluarListPage = () => {
 				status={{ items: STATUS_SURAT_KELUAR, name: 'status', clearParams: ['page'] }}
 				tahun={{ clearParams: ['page'], defaultValue: tahun, multiple: false }}
 			>
-				<SkpdSearchParam defaultValue={skpdId} multiple={false} />
+				<SkpdSearchParam defaultValue={skpdId} multiple={false} params={{ usedBy: 'surat-keluar' }} />
 				<PenomoranSearchParam params={{ skpdId: skpdId || undefined, tahun }} />
 				<Button
 					disabled={isRefetching}

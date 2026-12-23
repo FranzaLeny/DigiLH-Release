@@ -8,7 +8,7 @@ export const TITLE = 'Perjalanan Dinas';
 export const PATHNAME: Route = '/umum/surat/perjalanan-dinas';
 export const REGISTERED_PATHNAME: Route = '/umum/surat/register-pd';
 export const REKAP_PATHNAME: Route = '/umum/surat/rekap-perjalanan-dinas';
-export const TITLE_REKAP = 'Rekapitulasi Perjalanan Dinas';
+export const TITLE_REKAP = 'Rekapitulasi PD';
 export const API_PATH = '/umum/surat/perjalanan-dinas';
 
 export const ACCESS = 'perjalanan_dinas';
@@ -61,6 +61,13 @@ export const STATUS_PERJALANAN_DINAS = [
 	STATUS.PENDING,
 	STATUS.REGISTERED
 ];
+
+export const normalizePerjalananDinasStatus = (status?: number | null): number =>
+	status !== null &&
+	status !== undefined &&
+	(STATUS_PERJALANAN_DINAS as readonly number[]).includes(status)
+		? status
+		: STATUS.DRAFT;
 
 export const ACTIONS_PERMISSION: Record<PerjalananDinasAction, Statement<'perjalanan_dinas'>> = {
 	create: 'create',

@@ -24,12 +24,30 @@ import { OffsetSchema, statusSchema } from '@/core/validators/zod';
 
 export const SkpdParamSchema = strictObject({ id: uuidv7() });
 
+export const SKPD_USED_BY_VALUES = [
+	'spj',
+	'rak',
+	'rka-sub-kegiatan',
+	'surat-keluar',
+	'surat-masuk',
+	'surat-pengantar',
+	'perjalanan-dinas',
+	'nota-dinas-pd',
+	'penomoran',
+	'pegawai',
+	'presensi',
+	'kop-surat'
+] as const;
+
+const enumUsedBy = enum_(SKPD_USED_BY_VALUES);
+
 export const PaginationSchema = partial(
 	extend(OffsetSchema, {
 		isSkpd: coerce.number().check(int32(), nonnegative()),
 		isSubUnit: coerce.number().check(int32(), nonnegative()),
 		skpdId: uuidv7(),
 		isDefault: coerce.number().check(int32()),
+		usedBy: union([enumUsedBy, array(enumUsedBy).check(minLength(1))]),
 		status: union([
 			coerce.number().check(statusSchema),
 			array(coerce.number().check(statusSchema)).check(minLength(2))
@@ -43,7 +61,8 @@ export const SkpdCountSchema = pick(PaginationSchema, {
 	isSkpd: true,
 	skpdId: true,
 	isSubUnit: true,
-	isDefault: true
+	isDefault: true,
+	usedBy: true
 });
 
 const enumRelation = enum_(['subSkpd']);

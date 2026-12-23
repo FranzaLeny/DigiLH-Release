@@ -2,6 +2,30 @@
 
 Seluruh perubahan penting pada ekosistem DigiLH dicatat di dokumen ini mengikuti format [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan [Semantic Versioning](https://semver.org/lang/id/).
 
+## [v0.2.2] - 2026-12-23
+
+Rilis ini memperkenalkan fitur filter SKPD berdasarkan relasi data (usedBy) di berbagai modul, memperketat validasi status Perjalanan Dinas, serta melakukan perbaikan UI/UX pada modul Nota Dinas PD dan laporan terkait.
+
+### Ditambahkan
+- digilh-api: Tambah parameter query usedBy pada endpoint GET /umum/skpd dan /umum/skpd/count
+- digilh-web: Integrasi parameter filter usedBy pada halaman laporan dan daftar
+- digilh-api: Dokumentasi OpenAPI dan integration test untuk fitur filter relasi SKPD
+
+### Diubah
+- digilh-api: Update versi aplikasi
+- digilh-web: Update versi aplikasi
+- digilh-web: Perbaikan antarmuka Nota Dinas PD termasuk FormTextareaField
+- digilh-web: Penyesuaian tata letak grid filter dan posisi tombol aksi pada Rekapitulasi PD dan Buku Agenda
+- digilh-web: Pemendekan label menu dan judul modul Nota Dinas PD
+
+### Diperbaiki
+- digilh-api: Validasi ketat status Perjalanan Dinas pada PerjalananDinasUpdateSchema
+- digilh-web: Perbaikan penanganan null pada TagsField menjadi array kosong
+- digilh-api: Menonaktifkan hono/logger saat aplikasi berjalan di mode test
+
+### Pemeliharaan
+- monorepo: Update versi root aplikasi
+
 ## [v0.2.1] - 2026-12-23
 
 Rilis v0.2.1 menghadirkan modul Nota Dinas Perjalanan Dinas lengkap dengan integrasi AI Gemini dan preview cetak, alur pengajuan serta pembatalan nomor ST dan SPD, standarisasi key storage berbasis server action, pembaruan template cetak sesuai Perbup Lembata Nomor 42 Tahun 2025, serta isolasi variabel koneksi database dan konsolidasi perkakas pengembang ke root monorepo.

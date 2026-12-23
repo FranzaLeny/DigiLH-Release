@@ -105,7 +105,11 @@ export const SuratPengantarListPage = () => {
 				status={{ items: STATUS_SURAT_PENGANTAR, name: 'status', clearParams: ['page'] }}
 				tahun={{ clearParams: ['page'], defaultValue: tahun, multiple: false }}
 			>
-				<SkpdSearchParam defaultValue={skpdId} multiple={false} />
+				<SkpdSearchParam
+					defaultValue={skpdId}
+					multiple={false}
+					params={{ usedBy: 'surat-pengantar' }}
+				/>
 				<PenomoranSearchParam
 					params={{ skpdId: skpdId || undefined, tahun, kategori: 'SURAT-KELUAR' }}
 				/>

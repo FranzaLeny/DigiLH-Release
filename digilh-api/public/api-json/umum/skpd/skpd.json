@@ -149,6 +149,51 @@
 					{ "in": "query", "name": "isDefault", "schema": { "type": "integer" } },
 					{
 						"in": "query",
+						"name": "usedBy",
+						"schema": {
+							"oneOf": [
+								{
+									"enum": [
+										"spj",
+										"rak",
+										"rka-sub-kegiatan",
+										"surat-keluar",
+										"surat-masuk",
+										"surat-pengantar",
+										"perjalanan-dinas",
+										"nota-dinas-pd",
+										"penomoran",
+										"pegawai",
+										"presensi",
+										"kop-surat"
+									],
+									"type": "string"
+								},
+								{
+									"items": {
+										"enum": [
+											"spj",
+											"rak",
+											"rka-sub-kegiatan",
+											"surat-keluar",
+											"surat-masuk",
+											"surat-pengantar",
+											"perjalanan-dinas",
+											"nota-dinas-pd",
+											"penomoran",
+											"pegawai",
+											"presensi",
+											"kop-surat"
+										],
+										"type": "string"
+									},
+									"type": "array"
+								}
+							]
+						}
+					},
+					{
+						"in": "query",
 						"name": "status",
 						"schema": {
 							"oneOf": [{ "type": "integer" }, { "items": { "type": "integer" }, "type": "array" }]
@@ -448,6 +493,51 @@
 					{ "in": "query", "name": "search", "schema": { "type": "string" } },
 					{ "in": "query", "name": "skpdId", "schema": { "format": "uuid", "type": "string" } },
 					{ "in": "query", "name": "isDefault", "schema": { "type": "integer" } },
+					{
+						"in": "query",
+						"name": "usedBy",
+						"schema": {
+							"oneOf": [
+								{
+									"enum": [
+										"spj",
+										"rak",
+										"rka-sub-kegiatan",
+										"surat-keluar",
+										"surat-masuk",
+										"surat-pengantar",
+										"perjalanan-dinas",
+										"nota-dinas-pd",
+										"penomoran",
+										"pegawai",
+										"presensi",
+										"kop-surat"
+									],
+									"type": "string"
+								},
+								{
+									"items": {
+										"enum": [
+											"spj",
+											"rak",
+											"rka-sub-kegiatan",
+											"surat-keluar",
+											"surat-masuk",
+											"surat-pengantar",
+											"perjalanan-dinas",
+											"nota-dinas-pd",
+											"penomoran",
+											"pegawai",
+											"presensi",
+											"kop-surat"
+										],
+										"type": "string"
+									},
+									"type": "array"
+								}
+							]
+						}
+					},
 					{
 						"in": "query",
 						"name": "status",

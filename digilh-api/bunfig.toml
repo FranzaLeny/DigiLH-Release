@@ -13,7 +13,7 @@ coveragePathIgnorePatterns = [
     "src/core/lib/resend.ts",
     "src/core/lib/s3.ts",
     "src/core/lib/cripto.ts",
-    "src/server-*",
+    "src/server*.ts",
     "src/**/*.schema.ts",
     "src/**/*-ai.*",
     "src/core/lib/gemini.ts",

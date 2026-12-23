@@ -193,7 +193,9 @@ export const PresensiLogListPage = () => {
 				showCreateButton={false}
 				status={{ items: STATUS_LOG_PRESENSI }}
 			>
-				{canFilterAllSkpd && <SkpdSearchParam clearParams={['page']} name='skpdId' />}
+				{canFilterAllSkpd && (
+					<SkpdSearchParam clearParams={['page']} name='skpdId' params={{ usedBy: 'presensi' }} />
+				)}
 
 				{/* Date Range Picker Filter */}
 				<DateButtonSelect

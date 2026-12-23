@@ -111,7 +111,9 @@ export const PresensiReportHarianPage = () => {
 				<div className='grid items-center py-2 lg:grid-cols-3'>
 					<h3 className='text-muted-foreground font-bold tracking-wide uppercase'>Daftar Hadir SKPD</h3>
 					<div className='col-span-2 flex flex-wrap items-center justify-end gap-4'>
-						{isAdmin && <SkpdSearchParam clearParams={['page']} name='skpdId' />}
+						{isAdmin && (
+							<SkpdSearchParam clearParams={['page']} name='skpdId' params={{ usedBy: 'presensi' }} />
+						)}
 						<DateButtonSelect
 							calendarProps={{ fixedWeeks: false }}
 							className='max-w-48'

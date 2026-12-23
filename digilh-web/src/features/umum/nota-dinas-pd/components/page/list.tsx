@@ -3,7 +3,6 @@
 import { EyeIcon, HashIcon, type LucideIcon, PenSquareIcon, TrashIcon, XIcon } from 'lucide-react';
 
 import { useSessionContext } from '@/features/sistem/auth/providers/session-provider';
-import { PenomoranSearchParam } from '@/features/umum/penomoran/components/common/field-penomoran';
 import { PelaksanaList } from '@/features/umum/perjalanan-dinas/components/common/pelaksana-list';
 import { SkpdSearchParam } from '@/features/umum/skpd/components/common/field-skpd';
 import { useGetSkpdDetail } from '@/features/umum/skpd/hooks';
@@ -86,10 +85,7 @@ export const NotaDinasPdListPage = () => {
 				status={{ items: STATUS_NOTA_DINAS_PD, name: 'status', clearParams: ['page'] }}
 				tahun={{ clearParams: ['page'], defaultValue: tahun, multiple: false }}
 			>
-				<SkpdSearchParam defaultValue={skpdId} multiple={false} />
-				<PenomoranSearchParam
-					params={{ skpdId: skpdId || undefined, tahun, kategori: 'SURAT-KELUAR' }}
-				/>
+				<SkpdSearchParam defaultValue={skpdId} multiple={false} params={{ usedBy: 'nota-dinas-pd' }} />
 			</TableActionSection>
 			<TableSection>
 				<TableHeaderSticky>

@@ -1,10 +1,25 @@
-import { and, asc, desc, eq, inArray, lt, type SQL, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, exists, inArray, lt, or, type SQL, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 
 import db, { type DbTransaction } from '@core/lib/db';
+import { rak } from '@modules/keuangan/rak/rak.schema';
+import { spj } from '@modules/keuangan/spj/spj.schema';
+import { rkaSubGiat } from '@modules/perencanaan/rka-sub-kegiatan/rka-sub-kegiatan.schema';
+import { kopSurat } from '@modules/umum/kop-surat/kop-surat.schema';
+import { notaDinasPd } from '@modules/umum/nota-dinas-pd/nota-dinas-pd.schema';
+import { pegawai } from '@modules/umum/pegawai/pegawai.schema';
+import { penomoran } from '@modules/umum/penomoran/penomoran.schema';
+import { perjalananDinas } from '@modules/umum/perjalanan-dinas/perjalanan-dinas.schema';
+import { presensiAbsen } from '@modules/umum/presensi/presensi.schema';
+import { suratKeluar } from '@modules/umum/surat-keluar/surat-keluar.schema';
+import { suratMasuk } from '@modules/umum/surat-masuk/surat-masuk.schema';
+import { suratPengantar } from '@modules/umum/surat-pengantar/surat-pengantar.schema';
 
 import type { SkpdColumnKey, SkpdInsert } from './skpd.model';
 import { skpd } from './skpd.schema';
+import type { SKPD_USED_BY_VALUES } from './skpd.validator';
+
+export type SkpdUsedBy = (typeof SKPD_USED_BY_VALUES)[number];
 
 export interface FindManySkpdOptions {
 	limit?: number;
@@ -15,6 +30,7 @@ export interface FindManySkpdOptions {
 	isSubUnit?: number;
 	skpdId?: string;
 	isDefault?: number;
+	usedBy?: SkpdUsedBy | SkpdUsedBy[];
 	sort?: string | string[];
 }
 
@@ -27,7 +43,63 @@ export interface CountSkpdOptions {
 	skpdId?: string;
 	isSubUnit?: number;
 	isDefault?: number;
+	usedBy?: SkpdUsedBy | SkpdUsedBy[];
 }
+
+const buildUsedByCondition = (
+	usedBy: SkpdUsedBy | SkpdUsedBy[],
+	client: typeof db | DbTransaction
+): SQL | undefined => {
+	const targets = Array.isArray(usedBy) ? usedBy : [usedBy];
+	const tableMap = {
+		spj: { table: spj, column: spj.skpdId },
+		rak: { table: rak, column: rak.skpdId },
+		'rka-sub-kegiatan': { table: rkaSubGiat, column: rkaSubGiat.skpdId },
+		'surat-keluar': { table: suratKeluar, column: suratKeluar.skpdId },
+		'surat-masuk': { table: suratMasuk, column: suratMasuk.skpdId },
+		'surat-pengantar': { table: suratPengantar, column: suratPengantar.skpdId },
+		'perjalanan-dinas': { table: perjalananDinas, column: perjalananDinas.skpdId },
+		'nota-dinas-pd': { table: notaDinasPd, column: notaDinasPd.skpdId },
+		penomoran: { table: penomoran, column: penomoran.skpdId },
+		pegawai: { table: pegawai, column: pegawai.skpdId },
+		presensi: { table: presensiAbsen, column: presensiAbsen.skpdId },
+		'kop-surat': { table: kopSurat, column: kopSurat.skpdId }
+	} as const;
+
+	const existsConditions = targets.map((key) => {
+		const { table, column } = tableMap[key];
+		return exists(client.select({ _: sql`1` }).from(table).where(eq(column, skpd.id)));
+	});
+
+	return existsConditions.length > 1 ? or(...existsConditions) : existsConditions[0];
+};
+
+const buildSkpdFilterConditions = (
+	options: CountSkpdOptions | undefined,
+	client: typeof db | DbTransaction
+) => {
+	const conditions: SQL[] = [];
+	const searchExpr = sql`coalesce(${skpd.nama}, '') || ' ' || coalesce(${skpd.kode}, '')`;
+	if (options?.search) {
+		conditions.push(sql`${searchExpr} ILIKE ${`%${options.search}%`}`);
+	}
+	if (options?.status !== undefined) {
+		if (Array.isArray(options.status)) {
+			conditions.push(inArray(skpd.status, options.status));
+		} else {
+			conditions.push(eq(skpd.status, options.status));
+		}
+	}
+	if (options?.isSkpd !== undefined) conditions.push(eq(skpd.isSkpd, options.isSkpd));
+	if (options?.isSubUnit !== undefined) conditions.push(eq(skpd.isSubUnit, options.isSubUnit));
+	if (options?.skpdId !== undefined) conditions.push(eq(skpd.skpdId, options.skpdId));
+	if (options?.isDefault !== undefined) conditions.push(eq(skpd.isDefault, options.isDefault));
+	if (options?.usedBy !== undefined) {
+		const usedByCondition = buildUsedByCondition(options.usedBy, client);
+		if (usedByCondition) conditions.push(usedByCondition);
+	}
+	return conditions;
+};
 
 interface FindManySkpdParams {
 	options: FindManySkpdOptions;
@@ -36,22 +108,11 @@ interface FindManySkpdParams {
 
 export const findManySkpd = async (params: FindManySkpdParams) => {
 	const { options, client = db } = params;
-	const {
-		limit = 10,
-		offset = 0,
-		search,
-		status,
-		isSkpd,
-		skpdId,
-		isDefault,
-		sort,
-		isSubUnit
-	} = options;
+	const { limit = 10, offset = 0, search, sort } = options;
 	const orderBy: SQL[] = [];
-	const conditions = [];
+	const conditions = buildSkpdFilterConditions(options, client);
 	const searchExpr = sql`coalesce(${skpd.nama}, '') || ' ' || coalesce(${skpd.kode}, '')`;
 	if (search) {
-		conditions.push(sql`${searchExpr} ILIKE ${`%${search}%`}`);
 		orderBy.push(desc(sql`similarity(${searchExpr}, ${search})`));
 	} else {
 		const sortFields = Array.isArray(sort) ? sort : sort ? [sort] : [];
@@ -67,19 +128,6 @@ export const findManySkpd = async (params: FindManySkpdParams) => {
 			orderBy.push(desc(skpd.isDefault), desc(skpd.id));
 		}
 	}
-
-	if (status !== undefined) {
-		if (Array.isArray(status)) {
-			conditions.push(inArray(skpd.status, status));
-		} else {
-			conditions.push(eq(skpd.status, status));
-		}
-	}
-
-	if (isSkpd !== undefined) conditions.push(eq(skpd.isSkpd, isSkpd));
-	if (isSubUnit !== undefined) conditions.push(eq(skpd.isSubUnit, isSubUnit));
-	if (skpdId !== undefined) conditions.push(eq(skpd.skpdId, skpdId));
-	if (isDefault !== undefined) conditions.push(eq(skpd.isDefault, isDefault));
 
 	const whereClause = conditions.length > 1 ? and(...conditions) : conditions[0];
 	const parent = alias(skpd, 'parent');
@@ -207,23 +255,7 @@ interface CountSkpdParams {
 
 export const countSkpd = async (params: CountSkpdParams) => {
 	const { options, client = db } = params;
-	const conditions = [];
-	if (options?.search) {
-		conditions.push(
-			sql`(coalesce(${skpd.nama}, '') || ' ' || coalesce(${skpd.kode}, '')) ILIKE ${`%${options.search}%`}`
-		);
-	}
-	if (options?.status !== undefined) {
-		if (Array.isArray(options.status)) {
-			conditions.push(inArray(skpd.status, options.status));
-		} else {
-			conditions.push(eq(skpd.status, options.status));
-		}
-	}
-	if (options?.isSkpd !== undefined) conditions.push(eq(skpd.isSkpd, options.isSkpd));
-	if (options?.isSubUnit !== undefined) conditions.push(eq(skpd.isSubUnit, options.isSubUnit));
-	if (options?.skpdId !== undefined) conditions.push(eq(skpd.skpdId, options.skpdId));
-	if (options?.isDefault !== undefined) conditions.push(eq(skpd.isDefault, options.isDefault));
+	const conditions = buildSkpdFilterConditions(options, client);
 	const whereClause = conditions.length > 1 ? and(...conditions) : conditions[0];
 	const result = await client.select({ count: sql<string>`count(*)` }).from(skpd).where(whereClause);
 	return Number(result[0].count);
