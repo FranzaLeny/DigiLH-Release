@@ -84,6 +84,7 @@
 					"emailVerified": { "default": false, "readOnly": true, "type": "boolean" },
 					"id": { "readOnly": true, "type": "string" },
 					"image": { "type": "string" },
+					"mustChangePassword": { "default": false, "readOnly": true, "type": "boolean" },
 					"name": { "type": "string" },
 					"role": { "readOnly": true, "type": "string" },
 					"searchName": { "readOnly": true, "type": "string" },
@@ -4979,7 +4980,7 @@
 		}
 	},
 	"security": [{ "apiKeyCookie": [], "bearerAuth": [] }],
-	"servers": [{ "url": "https://digilh.local/auth" }],
+	"servers": [{ "url": "" }],
 	"tags": [
 		{ "description": "Endpoints for sign-in and sign-out operations", "name": "Auth  (Sign)" },
 		{

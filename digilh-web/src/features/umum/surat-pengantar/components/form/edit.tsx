@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { toast } from 'sonner';
 
@@ -23,9 +23,19 @@ import { FormTextareaField } from '@/shared/components/field/textarea';
 import { LoadingOverlay } from '@/shared/components/ui/loading';
 import { Button } from '@/shared/components/ui/shadcn/button';
 import { STATUS } from '@/shared/constants/status';
+import {
+	WC_BULAN,
+	WC_KLASIFIKASI,
+	WC_KODE,
+	WC_NO,
+	WC_SIFAT,
+	WC_SKPD,
+	WC_TAHUN
+} from '@/shared/constants/surat';
 import { useReactQuery } from '@/shared/hooks/use-react-query';
 import { getFieldErrors } from '@/shared/lib/api-client';
-import { syncNomorSuratTemplate } from '@/shared/utils/format';
+import { resetFormEmpty } from '@/shared/utils/form';
+import { resolveNomorSuratPreview } from '@/shared/utils/format';
 import { zodResolver } from '@/shared/utils/zod';
 import { QUERY_KEYS, SIFAT_SURAT } from '../../constants';
 import {
@@ -49,7 +59,6 @@ export const EditForm = ({ onClose, data }: EditFormProps) => {
 	const [selectedPenomoran, setSelectedPenomoran] = useState<PenomoranListItem | null>(
 		data.penomoran ?? null
 	);
-	const [kodeSkpd, setKodeSkpd] = useState<string>(data.skpd?.singkatan ?? '');
 
 	const {
 		handleSubmit,
@@ -57,6 +66,7 @@ export const EditForm = ({ onClose, data }: EditFormProps) => {
 		setError,
 		setValue,
 		watch,
+		reset,
 		formState: { isSubmitting, isDirty, isValid }
 	} = useForm<InputUpdateSchema, unknown, OutputUpdateSchema>({
 		resolver: zodResolver(SuratPengantarUpdateSchema),
@@ -92,7 +102,11 @@ export const EditForm = ({ onClose, data }: EditFormProps) => {
 
 	const canSubmit = isDirty && isValid && !isSubmitting;
 	const { invalidateQueries } = useReactQuery();
-	const handleClose = () => (onClose ? onClose() : back());
+	const handleClose = () => {
+		resetFormEmpty(reset);
+		if (onClose) onClose();
+		else back();
+	};
 
 	const watchedTanggal = useWatch({ control, name: 'tanggal' });
 	const watchedSkpdId = useWatch({ control, name: 'skpdId' });
@@ -100,25 +114,31 @@ export const EditForm = ({ onClose, data }: EditFormProps) => {
 	const watchedNoTemplate = useWatch({ control, name: 'noTemplate' });
 
 	const tahun = useMemo(() => watchedTanggal?.split('-')[0], [watchedTanggal]);
-	const bulan = useMemo(() => watchedTanggal?.split('-')[1], [watchedTanggal]);
 
-	// biome-ignore lint/correctness/useExhaustiveDependencies: sync noTemplate automatically
-	useEffect(() => {
-		if (!tahun || !bulan) return;
-		const nextTemplate = syncNomorSuratTemplate({
-			currentTemplate: watchedNoTemplate,
-			penomoranTemplate: selectedPenomoran?.template,
-			prefix: watchedSifat || 'B',
-			klasifikasiKode: selectedKlasifikasi?.kode,
-			skpdSingkatan: selectedPenomoran?.kodeSkpd || kodeSkpd,
-			jenisNaskahKode: selectedPenomoran?.jenisNaskah?.kode,
-			bulan,
-			tahun
-		});
-		if (nextTemplate && nextTemplate !== watchedNoTemplate) {
-			setValue('noTemplate', nextTemplate, { shouldDirty: true, shouldValidate: true });
-		}
-	}, [tahun, bulan, watchedSifat, selectedKlasifikasi, selectedPenomoran, kodeSkpd]);
+	const previewNomor = useMemo(
+		() =>
+			resolveNomorSuratPreview({
+				template: watchedNoTemplate,
+				penomoranTemplate: selectedPenomoran?.template,
+				tanggal: watchedTanggal,
+				sifat: watchedSifat || 'B',
+				klasifikasiKode: selectedKlasifikasi?.kode,
+				kode: selectedPenomoran?.kode,
+				kodeSkpd: selectedPenomoran?.kodeSkpd,
+				noUrut: data.noUrut,
+				noPlaceholder: WC_NO
+			}),
+		[
+			watchedNoTemplate,
+			selectedPenomoran?.template,
+			selectedPenomoran?.kode,
+			selectedPenomoran?.kodeSkpd,
+			watchedTanggal,
+			watchedSifat,
+			selectedKlasifikasi?.kode,
+			data.noUrut
+		]
+	);
 
 	const onSubmit = async (input: OutputUpdateSchema) => {
 		const payload: OutputUpdateSchema = {
@@ -192,7 +212,6 @@ export const EditForm = ({ onClose, data }: EditFormProps) => {
 					onValueChange={(skpd) => {
 						if (skpd) {
 							setValue('namaSkpd', skpd.nama);
-							setKodeSkpd(skpd.singkatan || '');
 						}
 					}}
 					required
@@ -204,7 +223,15 @@ export const EditForm = ({ onClose, data }: EditFormProps) => {
 					description='Menggunakan penomoran Surat Keluar.'
 					fieldName='penomoranId'
 					label='Penomoran Surat Keluar'
-					onValueChange={(item) => setSelectedPenomoran(item || null)}
+					onValueChange={(item) => {
+						setSelectedPenomoran(item || null);
+						if (item) {
+							setValue('noTemplate', item.template?.trim() || null, {
+								shouldDirty: true,
+								shouldValidate: true
+							});
+						}
+					}}
 					params={{
 						skpdId: watchedSkpdId,
 						tahun: tahun ? Number(tahun) : undefined,
@@ -236,9 +263,13 @@ export const EditForm = ({ onClose, data }: EditFormProps) => {
 				<FormTextField
 					className='@lg:min-w-3xs'
 					control={control}
-					description='Opsional. Kosongkan untuk mengikuti template dari Penomoran Surat saat registrasi.'
+					description={`Preview: ${previewNomor || '-'} (Wildcard: ${WC_SIFAT}, ${WC_KLASIFIKASI}, ${WC_KODE}, ${WC_SKPD}, ${WC_NO}, ${WC_BULAN}, ${WC_TAHUN})`}
 					fieldName='noTemplate'
 					label='Nomor Template (Opsional)'
+					placeholder={
+						selectedPenomoran?.template ||
+						`${WC_SIFAT}/${WC_KLASIFIKASI}/${WC_SKPD}/${WC_NO}/${WC_BULAN}/${WC_TAHUN}`
+					}
 				/>
 				<ReadonlyField className='@lg:min-w-3xs' label='Nama SKPD' value={watch('namaSkpd')} />
 				<FormTextField

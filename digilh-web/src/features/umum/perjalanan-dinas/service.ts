@@ -6,7 +6,6 @@ import {
 	ACTIONS,
 	ACTIONS_PERMISSION,
 	API_PATH,
-	DISABLED_ACTIONS,
 	type PerjalananDinasAction
 } from './constants';
 import type {
@@ -74,6 +73,13 @@ export const deleteOnePerjalananDinas = async (id: string) => {
 	return await apiDelete<{ deleted: boolean }>(`${API_PATH}/${id}`);
 };
 
+export const proposePerjalananDinas = async (
+	id: string,
+	data: { documentType?: 'st' | 'spd'; action?: 'propose' | 'cancel' | 'reject' }
+) => {
+	return await apiPost<PerjalananDinasRow>(`${API_PATH}/${id}/propose`, data);
+};
+
 export const registerPerjalananDinas = async (
 	id: string,
 	data: { documentType?: 'st' | 'spd'; action?: 'register' | 'unregister' }
@@ -129,23 +135,35 @@ export const getPerjalananDinasActions = (args: {
 	const disableActions = new Set<PerjalananDinasAction>();
 
 	if (typeof status === 'number') {
-		for (const action of DISABLED_ACTIONS[status] ?? []) {
-			disableActions.add(action);
-		}
-		const isLocked = status === STATUS.REGISTERED || (withSpd && spdStatus === STATUS.REGISTERED);
-		if (isLocked) {
+		const hasSpd = withSpd === 1;
+		const isDraftOrRejected = (s?: number | null) => s === STATUS.DRAFT || s === STATUS.REJECTED;
+		const isPendingDoc = (s?: number | null) => s === STATUS.PENDING;
+		const isRegisteredDoc = (s?: number | null) => s === STATUS.REGISTERED;
+
+		const hasRegistered = isRegisteredDoc(status) || (hasSpd && isRegisteredDoc(spdStatus));
+		const hasPending = isPendingDoc(status) || (hasSpd && isPendingDoc(spdStatus));
+		const hasDraftOrRejected = isDraftOrRejected(status) || (hasSpd && isDraftOrRejected(spdStatus));
+
+		if (hasRegistered || hasPending) {
 			disableActions.add('edit');
 			disableActions.add('delete');
 		}
+		if (!hasDraftOrRejected) {
+			disableActions.add('pending');
+		}
+		if (!hasPending) {
+			disableActions.add('cancel');
+			disableActions.add('reject');
+		}
 
 		const canRegisterSt = status !== STATUS.REGISTERED;
-		const canRegisterSpd = withSpd === 1 && spdStatus !== STATUS.REGISTERED;
+		const canRegisterSpd = hasSpd && spdStatus !== STATUS.REGISTERED;
 		if (!canRegisterSt && !canRegisterSpd) {
 			disableActions.add('register');
 		}
 
 		const canUnregisterSt = status === STATUS.REGISTERED;
-		const canUnregisterSpd = withSpd === 1 && spdStatus === STATUS.REGISTERED;
+		const canUnregisterSpd = hasSpd && spdStatus === STATUS.REGISTERED;
 		if (!canUnregisterSt && !canUnregisterSpd) {
 			disableActions.add('unregister');
 		}
@@ -154,6 +172,9 @@ export const getPerjalananDinasActions = (args: {
 		disableActions.add('delete');
 		disableActions.add('register');
 		disableActions.add('unregister');
+		disableActions.add('pending');
+		disableActions.add('cancel');
+		disableActions.add('reject');
 	}
 
 	disableActions.forEach((action) => actions.delete(action));
@@ -164,7 +185,16 @@ export const getPerjalananDinasActions = (args: {
 		}
 	}
 
-	if (userId && createdBy && userId === createdBy) {
+	const isOwner = Boolean(userId && createdBy && userId === createdBy);
+	const isAdmin = userRole === 'admin';
+
+	// Pengajuan & pembatalan pengajuan oleh pegawai dan admin_kepegawaian hanya untuk dokumen miliknya sendiri
+	if (!isAdmin && !isOwner) {
+		actions.delete('pending');
+		actions.delete('cancel');
+	}
+
+	if (isOwner) {
 		if (!disableActions.has('edit')) actions.add('edit');
 		if (!disableActions.has('delete')) actions.add('delete');
 	}

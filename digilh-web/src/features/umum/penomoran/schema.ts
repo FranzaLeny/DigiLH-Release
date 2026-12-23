@@ -18,6 +18,7 @@ import {
 	uuidv7
 } from 'zod/mini';
 
+import { WC_KODE, WC_SKPD } from '@/shared/constants/surat';
 import { zStatusEnum, zTahunEnum } from '@/shared/utils/validation/enum';
 import { messages } from '@/shared/utils/validation/messages';
 import { KATEGORI_PENOMORAN_VALUES } from './constants';
@@ -58,11 +59,30 @@ const PenomoranFields = {
 	)
 };
 
-export const PenomoranCreateSchema = object(PenomoranFields);
+export const PenomoranCreateSchema = object(PenomoranFields).check(
+	refine((data) => !(data.template?.includes(WC_KODE) && !data.kode?.trim()), {
+		message: 'Kode pada penomoran wajib diisi apabila template menggunakan {kode}',
+		path: ['kode']
+	}),
+	refine((data) => !(data.template?.includes(WC_SKPD) && !data.kodeSkpd?.trim()), {
+		message: 'Kode SKPD pada penomoran wajib diisi apabila template menggunakan {kode_skpd}',
+		path: ['kodeSkpd']
+	})
+);
 
 export const PenomoranUpdateSchema = partial(
 	object({ ...PenomoranFields, tanggalTerakhir: nullable(iso.date(messages.isoDate)) })
-).check(refine((data) => Object.keys(data).length > 0, 'Data tidak boleh kosong'));
+).check(
+	refine((data) => Object.keys(data).length > 0, 'Data tidak boleh kosong'),
+	refine((data) => !(data.template?.includes(WC_KODE) && !data.kode?.trim()), {
+		message: 'Kode pada penomoran wajib diisi apabila template menggunakan {kode}',
+		path: ['kode']
+	}),
+	refine((data) => !(data.template?.includes(WC_SKPD) && !data.kodeSkpd?.trim()), {
+		message: 'Kode SKPD pada penomoran wajib diisi apabila template menggunakan {kode_skpd}',
+		path: ['kodeSkpd']
+	})
+);
 
 const JenisNaskahFields = {
 	nama: string(messages.string).check(

@@ -1,4 +1,4 @@
-import { UUID_REGEX } from '@core/constants/uuid';
+import { UUID_V7_REGEX } from '@core/constants/uuid';
 import factory from '@core/lib/hono/factory';
 
 import {
@@ -16,11 +16,11 @@ import {
 const route = factory.createApp();
 
 route.get('/agenda', ...getSuratMasukAgendaHandler);
-route.post(`/:id{${UUID_REGEX}}/lock`, ...lockSuratMasukHandler);
-route.delete(`/:id{${UUID_REGEX}}/lock`, ...unlockSuratMasukHandler);
-route.get(`/:id{${UUID_REGEX}}`, ...getSuratMasukByIdHandler);
-route.patch(`/:id{${UUID_REGEX}}`, ...modifySuratMasukHandler);
-route.delete(`/:id{${UUID_REGEX}}`, ...removeSuratMasukHandler);
+route.post(`/:id{${UUID_V7_REGEX}}/lock`, ...lockSuratMasukHandler);
+route.delete(`/:id{${UUID_V7_REGEX}}/lock`, ...unlockSuratMasukHandler);
+route.get(`/:id{${UUID_V7_REGEX}}`, ...getSuratMasukByIdHandler);
+route.patch(`/:id{${UUID_V7_REGEX}}`, ...modifySuratMasukHandler);
+route.delete(`/:id{${UUID_V7_REGEX}}`, ...removeSuratMasukHandler);
 route.get('/', ...getSuratMasukListHandler);
 route.get('/count', ...getSuratMasukCountHandler);
 route.post('/', ...createSuratMasukHandler);

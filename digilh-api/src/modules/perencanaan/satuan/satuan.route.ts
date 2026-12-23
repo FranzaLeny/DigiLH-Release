@@ -1,4 +1,4 @@
-import { UUID_REGEX } from '@core/constants/uuid';
+import { UUID_V7_REGEX } from '@core/constants/uuid';
 import factory from '@core/lib/hono/factory';
 
 import {
@@ -15,8 +15,8 @@ const route = factory.createApp();
 route.get('/', ...getSatuanListHandler);
 route.get('/count', ...getSatuanCountHandler);
 route.post('/', ...createSatuanHandler);
-route.get(`/:id{${UUID_REGEX}}`, ...getSatuanByIdHandler);
-route.patch(`/:id{${UUID_REGEX}}`, ...modifySatuanHandler);
-route.delete(`/:id{${UUID_REGEX}}`, ...removeSatuanHandler);
+route.get(`/:id{${UUID_V7_REGEX}}`, ...getSatuanByIdHandler);
+route.patch(`/:id{${UUID_V7_REGEX}}`, ...modifySatuanHandler);
+route.delete(`/:id{${UUID_V7_REGEX}}`, ...removeSatuanHandler);
 
 export const satuanRoutes = route;

@@ -12,6 +12,7 @@ import { Button } from '@/shared/components/ui/shadcn/button';
 import { useReactQuery } from '@/shared/hooks/use-react-query';
 import { getFieldErrors } from '@/shared/lib/api-client';
 import { formatFullDateTime } from '@/shared/utils/date';
+import { resetFormEmpty } from '@/shared/utils/form';
 import { zodResolver } from '@/shared/utils/zod';
 import { QUERY_KEYS } from '../../constants';
 import {
@@ -44,7 +45,11 @@ export const RkaJadwalExtendForm = ({ data, onClose }: RkaJadwalExtendFormProps)
 
 	const canSubmit = isDirty && isValid && !isSubmitting;
 
-	const handleClose = () => (onClose ? onClose() : back());
+	const handleClose = () => {
+		resetFormEmpty(reset);
+		if (onClose) onClose();
+		else back();
+	};
 
 	const onSubmit = async (formData: OutputExtendSchema) => {
 		if (new Date(formData.waktuSelesai) <= new Date(data.waktuMulai)) {
@@ -54,7 +59,7 @@ export const RkaJadwalExtendForm = ({ data, onClose }: RkaJadwalExtendFormProps)
 
 		await updateRkaJadwal(data.id, { waktuSelesai: formData.waktuSelesai })
 			.then(() => {
-				reset();
+				resetFormEmpty(reset);
 				invalidateQueries(QUERY_KEYS.all, { removeQuery: data.id });
 				toast.success('Berhasil', { description: 'Data jadwal selesai RKA berhasil diperbarui' });
 				handleClose();

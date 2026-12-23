@@ -12,6 +12,7 @@ import { LoadingOverlay } from '@/shared/components/ui/loading';
 import { Button } from '@/shared/components/ui/shadcn/button';
 import { useReactQuery } from '@/shared/hooks/use-react-query';
 import { getFieldErrors } from '@/shared/lib/api-client';
+import { resetFormEmpty } from '@/shared/utils/form';
 import { zodResolver } from '@/shared/utils/zod';
 import { revalidateKinerja } from '../../actions';
 import { QUERY_KEYS, STATUS_COLOR_OPTIONS } from '../../constants';
@@ -29,6 +30,7 @@ export const EditForm = ({ onClose, data }: EditFormProps) => {
 		handleSubmit,
 		control,
 		setError,
+		reset,
 		formState: { isSubmitting, isDirty, isValid }
 	} = useForm<InputUpdateSchema, unknown, OutputUpdateSchema>({
 		resolver: zodResolver(KinerjaUpdateSchema),
@@ -58,7 +60,11 @@ export const EditForm = ({ onClose, data }: EditFormProps) => {
 
 	const { invalidateQueries } = useReactQuery();
 
-	const handleClose = () => (onClose ? onClose() : back());
+	const handleClose = () => {
+		resetFormEmpty(reset);
+		if (onClose) onClose();
+		else back();
+	};
 
 	const onSubmit = async (input: OutputUpdateSchema) => {
 		await updateKinerja(data.id, input)

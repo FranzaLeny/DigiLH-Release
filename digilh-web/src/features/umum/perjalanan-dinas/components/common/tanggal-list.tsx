@@ -6,7 +6,23 @@ import {
 	HoverCardContent,
 	HoverCardTrigger
 } from '@/shared/components/ui/shadcn/hover-card';
+import { StatusBadge } from '@/shared/components/ui/status';
+import { STATUS } from '@/shared/constants/status';
+import { cn } from '@/shared/utils/css';
 import { formatDate } from '@/shared/utils/date';
+
+const getStatusTextClass = (status?: number | null) => {
+	switch (status) {
+		case STATUS.REGISTERED:
+			return 'text-emerald-700 hover:text-emerald-900 dark:text-emerald-400 dark:hover:text-emerald-300';
+		case STATUS.PENDING:
+			return 'text-amber-700 hover:text-amber-900 dark:text-amber-400 dark:hover:text-amber-300';
+		case STATUS.DRAFT:
+			return 'text-sky-700 hover:text-sky-900 dark:text-sky-400 dark:hover:text-sky-300';
+		default:
+			return 'text-muted-foreground hover:text-foreground';
+	}
+};
 
 export const TanggalList = ({
 	tanggalSpd,
@@ -14,7 +30,10 @@ export const TanggalList = ({
 	tanggalBerangkat,
 	tanggalPulang,
 	perjalananDinasId,
-	pathname
+	pathname,
+	status,
+	spdStatus,
+	withSpd
 }: {
 	tanggalSpd?: string | null;
 	tanggal: string;
@@ -22,11 +41,14 @@ export const TanggalList = ({
 	tanggalPulang: string;
 	perjalananDinasId: string;
 	pathname: string;
+	status?: number | null;
+	spdStatus?: number | null;
+	withSpd?: number | null;
 }) => {
 	return (
 		<HoverCard>
 			<HoverCardTrigger
-				className='flex items-center gap-1 font-mono hover:text-green-900 dark:hover:text-green-500'
+				className={cn('flex items-center gap-1 font-mono', getStatusTextClass(status))}
 				closeDelay={100}
 				delay={10}
 				render={<Link href={`${pathname}/${perjalananDinasId}/view`} />}
@@ -34,16 +56,30 @@ export const TanggalList = ({
 				<Printer size={16} /> {formatDate(tanggalBerangkat, 'dd/MM/yy')}
 			</HoverCardTrigger>
 			<HoverCardContent
-				className='flex w-fit min-w-32 list-decimal flex-col gap-1 p-3 pl-6 text-sm font-medium *:p-2'
+				className='flex w-fit min-w-32 flex-col gap-1 p-3 text-sm font-medium *:p-2'
 				render={<table />}
 			>
 				<tbody>
 					<tr>
-						<td>Tanggal ST</td>
+						<td className='pr-4'>Status ST</td>
+						<td>
+							<StatusBadge status={status ?? null} />
+						</td>
+					</tr>
+					{withSpd === 1 && (
+						<tr>
+							<td className='pr-4'>Status SPD</td>
+							<td>
+								<StatusBadge status={spdStatus ?? null} />
+							</td>
+						</tr>
+					)}
+					<tr>
+						<td className='pr-4'>Tanggal ST</td>
 						<td>{formatDate(tanggal, 'dd MMMM yyyy')}</td>
 					</tr>
 					<tr>
-						<td>Tanggal SPD</td>
+						<td className='pr-4'>Tanggal SPD</td>
 						<td>{formatDate(tanggalSpd, 'dd MMMM yyyy')}</td>
 					</tr>
 					<tr>
@@ -51,7 +87,7 @@ export const TanggalList = ({
 						<td>{formatDate(tanggalBerangkat, 'dd MMMM yyyy')}</td>
 					</tr>
 					<tr>
-						<td>Tanggal Pulang</td>
+						<td className='pr-4'>Tanggal Pulang</td>
 						<td>{formatDate(tanggalPulang, 'dd MMMM yyyy')}</td>
 					</tr>
 				</tbody>

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { type Control, type UseFormSetValue, useWatch } from 'react-hook-form';
 
 import { FormPermohonanField } from '@/features/layanan/lab-permohonan/components/common/field-permohonan';
@@ -18,13 +18,15 @@ import { FormTextField } from '@/shared/components/field/text';
 import { TabsContent } from '@/shared/components/ui/tabs';
 import { STATUS } from '@/shared/constants/status';
 import {
-	WC_BULAN_ROMAWI,
+	WC_BULAN,
 	WC_KLASIFIKASI,
-	WC_KODE_SKPD,
+	WC_KODE,
 	WC_NO,
+	WC_SIFAT,
+	WC_SKPD,
 	WC_TAHUN
 } from '@/shared/constants/surat';
-import { syncNomorSuratTemplate } from '@/shared/utils/format';
+import { resolveNomorSuratPreview } from '@/shared/utils/format';
 import type { InputCreateSchema } from '../../../schema';
 import type { LabPengujianDetailData } from '../../../types';
 
@@ -54,27 +56,32 @@ export const TabPenomoranPenandatangan = ({
 	const penandatangan1Id = useWatch({ control, name: 'penandatangan1Id' });
 	const penandatangan2Id = useWatch({ control, name: 'penandatangan2Id' });
 
-	// biome-ignore lint/correctness/useExhaustiveDependencies: sync nomorTemplate automatically
-	useEffect(() => {
-		if (!tanggal) return;
-		const [y, m] = tanggal.split('-');
-		if (!y || !m) return;
-
-		const nextTemplate = syncNomorSuratTemplate({
-			currentTemplate: nomorTemplate,
-			penomoranTemplate: penomoran?.template,
-			prefix: 'R',
-			klasifikasiKode: klasifikasi?.kode?.trim() || penomoran?.kode?.trim(),
-			skpdSingkatan: penomoran?.kodeSkpd?.trim(),
-			jenisNaskahKode: penomoran?.jenisNaskah?.kode?.trim(),
-			bulan: m,
-			tahun: y,
-			noUrut: WC_NO
-		});
-		if (nextTemplate && nextTemplate !== nomorTemplate) {
-			setValue('nomorTemplate', nextTemplate, { shouldValidate: true, shouldDirty: true });
-		}
-	}, [tanggal, penomoran, klasifikasi]);
+	const previewNomor = useMemo(
+		() =>
+			resolveNomorSuratPreview({
+				template: nomorTemplate,
+				penomoranTemplate: penomoran?.template || defaultValues?.penomoran?.template,
+				tanggal,
+				sifat: 'R',
+				klasifikasiKode: klasifikasi?.kode?.trim(),
+				kode: penomoran?.kode?.trim() || defaultValues?.penomoran?.kode?.trim(),
+				kodeSkpd: penomoran?.kodeSkpd?.trim() || defaultValues?.penomoran?.kodeSkpd?.trim(),
+				noUrut: defaultValues?.nomorUrut,
+				noPlaceholder: WC_NO
+			}),
+		[
+			nomorTemplate,
+			penomoran?.template,
+			penomoran?.kode,
+			penomoran?.kodeSkpd,
+			defaultValues?.penomoran?.template,
+			defaultValues?.penomoran?.kode,
+			defaultValues?.penomoran?.kodeSkpd,
+			defaultValues?.nomorUrut,
+			tanggal,
+			klasifikasi?.kode
+		]
+	);
 
 	const handlePenandatangan1Select = (peg?: PegawaiListItem | null) => {
 		if (peg) {
@@ -160,7 +167,15 @@ export const TabPenomoranPenandatangan = ({
 				disabled={disabled}
 				fieldName='penomoranId'
 				label='Buku Agenda Penomoran LHU'
-				onValueChange={(item) => setPenomoran(item || null)}
+				onValueChange={(item) => {
+					setPenomoran(item || null);
+					if (item) {
+						setValue('nomorTemplate', item.template?.trim() || item.kode?.trim() || null, {
+							shouldValidate: true,
+							shouldDirty: true
+						});
+					}
+				}}
 				params={{ status: STATUS.ACTIVE }}
 				placeholder='Pilih Buku Agenda Penomoran...'
 				required
@@ -183,11 +198,11 @@ export const TabPenomoranPenandatangan = ({
 			<FormTextField
 				className='min-w-full'
 				control={control}
-				description={`Opsional. Kosongkan untuk mengikuti template Buku Agenda Penomoran. Placeholder: ${WC_NO}, ${WC_KLASIFIKASI}, ${WC_KODE_SKPD}, ${WC_BULAN_ROMAWI}, ${WC_TAHUN}`}
+				description={`Preview: ${previewNomor || '-'} (Wildcard: ${WC_SIFAT}, ${WC_KLASIFIKASI}, ${WC_KODE}, ${WC_SKPD}, ${WC_NO}, ${WC_BULAN}, ${WC_TAHUN})`}
 				disabled={disabled}
 				fieldName='nomorTemplate'
 				label='Template Format Nomor LHU (Opsional)'
-				placeholder={`Contoh: R/${WC_KLASIFIKASI}/${WC_KODE_SKPD}/${WC_NO}/${WC_BULAN_ROMAWI}/${WC_TAHUN}`}
+				placeholder={`R/${WC_KLASIFIKASI}/${WC_SKPD}/${WC_NO}/${WC_BULAN}/${WC_TAHUN}`}
 			/>
 
 			<FormKopSuratField

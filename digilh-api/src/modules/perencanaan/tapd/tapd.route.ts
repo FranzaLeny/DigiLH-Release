@@ -1,4 +1,4 @@
-import { UUID_REGEX } from '@core/constants/uuid';
+import { UUID_V7_REGEX } from '@core/constants/uuid';
 import factory from '@core/lib/hono/factory';
 
 import {
@@ -17,8 +17,8 @@ route.get('/', ...getTapdListHandler);
 route.get('/anggota', ...getTapdAnggotaListHandler);
 route.post('/', ...createTapdHandler);
 route.post('/assign-rka-skpd', ...assignTapdToRkaSkpdHandler);
-route.get(`/:id{${UUID_REGEX}}`, ...getTapdByIdHandler);
-route.patch(`/:id{${UUID_REGEX}}`, ...modifyTapdHandler);
-route.delete(`/:id{${UUID_REGEX}}`, ...removeTapdHandler);
+route.get(`/:id{${UUID_V7_REGEX}}`, ...getTapdByIdHandler);
+route.patch(`/:id{${UUID_V7_REGEX}}`, ...modifyTapdHandler);
+route.delete(`/:id{${UUID_V7_REGEX}}`, ...removeTapdHandler);
 
 export const prncTapdRoutes = route;

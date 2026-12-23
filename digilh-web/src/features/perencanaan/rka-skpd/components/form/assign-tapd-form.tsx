@@ -13,6 +13,7 @@ import { LoadingOverlay } from '@/shared/components/ui/loading';
 import { Button } from '@/shared/components/ui/shadcn/button';
 import { useReactQuery } from '@/shared/hooks/use-react-query';
 import { getFieldErrors } from '@/shared/lib/api-client';
+import { resetFormEmpty } from '@/shared/utils/form';
 import { zodResolver } from '@/shared/utils/zod';
 import { QUERY_KEYS } from '../../constants';
 import {
@@ -28,8 +29,6 @@ export const RkaSkpdAssignTapdForm = ({ data, onClose }: RkaSkpdAssignTapdFormPr
 	const { invalidateQueries } = useReactQuery();
 	const { back } = useRouter();
 
-	const handleClose = () => (onClose ? onClose() : back());
-
 	const { data: tapdRes, isFetching: isFetchingTapd } = useGetTapdList({ limit: 100 });
 	const tapdItems = (tapdRes?.items || []).map((item) => ({ label: item.nama, value: item.id }));
 
@@ -42,8 +41,15 @@ export const RkaSkpdAssignTapdForm = ({ data, onClose }: RkaSkpdAssignTapdFormPr
 		handleSubmit,
 		control,
 		setError,
+		reset,
 		formState: { isSubmitting, isValid }
 	} = methods;
+
+	const handleClose = () => {
+		resetFormEmpty(reset);
+		if (onClose) onClose();
+		else back();
+	};
 
 	const onSubmit = async (formData: OutputAssignTapdSchema) => {
 		await assignTapdToSkpd({ tapdId: formData.tapdId, rkaSkpdIds: data.id })

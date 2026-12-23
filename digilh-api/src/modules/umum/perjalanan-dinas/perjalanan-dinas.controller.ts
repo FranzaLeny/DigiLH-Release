@@ -20,6 +20,7 @@ import {
 	PerjalananDinasOverlapSchema,
 	PerjalananDinasPaginationSchema,
 	PerjalananDinasParamSchema,
+	PerjalananDinasProposeSchema,
 	PerjalananDinasRegisterBookQuerySchema,
 	PerjalananDinasRegisterSchema,
 	PerjalananDinasRekapQuerySchema,
@@ -29,6 +30,7 @@ import {
 import { getOrGenerateLaporan } from './perjalanan-dinas-laporan.service';
 import {
 	getPerjalananDinasRegister,
+	proposePerjalananDinas,
 	registerPerjalananDinas
 } from './perjalanan-dinas-register.service';
 
@@ -129,6 +131,19 @@ export const registerPerjalananDinasHandler = factory.createHandlers(
 		const body = c.req.valid('json');
 		const { userId } = c.get('session');
 		const result = await registerPerjalananDinas(id, body, userId);
+		return c.json(result);
+	}
+);
+
+export const proposePerjalananDinasHandler = factory.createHandlers(
+	authMiddleware({ perjalanan_dinas: ['create'] }),
+	zValidator('param', PerjalananDinasParamSchema, 'Pengajuan Perjalanan Dinas'),
+	zValidator('json', PerjalananDinasProposeSchema, 'Pengajuan Perjalanan Dinas'),
+	async (c) => {
+		const { id } = c.req.valid('param');
+		const body = c.req.valid('json');
+		const session = c.get('session');
+		const result = await proposePerjalananDinas(id, body, session);
 		return c.json(result);
 	}
 );

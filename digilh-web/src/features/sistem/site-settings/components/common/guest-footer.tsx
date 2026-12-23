@@ -31,8 +31,7 @@ const DEFAULT_FOOTER_DATA = {
 		{ platform: 'facebook', href: 'https://facebook.com/dlhlembata' },
 		{ platform: 'instagram', href: 'https://instagram.com/dlhlembata' },
 		{ platform: 'youtube', href: 'https://youtube.com/@dlhlembata' }
-	],
-	copyright: { licenseUrl: '/LICENSE.txt' }
+	]
 };
 
 function FacebookSvg({ className }: { className?: string }) {
@@ -68,7 +67,7 @@ function TwitterSvg({ className }: { className?: string }) {
 }
 
 export const GuestFooter = ({ organisasi }: { organisasi?: OrganisasiRow | null } = {}) => {
-	const { organization, contact, socialLinks, copyright } = DEFAULT_FOOTER_DATA;
+	const { organization, contact, socialLinks } = DEFAULT_FOOTER_DATA;
 
 	const fullAddress =
 		[
@@ -261,17 +260,7 @@ export const GuestFooter = ({ organisasi }: { organisasi?: OrganisasiRow | null 
 						© 2026 {organisasi?.singkatan || organisasi?.nama || organization.fullName}. Hak Cipta
 						Dilindungi Undang-Undang.
 					</p>
-					<p>
-						Dikelola dengan ❤️ untuk Kelestarian Bumi Lomblen |{' '}
-						<a
-							className='font-medium text-emerald-800 hover:underline dark:text-emerald-400'
-							href={copyright.licenseUrl || '/LICENSE.txt'}
-							rel='noopener noreferrer'
-							target='_blank'
-						>
-							Lisensi Sistem
-						</a>
-					</p>
+					<p>Dikelola dengan ❤️ untuk Kelestarian Bumi Lomblen</p>
 				</div>
 			</div>
 		</footer>

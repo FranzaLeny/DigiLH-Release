@@ -8,7 +8,10 @@ import {
 	findPenomoranByIdForUpdate,
 	incrementPenomoranNomorUrut
 } from '@modules/umum/penomoran/penomoran.repository';
-import { resolveTemplatePenomoran } from '@modules/umum/penomoran/penomoran.service';
+import {
+	formatTemplatePenomoran,
+	resolveTemplatePenomoran
+} from '@modules/umum/penomoran/penomoran.service';
 import type { SuratKeluarInsert } from '@modules/umum/surat-keluar/surat-keluar.model';
 import {
 	deleteSuratKeluar,
@@ -16,7 +19,6 @@ import {
 	findSuratKeluarByIdForUpdate,
 	insertSuratKeluar
 } from '@modules/umum/surat-keluar/surat-keluar.repository';
-import { WC_NO } from '@/core/constants/surat';
 
 import type {
 	SuratPengantarAgendaItem,
@@ -157,12 +159,27 @@ const formatNomorSuratAgenda = (params: {
 	noTemplate: string | null;
 	penomoranTemplate: string | null;
 	noUrut: number;
+	tanggal: string;
+	klasifikasiKode: string | null;
+	penomoranKode: string | null;
+	kodeSkpd: string | null;
+	sifat: string | null;
 }): string => {
 	const template = params.noTemplate || params.penomoranTemplate;
 	if (!template || template.trim().length === 0) {
 		return String(params.noUrut);
 	}
-	return template.replaceAll(WC_NO, String(params.noUrut));
+	return formatTemplatePenomoran({
+		template,
+		context: {
+			tanggal: params.tanggal,
+			klasifikasiKode: params.klasifikasiKode,
+			kode: params.penomoranKode,
+			kodeSkpd: params.kodeSkpd,
+			sifat: params.sifat,
+			noUrut: params.noUrut
+		}
+	});
 };
 
 export const getSuratPengantarList = async (options: GetSuratPengantarListOptions) => {
@@ -414,8 +431,8 @@ export const assignSuratPengantarRegisterNumber = async (id: string, userId: str
 			context: {
 				tanggal: current.tanggal,
 				klasifikasiKode: detail?.klasifikasi?.kode,
-				kodeSkpd: penomoran.kodeSkpd || detail?.skpd?.kode,
-				kodeJenisNaskah: detail?.penomoran?.jenisNaskah?.kode,
+				kode: penomoran.kode,
+				kodeSkpd: penomoran.kodeSkpd,
 				sifat: detail?.sifat
 			}
 		});
@@ -599,7 +616,12 @@ export const getSuratPengantarAgenda = async (
 		nomor: formatNomorSuratAgenda({
 			noTemplate: row.noTemplate,
 			penomoranTemplate: row.penomoranTemplate,
-			noUrut: row.noUrut
+			noUrut: row.noUrut,
+			tanggal: row.tanggal,
+			klasifikasiKode: row.kodeKlasifikasi,
+			penomoranKode: row.penomoranKode,
+			kodeSkpd: row.kodeSkpd,
+			sifat: row.sifat
 		}),
 		tanggal: row.tanggal,
 		tujuan: row.tujuan,

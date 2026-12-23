@@ -18,6 +18,7 @@ import { STATUS } from '@/shared/constants/status';
 import { useReactQuery } from '@/shared/hooks/use-react-query';
 import { getFieldErrors } from '@/shared/lib/api-client';
 import { cn } from '@/shared/utils/css';
+import { resetFormEmpty } from '@/shared/utils/form';
 import { zodResolver } from '@/shared/utils/zod';
 import { QUERY_KEYS } from '../../constants';
 import { type InputPengaturanUpsertSchema, PresensiPengaturanUpsertSchema } from '../../schema';
@@ -47,7 +48,11 @@ type PengaturanFormProps = {
 
 export const PengaturanForm = ({ skpdId, initialData, namaSkpd, onClose }: PengaturanFormProps) => {
 	const { back } = useRouter();
-	const handleClose = () => (onClose ? onClose() : back());
+	const handleClose = () => {
+		resetFormEmpty(reset);
+		if (onClose) onClose();
+		else back();
+	};
 	const { invalidateQueries } = useReactQuery();
 
 	const isActive = initialData?.status === STATUS.ACTIVE;
@@ -59,6 +64,7 @@ export const PengaturanForm = ({ skpdId, initialData, namaSkpd, onClose }: Penga
 		setError,
 		watch,
 		trigger,
+		reset,
 		formState: { isSubmitting, errors }
 	} = useForm<InputPengaturanUpsertSchema>({
 		resolver: zodResolver(PresensiPengaturanUpsertSchema),

@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { cva, type VariantProps } from 'class-variance-authority';
 
@@ -26,18 +26,21 @@ export const STATUS_COLOR: Record<number, BadgeProps['variant']> = {
 	[STATUS.ACTIVE]: 'success',
 	[STATUS.DELETED]: 'destructive',
 	[STATUS.INACTIVE]: 'warning',
+	[STATUS.PENDING]: 'warning',
+	[STATUS.REGISTERED]: 'success',
 	[STATUS.ARCHIVED]: 'secondary',
 	[STATUS.LOCKED]: 'default',
 	[STATUS.DRAFT]: 'secondary',
 	[STATUS.PUBLISHED]: 'success'
 };
+
 type StatusBadgeProps = { status: number | null; label?: string } & Omit<
 	BadgeProps,
 	'variant' | 'children'
 >;
 
 export const StatusBadge = ({ status, label, className, ...props }: StatusBadgeProps) => {
-	const variant = status ? STATUS_COLOR[status] : 'default';
+	const variant = typeof status === 'number' ? (STATUS_COLOR[status] ?? 'default') : 'default';
 	return typeof status === 'number' ? (
 		<Badge
 			className={cn(colorVariants({ variant }), className)}

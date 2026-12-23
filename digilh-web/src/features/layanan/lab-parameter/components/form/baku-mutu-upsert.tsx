@@ -13,6 +13,7 @@ import { LoadingOverlay } from '@/shared/components/ui/loading';
 import { Button } from '@/shared/components/ui/shadcn/button';
 import { useReactQuery } from '@/shared/hooks/use-react-query';
 import { getFieldErrors } from '@/shared/lib/api-client';
+import { resetFormEmpty } from '@/shared/utils/form';
 import { zodResolver } from '@/shared/utils/zod';
 import { INITIAL_DEFAULT_BAKU_MUTU_VALUES, JENIS_RUMUS_OPTIONS, QUERY_KEYS } from '../../constants';
 import {
@@ -87,7 +88,11 @@ export const BakuMutuUpsertForm = ({ isEdit, id, parameter, data, onClose }: Bak
 
 	const canSubmit = isDirty && isValid && !isSubmitting;
 
-	const handleClose = () => (onClose ? onClose() : back());
+	const handleClose = () => {
+		resetFormEmpty(reset);
+		if (onClose) onClose();
+		else back();
+	};
 
 	const onSubmit = async (payload: OutputBakuMutuCreateSchema | OutputBakuMutuUpdateSchema) => {
 		const bakuMutu = payload.bakuMutu ? payload.bakuMutu.trim() : null;
@@ -100,7 +105,7 @@ export const BakuMutuUpsertForm = ({ isEdit, id, parameter, data, onClose }: Bak
 
 		await action
 			.then(async () => {
-				reset();
+				resetFormEmpty(reset);
 				await invalidateQueries(QUERY_KEYS.all, { removeQuery: QUERY_KEYS.list() });
 				toast.success('Berhasil', {
 					description: `Standar baku mutu berhasil ${isEdit ? 'diubah' : 'ditambahkan'}`

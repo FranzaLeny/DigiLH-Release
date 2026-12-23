@@ -20,7 +20,6 @@ import {
 	string,
 	superRefine,
 	trim,
-	uuid,
 	uuidv7
 } from 'zod/mini';
 
@@ -29,7 +28,7 @@ import { OffsetSchemaShape, statusSchema, statusStringSchema } from '@/core/vali
 
 const isoTimeSchema = iso.time();
 const isoDateSchema = iso.date();
-export const PresensiParamSchema = strictObject({ id: uuid() });
+export const PresensiParamSchema = strictObject({ id: uuidv7() });
 
 export const PresensiLogCreateSchema = strictObject({
 	id: uuidv7(),

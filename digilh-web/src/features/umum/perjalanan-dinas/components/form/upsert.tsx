@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useEffect, useState, useTransition } from 'react';
+import { useEffect, useRef, useState, useTransition } from 'react';
 import { type Path, useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 
@@ -10,6 +10,7 @@ import { Button } from '@/shared/components/ui/shadcn/button';
 import { Tabs, TabsList, TabsTrigger } from '@/shared/components/ui/tabs';
 import { useReactQuery } from '@/shared/hooks/use-react-query';
 import { getFieldErrors } from '@/shared/lib/api-client';
+import { resetFormEmpty } from '@/shared/utils/form';
 import { formatTingkatPd } from '@/shared/utils/format';
 import { zodResolver } from '@/shared/utils/zod';
 import { INITIAL_DEFAULT_VALUES, QUERY_KEYS } from '../../constants';
@@ -121,10 +122,25 @@ export const UpsertForm = ({
 		setError,
 		trigger,
 		watch,
+		reset,
 		formState: { isSubmitting, isValid, isDirty, dirtyFields }
 	} = formControl;
 
 	const canSubmit = isDirty && isValid && !isSubmitting;
+	const watchedTahun = watch('tahun');
+	const prevTahunRef = useRef(watchedTahun);
+	useEffect(() => {
+		if (prevTahunRef.current === watchedTahun) return;
+		prevTahunRef.current = watchedTahun;
+		setValue('penomoranId', '', { shouldValidate: true, shouldDirty: true });
+		setValue('noTemplate', null, { shouldDirty: true });
+		setValue('spdPenomoranId', null, { shouldValidate: true, shouldDirty: true });
+		setValue('spdNoTemplate', null, { shouldDirty: true });
+		setValue('subBlId', null, { shouldValidate: true, shouldDirty: true });
+		setValue('akunId', null, { shouldValidate: true, shouldDirty: true });
+		setValue('kodeRekening', null, { shouldValidate: true, shouldDirty: true });
+	}, [watchedTahun, setValue]);
+
 	const pelaksana0 = watch('pelaksana.0');
 	const isDirtyPelaksana =
 		dirtyFields?.pelaksana?.at(0)?.eselon || dirtyFields?.pelaksana?.at(0)?.pangkatGol;
@@ -141,7 +157,12 @@ export const UpsertForm = ({
 		}
 	}, [pelaksana0, setValue, isDirtyPelaksana]);
 
-	const handleClose = () => (onClose ? onClose() : back());
+	const handleClose = () => {
+		setCurrentStep(0);
+		resetFormEmpty(reset);
+		if (onClose) onClose();
+		else back();
+	};
 
 	const goToStep = (step: number) => {
 		setCurrentStep(step);

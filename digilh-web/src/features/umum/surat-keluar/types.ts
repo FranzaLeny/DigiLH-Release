@@ -53,7 +53,14 @@ export type SuratKeluarListItem = Pick<
 	| 'tujuan'
 	| 'penomoranId'
 	| 'noTemplate'
-> & { suratPengantarId?: string | null };
+> & {
+	klasifikasiKode?: string | null;
+	penomoranTemplate?: string | null;
+	penomoranKode?: string | null;
+	kodeSkpd?: string | null;
+	suratPengantarId?: string | null;
+	notaDinasPdId?: string | null;
+};
 
 export type SuratKeluar = SuratKeluarRow & {
 	createdByUser: { name: string; username: string | null };
@@ -68,6 +75,7 @@ export type SuratKeluar = SuratKeluarRow & {
 		tanggalTerima: string | null;
 		namaPenerima: string | null;
 	} | null;
+	notaDinasPd?: { id: string; namaKegiatan: string | null; namaTtd: string; tanggal: string } | null;
 };
 
 export type GetSuratKeluarParams = {

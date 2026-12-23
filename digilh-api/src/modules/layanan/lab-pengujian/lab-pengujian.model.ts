@@ -3,6 +3,12 @@ import type { PenomoranRow } from '@modules/umum/penomoran/penomoran.model';
 import type { labPengujian, labPengujianDetail } from './lab-pengujian.schema';
 
 export type LabPengujianRow = typeof labPengujian.$inferSelect;
+export type LabPengujianListRow = LabPengujianRow & {
+	klasifikasiKode: string | null;
+	penomoranTemplate: string | null;
+	penomoranKode: string | null;
+	kodeSkpd: string | null;
+};
 export type NewLabPengujian = typeof labPengujian.$inferInsert;
 
 export type LabPengujianDetailRow = typeof labPengujianDetail.$inferSelect;

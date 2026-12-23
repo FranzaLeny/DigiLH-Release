@@ -26,9 +26,9 @@ import {
 	TableSection
 } from '@/shared/components/ui/table-data';
 import { STATUS } from '@/shared/constants/status';
-import { WC_NO } from '@/shared/constants/surat';
 import { usePaginationQuery } from '@/shared/hooks/use-pagination-query';
 import { formatDate } from '@/shared/utils/date';
+import { resolveNomorSuratPreview } from '@/shared/utils/format';
 import {
 	API_PATH,
 	type LabPengujianAction,
@@ -123,9 +123,16 @@ export const PengujianListPage = () => {
 						const displayNomor =
 							item.nomor ??
 							(item.nomorUrut
-								? item.nomorTemplate
-									? item.nomorTemplate.replace(WC_NO, String(item.nomorUrut))
-									: `LHU #${item.nomorUrut}`
+								? resolveNomorSuratPreview({
+										template: item.nomorTemplate,
+										penomoranTemplate: item.penomoranTemplate,
+										tanggal: item.tanggal,
+										sifat: 'R',
+										klasifikasiKode: item.klasifikasiKode,
+										kode: item.penomoranKode,
+										kodeSkpd: item.kodeSkpd,
+										noUrut: item.nomorUrut
+									}) || `LHU #${item.nomorUrut}`
 								: 'Draft (Belum Diregister)');
 
 						return (

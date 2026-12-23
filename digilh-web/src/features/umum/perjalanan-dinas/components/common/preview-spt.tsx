@@ -5,9 +5,8 @@ import { Fragment, useEffect, useRef, useState } from 'react';
 import { FooterSurat, PreviewKopSurat } from '@/features/umum/kop-surat/components/common/preview';
 import type { KopSurat } from '@/features/umum/kop-surat/types';
 import { usePangkatGolongan } from '@/features/umum/pangkat-golongan/hooks';
-import { WC_NO_ST } from '@/shared/constants/surat';
 import { formatDate } from '@/shared/utils/date';
-import { fillNomorSurat } from '@/shared/utils/format';
+import { resolveNomorSuratPreview } from '@/shared/utils/format';
 import { detectJenisNip, formatNip } from '@/shared/utils/nip';
 import type { PerjalananDinas } from '../../types';
 
@@ -56,8 +55,17 @@ export const PreviewSpt = (props: PreviewSptProps) => {
 			<div className='pt-2 text-center leading-tight uppercase underline'>SURAT TUGAS (ST)</div>
 			<div className='pb-4 text-center leading-none whitespace-pre'>
 				Nomor :{' '}
-				{fillNomorSurat(noTemplate || data.penomoran?.template, noUrut, WC_NO_ST) ||
-					(noUrut ? String(noUrut) : '... ...')}
+				{resolveNomorSuratPreview({
+					template: noTemplate,
+					penomoranTemplate: data.penomoran?.template,
+					tanggal,
+					sifat: 'B',
+					klasifikasiKode: data.klasifikasi?.kode,
+					kode: data.penomoran?.kode,
+					kodeSkpd: data.penomoran?.kodeSkpd,
+					noUrut,
+					noPlaceholder: '... ...'
+				}) || (noUrut ? String(noUrut) : '... ...')}
 			</div>
 
 			<table className='w-full min-w-full'>

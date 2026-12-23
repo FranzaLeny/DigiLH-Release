@@ -8,7 +8,7 @@ import { ReadonlyAuthorField, ReadonlyField } from '@/shared/components/field/re
 import { Link } from '@/shared/components/ui/link';
 import { Button } from '@/shared/components/ui/shadcn/button';
 import { formatLongDate } from '@/shared/utils/date';
-import { fillNomorSurat, joinArrayString } from '@/shared/utils/format';
+import { joinArrayString, resolveNomorSuratPreview } from '@/shared/utils/format';
 import { SIFAT_SURAT } from '../../constants';
 import type { SuratKeluar } from '../../types';
 
@@ -20,11 +20,18 @@ export const ViewForm = ({ onClose, data }: ViewFormProps) => {
 	const handleClose = () => (onClose ? onClose() : back());
 
 	const sifatLabel = SIFAT_SURAT.find((s) => s.value === data.sifat)?.label || data.sifat;
-	const displayNoSurat = data.noTemplate
-		? fillNomorSurat(data.noTemplate, data.noUrut || 'XXX')
-		: data.penomoran?.template
-			? fillNomorSurat(data.penomoran.template, data.noUrut || 'XXX')
-			: 'Mengikuti template Penomoran Surat (Belum diregister)';
+	const displayNoSurat =
+		resolveNomorSuratPreview({
+			template: data.noTemplate,
+			penomoranTemplate: data.penomoran?.template,
+			tanggal: data.tanggal,
+			sifat: data.sifat,
+			klasifikasiKode: data.klasifikasi?.kode,
+			kode: data.penomoran?.kode,
+			kodeSkpd: data.penomoran?.kodeSkpd,
+			noUrut: data.noUrut,
+			noPlaceholder: 'XXX'
+		}) || 'Mengikuti template Penomoran Surat (Belum diregister)';
 
 	return (
 		<>

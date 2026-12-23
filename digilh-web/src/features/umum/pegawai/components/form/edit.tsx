@@ -16,6 +16,7 @@ import { LoadingOverlay } from '@/shared/components/ui/loading';
 import { Button } from '@/shared/components/ui/shadcn/button';
 import { useReactQuery } from '@/shared/hooks/use-react-query';
 import { getFieldErrors } from '@/shared/lib/api-client';
+import { resetFormEmpty } from '@/shared/utils/form';
 import { parseNip } from '@/shared/utils/nip';
 import { zodResolver } from '@/shared/utils/zod';
 import {
@@ -38,6 +39,7 @@ export const EditForm = ({ data, onClose }: EditFormProps) => {
 		setValue,
 		setError,
 		watch,
+		reset,
 		formState: { isSubmitting, isValid, isDirty, dirtyFields }
 	} = useForm<InputUpdateSchema, unknown, OutputUpdateSchema>({
 		resolver: zodResolver(PegawaiUpdateSchema),
@@ -48,7 +50,11 @@ export const EditForm = ({ data, onClose }: EditFormProps) => {
 	const canSubmit = isDirty && isValid && !isSubmitting;
 
 	const { invalidateQueries } = useReactQuery();
-	const handleClose = () => (onClose ? onClose() : back());
+	const handleClose = () => {
+		resetFormEmpty(reset);
+		if (onClose) onClose();
+		else back();
+	};
 
 	const onSubmit = async (formData: OutputUpdateSchema) => {
 		await updatePegawai(data.id, formData)

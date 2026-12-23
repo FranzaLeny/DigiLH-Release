@@ -5,7 +5,7 @@ import type { PerjalananDinasRegisterEntry } from '@/features/umum/perjalanan-di
 import { SIFAT_SURAT } from '@/features/umum/surat-masuk/constants';
 import { formatDate, formatRange } from '@/shared/utils/date';
 import { applyRowBorder, initWorkbook, saveWorkbook, setHorizontal } from '@/shared/utils/excel';
-import { fillNomorSurat } from '@/shared/utils/format';
+import { resolveNomorSuratPreview } from '@/shared/utils/format';
 import type { SuratKeluarAgendaItem, SuratMasukAgendaItem } from './types';
 
 export type ExportAgendaSuratKeluarParams = {
@@ -270,11 +270,18 @@ export const exportAgendaLhuToExcel = async (params: ExportAgendaLhuParams) => {
 	applyRowBorder({ row: headerRow, isHeader: true, maxCol: totalCols, wrap: true });
 
 	items.forEach((item, index) => {
-		const nomorLhu = item.nomorTemplate
-			? fillNomorSurat(item.nomorTemplate, item.nomorUrut || 'XXX')
-			: item.nomorUrut
-				? `#${item.nomorUrut}`
-				: '-';
+		const nomorLhu =
+			resolveNomorSuratPreview({
+				template: item.nomorTemplate,
+				penomoranTemplate: item.penomoranTemplate,
+				tanggal: item.tanggal,
+				sifat: 'R',
+				klasifikasiKode: item.klasifikasiKode,
+				kode: item.penomoranKode,
+				kodeSkpd: item.kodeSkpd,
+				noUrut: item.nomorUrut,
+				noPlaceholder: 'XXX'
+			}) || (item.nomorUrut ? `#${item.nomorUrut}` : '-');
 		const lokasiText = item.alamatLokasi
 			? `${item.namaLokasi}\n${item.alamatLokasi}`
 			: item.namaLokasi;

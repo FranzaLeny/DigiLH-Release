@@ -252,10 +252,16 @@ export const setupDatabaseByUrl = async (
 		}
 	};
 
+	if (!dbUrl?.trim()) {
+		throw new Error('Parameter dbUrl (--db) wajib diisi untuk menjalankan setup database');
+	}
+
 	// 1. Buat database jika diminta (umumnya untuk lokal)
 	if (createDbIfNotExists) {
 		if (!defaultDbUrl) {
-			throw new Error('DEFAULT_DATABASE_URL belum ditentukan untuk membuat database baru');
+			throw new Error(
+				'Parameter defaultDbUrl (--dbDefaultUrl) belum ditentukan untuk membuat database baru'
+			);
 		}
 		const parsedUrl = new URL(dbUrl);
 		const targetDbName = parsedUrl.pathname.replace(/^\//, '');
@@ -291,10 +297,10 @@ export const setupDatabaseByUrl = async (
 		// 3. Sinkronkan skema jika diminta
 		if (schema === 'push') {
 			log('3. Menyinkronkan skema database (drizzle-kit push)...');
-			execSync('bunx drizzle-kit push --force', {
-				env: { ...process.env, DATABASE_URL: dbUrl },
-				stdio: 'inherit'
-			});
+			const apiRoot = resolve(import.meta.dir, '../../..');
+			const childEnv: NodeJS.ProcessEnv = { ...process.env, DRIZZLE_DATABASE_URL: dbUrl };
+			delete childEnv.DATABASE_URL;
+			execSync('bunx drizzle-kit push --force', { cwd: apiRoot, env: childEnv, stdio: 'inherit' });
 			log('   ✅ Skema database berhasil disinkronkan.');
 		} else if (schema === 'migrate') {
 			log('3. Menyinkronkan skema database (drizzle-kit migrate)...');

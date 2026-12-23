@@ -1,16 +1,20 @@
 'use server';
 
 import {
-	deleteFileR2,
-	presignedPutUrlR2,
-	type R2PresignedPutUrlsParams
-} from '@/shared/lib/aws-sdk';
+	deleteStorageFileAction,
+	getStoragePresignedUrlAction
+} from '@/features/sistem/storage/actions';
+import type { PresignedRequestParams } from '@/features/sistem/storage/types';
 
 export const getUploadUrlPresensi = async (
-	params: Omit<R2PresignedPutUrlsParams<'presensi'>, 'entity'>
+	params: Omit<PresignedRequestParams<'presensi'>, 'entity' | 'contentType'> & { type: string }
 ) => {
 	try {
-		return await presignedPutUrlR2({ ...params, entity: 'presensi' });
+		return await getStoragePresignedUrlAction({
+			entity: 'presensi',
+			contentType: params.type,
+			data: params.data
+		});
 	} catch {
 		return null;
 	}
@@ -18,7 +22,7 @@ export const getUploadUrlPresensi = async (
 
 export const deleteFile = async (key: string) => {
 	try {
-		return await deleteFileR2(key);
+		return await deleteStorageFileAction(key, 'presensi');
 	} catch {
 		return null;
 	}

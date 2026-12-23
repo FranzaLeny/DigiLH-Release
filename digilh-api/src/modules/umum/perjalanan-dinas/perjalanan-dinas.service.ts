@@ -1,8 +1,8 @@
 import { STATUS, STATUS_LABEL } from '@core/constants/status';
 import db from '@core/lib/db';
-import { resolveOrThrow, validateOrThrow } from '@core/utils/error';
+import { forbidden, resolveOrThrow, validateOrThrow } from '@core/utils/error';
 import type { PerjalananDinasInput, PerjalananDinasUpdate } from '@modules/schema';
-import { WC_NO_SPD, WC_NO_ST } from '@/core/constants/surat';
+import { WC_NO } from '@/core/constants/surat';
 import type { SessionUser } from '@/core/middlewares/auth';
 
 import type { PerjalananDinasRekapItem, PerjalananDinasRekapQuery } from './perjalanan-dinas.model';
@@ -128,15 +128,28 @@ export const modifyPerjalananDinas = async (
 		dasar === undefined &&
 		tujuan === undefined &&
 		pelaksana === undefined;
+
+	if (!hasPepermission) {
+		const isIllegalStatus =
+			(rest.status !== undefined && rest.status !== STATUS.PENDING && rest.status !== STATUS.DRAFT) ||
+			(rest.spdStatus !== undefined &&
+				rest.spdStatus !== STATUS.PENDING &&
+				rest.spdStatus !== STATUS.DRAFT);
+		if (isIllegalStatus) {
+			return forbidden();
+		}
+	}
+
 	const query: { createdBy?: string } = hasPepermission ? {} : { createdBy: userId };
 	return db.transaction(async (tx) => {
 		const perjalananDinasResult = await updatePerjalananDinas({
 			id,
 			data: { ...rest, updatedBy: session.userId },
 			client: tx,
-			query: isStatusUpdate
-				? query
-				: { ...query, lt: { status: STATUS.REGISTERED, spdStatus: STATUS.REGISTERED } }
+			query:
+				isStatusUpdate && hasPepermission
+					? query
+					: { ...query, lt: { status: STATUS.REGISTERED, spdStatus: STATUS.REGISTERED } }
 		});
 
 		if (!perjalananDinasResult) {
@@ -302,10 +315,10 @@ export const getPerjalananDinasRekap = async (options: PerjalananDinasRekapQuery
 		}
 
 		const nomorSt =
-			row.status === STATUS.REGISTERED ? fillNomorSurat(row.noTemplate, row.noUrut, WC_NO_ST) : null;
+			row.status === STATUS.REGISTERED ? fillNomorSurat(row.noTemplate, row.noUrut, WC_NO) : null;
 		const nomorSpd =
 			row.withSpd === 1 && row.spdStatus === STATUS.REGISTERED
-				? fillNomorSurat(row.spdNoTemplate, row.spdNoUrut, WC_NO_SPD)
+				? fillNomorSurat(row.spdNoTemplate, row.spdNoUrut, WC_NO)
 				: null;
 
 		group.perjalanan.push({

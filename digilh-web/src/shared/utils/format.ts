@@ -1,152 +1,78 @@
 import {
 	WC_BULAN,
-	WC_BULAN_ROMAWI,
 	WC_KLASIFIKASI,
-	WC_KODE_JENIS_NASKAH,
-	WC_KODE_SKPD,
+	WC_KODE,
 	WC_NO,
 	WC_SIFAT,
+	WC_SKPD,
 	WC_TAHUN
 } from '../constants/surat';
 import { romanize } from './number';
 
-type TemplateNomor = {
-	prefix: string;
-	klasifikasiKode: string;
-	skpdSingkatan: string;
-	bulan: number | string;
-	tahun: number | string;
-	noUrut?: number | string;
-};
-
-const ROMAN_MONTH_REGEX = /^(I|II|III|IV|V|VI|VII|VIII|IX|X|XI|XII)$/i;
-const YEAR_4_REGEX = /^\d{4}$/;
-const PREFIX_REGEX = /^[A-Z]{1,4}$/i;
-const ROMAN_YEAR_SEGMENT_REGEX = /\/(I|II|III|IV|V|VI|VII|VIII|IX|X|XI|XII)\/(\d{4})(?=\/|$)/i;
-const WILDCARD_TOKEN_REGEX =
-	/\{(sifat|klasifikasi|kodeSkpd|kodeJenisNaskah|bulanRomawi|bulan|tahun)\}/;
-
-export const formatNomorSurat = (templateNomor: TemplateNomor) => {
-	return [
-		templateNomor.prefix,
-		templateNomor.klasifikasiKode,
-		templateNomor.skpdSingkatan,
-		templateNomor.noUrut || WC_NO,
-		romanize(templateNomor.bulan),
-		templateNomor.tahun
-	].join('/');
-};
-
-export const splitFormatNomorSurat = (noTemplate: string) => {
-	const [prefix, klasifikasiKode, skpdSingkatan, noUrut, bulan, tahun] = noTemplate.split('/');
-	return { prefix, klasifikasiKode, skpdSingkatan, noUrut, bulan, tahun };
-};
-
-export type SyncNomorSuratParams = {
-	currentTemplate?: string | null;
+export type ResolveNomorSuratPreviewParams = {
+	template?: string | null;
 	penomoranTemplate?: string | null;
-	prefix?: string | null;
+	fallbackTemplate?: string | null;
+	tanggal?: string | null;
+	sifat?: string | null;
 	klasifikasiKode?: string | null;
-	skpdSingkatan?: string | null;
-	jenisNaskahKode?: string | null;
-	bulan?: number | string | null;
-	tahun?: number | string | null;
-	noUrut?: string;
+	kode?: string | null;
+	kodeSkpd?: string | null;
+	noUrut?: number | string | null;
+	noPlaceholder?: string;
 };
 
-export const syncNomorSuratTemplate = (params: SyncNomorSuratParams): string | null => {
+export const resolveNomorSuratPreview = (params: ResolveNomorSuratPreviewParams): string => {
 	const {
-		currentTemplate,
+		template,
 		penomoranTemplate,
-		prefix,
+		fallbackTemplate,
+		tanggal,
+		sifat,
 		klasifikasiKode,
-		skpdSingkatan,
-		jenisNaskahKode,
-		bulan,
-		tahun,
-		noUrut = WC_NO
+		kode,
+		kodeSkpd,
+		noUrut,
+		noPlaceholder = WC_NO
 	} = params;
 
-	if (!bulan || !tahun) return currentTemplate ?? null;
+	const source = template?.trim() || penomoranTemplate?.trim() || fallbackTemplate?.trim() || '';
+	const hasValidNoUrut =
+		noUrut !== null && noUrut !== undefined && String(noUrut).trim() !== '' && String(noUrut) !== '0';
 
-	const cleanCurrent = currentTemplate?.trim() || '';
-	const cleanPenomoran = penomoranTemplate?.trim() || '';
-	const source = cleanCurrent || cleanPenomoran;
-	const romanMonth = String(romanize(bulan));
-	const paddedMonth = String(bulan).padStart(2, '0');
-	const yearStr = String(tahun);
-
-	// 1. Jika belum ada template sama sekali, gunakan formatNomorSurat bila komponen utama lengkap
 	if (!source) {
-		if (!klasifikasiKode || !skpdSingkatan) return null;
-		return formatNomorSurat({
-			prefix: prefix || 'B',
-			klasifikasiKode,
-			skpdSingkatan,
-			bulan,
-			tahun,
-			noUrut
-		});
+		return hasValidNoUrut ? String(noUrut) : '';
 	}
 
-	// 2. Jika source mengandung wildcard ({sifat}, {klasifikasi}, {kodeSkpd}, {kodeJenisNaskah}, {bulanRomawi}, {bulan}, {tahun})
-	if (WILDCARD_TOKEN_REGEX.test(source)) {
-		if (!klasifikasiKode && source.includes(WC_KLASIFIKASI)) return cleanCurrent || null;
-		let replaced = source
-			.replaceAll(WC_SIFAT, prefix || 'B')
-			.replaceAll(WC_KLASIFIKASI, klasifikasiKode || WC_KLASIFIKASI)
-			.replaceAll(WC_KODE_SKPD, skpdSingkatan || WC_KODE_SKPD)
-			.replaceAll(WC_KODE_JENIS_NASKAH, jenisNaskahKode || WC_KODE_JENIS_NASKAH)
-			.replaceAll(WC_BULAN_ROMAWI, romanMonth)
-			.replaceAll(WC_BULAN, paddedMonth)
-			.replaceAll(WC_TAHUN, yearStr);
+	const [tahunStr, bulanStr] = tanggal ? tanggal.split('-') : [];
+	const romanMonth = resolveRomanMonth(bulanStr);
+	const yearStr = resolveYear(tahunStr);
 
-		if (prefix) {
-			const segments = replaced.split('/');
-			if (segments.length > 1 && PREFIX_REGEX.test(segments[0])) {
-				segments[0] = prefix;
-				replaced = segments.join('/');
-			}
-		}
-		return replaced;
-	}
+	const replaced = source
+		.replaceAll(WC_SIFAT, sifat?.trim() || WC_SIFAT)
+		.replaceAll(WC_KLASIFIKASI, klasifikasiKode?.trim() || WC_KLASIFIKASI)
+		.replaceAll(WC_KODE, kode?.trim() || WC_KODE)
+		.replaceAll(WC_SKPD, kodeSkpd?.trim() || WC_SKPD)
+		.replaceAll(WC_BULAN, romanMonth)
+		.replaceAll(WC_TAHUN, yearStr);
 
-	// 3. Jika formatnya sesuai formatNomorSurat (6 segmen: prefix/klasifikasi/skpd/{nomor}/ROMAN/YYYY)
-	const parts = source.split('/');
-	const isStandardFormatNomorSurat =
-		parts.length === 6 &&
-		PREFIX_REGEX.test(parts[0]) &&
-		parts[3] === noUrut &&
-		ROMAN_MONTH_REGEX.test(parts[4]) &&
-		YEAR_4_REGEX.test(parts[5]);
-
-	if (isStandardFormatNomorSurat) {
-		return formatNomorSurat({
-			prefix: prefix || parts[0] || 'B',
-			klasifikasiKode: klasifikasiKode || parts[1],
-			skpdSingkatan: skpdSingkatan || parts[2],
-			noUrut: parts[3] || noUrut,
-			bulan,
-			tahun
-		});
-	}
-
-	// 4. Jika urutannya berbeda namun memiliki segmen bulan Romawi dan tahun (misal ***/IV/2026)
-	if (ROMAN_YEAR_SEGMENT_REGEX.test(source)) {
-		return source.replace(ROMAN_YEAR_SEGMENT_REGEX, `/${romanMonth}/${yearStr}`);
-	}
-
-	// 5. Format tidak dikenali (input kustom user) -> abaikan
-	return cleanCurrent || null;
+	const noReplacement = hasValidNoUrut ? String(noUrut) : noPlaceholder;
+	return replaced.includes(WC_NO) ? replaced.replaceAll(WC_NO, noReplacement) : replaced;
 };
 
-export const fillNomorSurat = (
-	noTemplate?: string | null,
-	noUrut?: number | string | null,
-	prefix?: string
-) => {
-	if (!noTemplate) return '';
-	return noTemplate.replace(prefix || WC_NO, noUrut ? noUrut.toString() : '... ...');
+const resolveRomanMonth = (bulan?: number | string | null): string => {
+	if (bulan === null || bulan === undefined || String(bulan).trim() === '') {
+		return WC_BULAN;
+	}
+	const roman = romanize(bulan);
+	return typeof roman === 'string' && roman.length > 0 ? roman : WC_BULAN;
+};
+
+const resolveYear = (tahun?: number | string | null): string => {
+	if (tahun === null || tahun === undefined || String(tahun).trim() === '') {
+		return WC_TAHUN;
+	}
+	return String(tahun).trim();
 };
 
 export const formatPangkat = (

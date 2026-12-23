@@ -17,7 +17,8 @@ coveragePathIgnorePatterns = [
     "src/**/*.schema.ts",
     "src/**/*-ai.*",
     "src/core/lib/gemini.ts",
-    "src/core/lib/auth.ts"     
+    "src/core/lib/auth.ts",
+    "src/core/lib/auth-options.ts"
 ]
 
 

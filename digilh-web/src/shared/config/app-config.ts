@@ -8,6 +8,7 @@ export const APP_LOCALE = { direction: 'ltr', lang: config.locale || 'id' };
 
 export const APP_LOGO_URL = config.logoUrl || '/images/logo/app-logo.webp';
 export const APP_DOWNLOAD_URL = config.appDownloadUrl;
+export const APP_VERSION = process.env.NEXT_PUBLIC_APP_VERSION || '';
 
 export const APP_CONFIG = { ...config, description: meta.nameDescription };
 export const SECTION = siteSection;
@@ -149,10 +150,37 @@ export const ROOT_METADATA: Metadata = {
 	robots: IS_INDEXABLE ? INDEX_ROBOTS : NO_INDEX_ROBOTS
 };
 
-export const IMG_REMOTE_PATTERNS = imageRemotePatterns as {
+type ImageRemotePattern = {
 	protocol?: 'https' | 'http' | undefined;
 	hostname: string;
 	port?: string | undefined;
 	pathname?: string | undefined;
 	search?: string | undefined;
-}[];
+};
+
+const getStorageRemotePattern = (): ImageRemotePattern | null => {
+	const rawUrl = process.env.STORAGE_BASE_URL || process.env.NEXT_PUBLIC_STORAGE_BASE_URL;
+	if (!rawUrl) return null;
+
+	try {
+		const url = new URL(rawUrl);
+		const protocol = url.protocol.replace(':', '');
+		if (protocol !== 'http' && protocol !== 'https') return null;
+
+		const basePath = url.pathname.replace(/\/+$/, '');
+		return {
+			protocol,
+			hostname: url.hostname,
+			...(url.port ? { port: url.port } : {}),
+			pathname: basePath ? `${basePath}/**` : '/**'
+		};
+	} catch {
+		return null;
+	}
+};
+
+const storageRemotePattern = getStorageRemotePattern();
+
+export const IMG_REMOTE_PATTERNS: ImageRemotePattern[] = storageRemotePattern
+	? [storageRemotePattern]
+	: (imageRemotePatterns as ImageRemotePattern[]);

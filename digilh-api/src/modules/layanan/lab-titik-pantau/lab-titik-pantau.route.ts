@@ -1,4 +1,4 @@
-import { UUID_REGEX } from '@core/constants/uuid';
+import { UUID_V7_REGEX } from '@core/constants/uuid';
 import factory from '@core/lib/hono/factory';
 
 import {
@@ -13,8 +13,8 @@ const route = factory.createApp();
 
 route.get('/', ...getTitikPantauListHandler);
 route.post('/', ...createTitikPantauHandler);
-route.get(`/:id{${UUID_REGEX}}`, ...getTitikPantauDetailHandler);
-route.patch(`/:id{${UUID_REGEX}}`, ...modifyTitikPantauHandler);
-route.delete(`/:id{${UUID_REGEX}}`, ...removeTitikPantauHandler);
+route.get(`/:id{${UUID_V7_REGEX}}`, ...getTitikPantauDetailHandler);
+route.patch(`/:id{${UUID_V7_REGEX}}`, ...modifyTitikPantauHandler);
+route.delete(`/:id{${UUID_V7_REGEX}}`, ...removeTitikPantauHandler);
 
 export const labTitikPantauRoutes = route;

@@ -34,7 +34,7 @@ import {
 import { usePaginationQuery } from '@/shared/hooks/use-pagination-query';
 import { useTahun } from '@/shared/hooks/use-tahun';
 import { formatLongDate } from '@/shared/utils/date';
-import { fillNomorSurat } from '@/shared/utils/format';
+import { resolveNomorSuratPreview } from '@/shared/utils/format';
 import {
 	API_PATH,
 	PATHNAME,
@@ -157,11 +157,17 @@ export const SuratPengantarListPage = () => {
 							</TableCell>
 							<TableCell className='font-medium'>{item.noUrut || '-'}</TableCell>
 							<TableCell className='font-medium'>
-								{item.noTemplate
-									? fillNomorSurat(item.noTemplate, item.noUrut || 'XXX')
-									: item.noUrut
-										? `#${item.noUrut}`
-										: 'Template Penomoran Surat'}
+								{resolveNomorSuratPreview({
+									template: item.noTemplate,
+									penomoranTemplate: item.penomoranTemplate,
+									tanggal: item.tanggal,
+									sifat: item.sifat,
+									klasifikasiKode: item.klasifikasiKode,
+									kode: item.penomoranKode,
+									kodeSkpd: item.kodeSkpd,
+									noUrut: item.noUrut,
+									noPlaceholder: 'XXX'
+								}) || (item.noUrut ? `#${item.noUrut}` : 'Template Penomoran Surat')}
 							</TableCell>
 							<TableCell className='font-medium'>{item.perihal || '-'}</TableCell>
 							<TableCell className='font-medium'>

@@ -7,6 +7,7 @@ import {
 	NO_INDEX_HEADER_VALUE,
 	PROTECTED_ROUTE_PREFIXES
 } from '@/shared/config/app-config';
+import pkg from './package.json';
 
 const defaultDevOrigins = ['localhost', '127.0.0.1', '0.0.0.0'];
 const devOriginsEnv =
@@ -30,7 +31,8 @@ const nextConfig: NextConfig = {
 		NEXT_STORAGE_ACCESS_KEY_ID: process.env.STORAGE_ACCESS_KEY_ID,
 		NEXT_STORAGE_SECRET_ACCESS_KEY: process.env.STORAGE_SECRET_ACCESS_KEY,
 
-		NEXT_AUTH_COOKIE_NAME: process.env.BETTER_AUTH_COOKIE_NAME
+		NEXT_AUTH_COOKIE_NAME: process.env.BETTER_AUTH_COOKIE_NAME,
+		NEXT_PUBLIC_APP_VERSION: pkg.version
 	},
 	serverExternalPackages: [],
 	allowedDevOrigins: devOrigins,

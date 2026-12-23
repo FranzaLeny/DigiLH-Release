@@ -1,16 +1,20 @@
 'use server';
 
 import {
-	deleteFileR2,
-	presignedPutUrlR2,
-	type R2PresignedPutUrlsParams
-} from '@/shared/lib/aws-sdk';
+	deleteStorageFilesAction,
+	getStoragePresignedUrlAction
+} from '@/features/sistem/storage/actions';
+import type { PresignedRequestParams } from '@/features/sistem/storage/types';
 
 export const getUploadUrlLogoKopSurat = async (
-	params: Omit<R2PresignedPutUrlsParams<'logo'>, 'entity'>
+	params: Omit<PresignedRequestParams<'logo'>, 'entity' | 'contentType'> & { type: string }
 ) => {
 	try {
-		return await presignedPutUrlR2({ entity: 'logo', ...params });
+		return await getStoragePresignedUrlAction({
+			entity: 'logo',
+			contentType: params.type,
+			data: params.data
+		});
 	} catch {
 		return null;
 	}
@@ -18,7 +22,7 @@ export const getUploadUrlLogoKopSurat = async (
 
 export const deleteLogoKopSurat = async (keys: string[]) => {
 	try {
-		return await Promise.all(keys.map((key) => deleteFileR2(key)));
+		return await deleteStorageFilesAction(keys, 'logo');
 	} catch {
 		return [];
 	}

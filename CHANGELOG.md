@@ -2,6 +2,43 @@
 
 Seluruh perubahan penting pada ekosistem DigiLH dicatat di dokumen ini mengikuti format [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan [Semantic Versioning](https://semver.org/lang/id/).
 
+## [v0.2.1] - 2026-12-23
+
+Rilis v0.2.1 menghadirkan modul Nota Dinas Perjalanan Dinas lengkap dengan integrasi AI Gemini dan preview cetak, alur pengajuan serta pembatalan nomor ST dan SPD, standarisasi key storage berbasis server action, pembaruan template cetak sesuai Perbup Lembata Nomor 42 Tahun 2025, serta isolasi variabel koneksi database dan konsolidasi perkakas pengembang ke root monorepo.
+
+### Ditambahkan
+- Modul Nota Dinas Perjalanan Dinas lengkap dengan pembuatan draf, saran AI Gemini, preview cetak, manajemen pelaksana/pengikut, registrasi penomoran, dan pembatalan (digilh-api, digilh-web).
+- Endpoint dan antarmuka pengajuan (propose), pembatalan (cancel), serta penolakan (reject) nomor ST dan SPD secara terpisah (digilh-api, digilh-web).
+- Dukungan entity pengaduan, logo, dokumen-publik, dan program pada modul sistem/storage berbasis server action (digilh-api, digilh-web).
+- Tampilan versi aplikasi pada sidebar dan halaman login (digilh-web).
+
+### Diubah
+- Pembaruan template cetak dan aturan Perjalanan Dinas sesuai Perbup Lembata Nomor 42 Tahun 2025 (digilh-api, digilh-web).
+- Standarisasi wildcard penomoran surat ({NO}, {KLASIFIKASI}, {KODE}, {SKPD}, {BULAN}, {TAHUN}) (digilh-api).
+- Pembaruan status pembatalan registrasi ST dan SPD menjadi PENDING (digilh-api).
+- Isolasi konfigurasi database runtime non-test (DATABASE_URL), pengujian (TEST_DATABASE_URL), dan Drizzle Kit (DRIZZLE_DATABASE_URL) (digilh-api).
+- Pemindahan script seeding, generator OpenAPI, dan test coverage ke folder tools/ di root monorepo (digilh-api, digilh-sync, tools).
+
+### Diperbaiki
+- Perbaikan perhitungan item dan penjanaan perihal AI pada Nota Dinas PD (digilh-api, digilh-web).
+- Pengosongan template, buku penomoran, dan reset tahun saat menyalin Perjalanan Dinas (digilh-web).
+- Reset otomatis seluruh form ke kondisi kosong saat disimpan atau dibatalkan (digilh-web).
+- Pencegahan duplikasi profil organisasi dengan singleton index (digilh-api).
+- Penyelarasan data RAK, SPJ, dan RKA dengan sub kegiatan terpilih serta perbaikan laporan ringkasan SKPD (digilh-api).
+- Standarisasi generator, validator, dan route regex ke UUIDv7 (digilh-api).
+
+### Dihapus
+- Penghapusan input sifat surat pada Nota Dinas PD (digilh-api, digilh-web).
+- Penghapusan wrapper db pada digilh-api dan digilh-sync serta perintah script db/seed individual (digilh-api, digilh-sync).
+
+### Pemeliharaan
+- Pembaruan seluruh GitHub Actions ke versi mayor terbaru (.github).
+- Pemberlakuan pengaman anti-production pada perkakas dev dan seeding (tools).
+
+### Breaking Changes
+- Drizzle Kit (bunx drizzle-kit) pada digilh-api kini membaca DRIZZLE_DATABASE_URL alih-alih DATABASE_URL.
+- Perintah 'bun run db' dan 'bun run seed' di digilh-api serta 'npm run db' di digilh-sync telah dihapus; gunakan 'bun run db:setup --db="..."' atau script di root package.json.
+
 ## [v0.2.0] - 2026-12-18
 
 Rilis v0.2.0 menghadirkan modul Surat Pengantar terpadu pada API dan Web, penambahan skrip seed dan backup data demo, generator catatan rilis otomatis berbasis Gemini pada pipeline CI/CD, serta peningkatan runner dev lokal dan perbaikan manajemen cache.

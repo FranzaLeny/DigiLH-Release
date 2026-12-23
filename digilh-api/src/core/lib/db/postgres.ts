@@ -1,14 +1,44 @@
 import { drizzle } from 'drizzle-orm/postgres-js';
 import postgres from 'postgres';
 
+import { isDevelopmentEnv, isTestEnv } from '@core/utils/env';
 import * as schema from '@modules/schema';
 
-const connectionString = process.env.DATABASE_URL;
+const isProductionDbName = (dbName: string): boolean =>
+	/(^|[^a-z0-9])prod(uction)?([^a-z0-9]|$)/i.test(dbName);
 
-if (!connectionString) {
-	throw new Error('Variabel lingkungan DATABASE_URL belum disetel');
-}
-const isDev = process.env.NODE_ENV === 'development';
+export const resolveRuntimeDatabaseUrl = (): string => {
+	if (isTestEnv()) {
+		const testUrl = process.env.TEST_DATABASE_URL?.trim();
+		if (!testUrl) {
+			throw new Error('Variabel lingkungan TEST_DATABASE_URL belum disetel untuk mode test');
+		}
+
+		let parsed: URL;
+		try {
+			parsed = new URL(testUrl);
+		} catch {
+			throw new Error('Format TEST_DATABASE_URL tidak valid');
+		}
+
+		const dbName = parsed.pathname.replace(/^\//, '');
+		if (!dbName || isProductionDbName(dbName)) {
+			throw new Error(`TEST_DATABASE_URL tidak diizinkan mengarah ke database "${dbName}"`);
+		}
+
+		return testUrl;
+	}
+
+	const appUrl = process.env.DATABASE_URL?.trim();
+	if (!appUrl) {
+		throw new Error('Variabel lingkungan DATABASE_URL belum disetel');
+	}
+
+	return appUrl;
+};
+
+const connectionString = resolveRuntimeDatabaseUrl();
+const isDev = isDevelopmentEnv();
 const globalForDb = globalThis as unknown as { client: postgres.Sql | undefined };
 
 const client =

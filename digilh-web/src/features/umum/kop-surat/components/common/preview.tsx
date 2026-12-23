@@ -46,8 +46,8 @@ const TextStyle = (
 };
 
 const LogoStyle = (style?: KopSuratLogoStyle | null): React.CSSProperties => ({
-	width: style?.width ? `${style.width}cm` : 'auto',
-	height: style?.height ? `${style.height}cm` : 'auto',
+	width: style?.width ? `${style.width}cm` : '2cm',
+	height: style?.height ? `${style.height}cm` : '2cm',
 	objectFit: style?.objectFit || 'contain'
 });
 

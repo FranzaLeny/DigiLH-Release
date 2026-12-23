@@ -14,6 +14,7 @@ import { LoadingOverlay } from '@/shared/components/ui/loading';
 import { Button } from '@/shared/components/ui/shadcn/button';
 import { useReactQuery } from '@/shared/hooks/use-react-query';
 import { getFieldErrors } from '@/shared/lib/api-client';
+import { resetFormEmpty } from '@/shared/utils/form';
 import { zodResolver } from '@/shared/utils/zod';
 import {
 	INITIAL_DEFAULT_BAKU_MUTU_VALUES,
@@ -74,7 +75,11 @@ export const UpsertForm = ({ isEdit, id, data, onClose }: LabParameterFormProps)
 
 	const canSubmit = isDirty && isValid && !isSubmitting;
 
-	const handleClose = () => (onClose ? onClose() : back());
+	const handleClose = () => {
+		resetFormEmpty(reset);
+		if (onClose) onClose();
+		else back();
+	};
 
 	const handleToggleMetode = (checked: boolean) => {
 		setUseMetode(checked);
@@ -124,7 +129,7 @@ export const UpsertForm = ({ isEdit, id, data, onClose }: LabParameterFormProps)
 
 		await action
 			.then(async () => {
-				reset();
+				resetFormEmpty(reset);
 				await invalidateQueries(QUERY_KEYS.all, { removeQuery: id });
 				toast.success('Berhasil', {
 					description: `Data Parameter Pengujian berhasil ${isEdit ? 'diubah' : 'ditambahkan'}`

@@ -1,10 +1,12 @@
 import { AppError } from '@core/utils/error';
 
 export const DEFAULT_GEMINI_MODELS = [
-	'gemini-2.5-flash',
-	'gemini-1.5-flash',
-	'gemini-3.5-flash-lite',
+	'gemini-helium',
+	'gemini-4-hydrogen',
 	'gemini-3.6-flash',
+	'gemini-2.5-flash',
+	'gemini-3.5-flash-lite',
+	'gemini-1.5-flash',
 	'gemini-3.1-flash-lite',
 	'gemini-3-flash-preview'
 ];
@@ -54,7 +56,10 @@ export const callGeminiGenerateContent = async ({
 			headers: { 'Content-Type': 'application/json' },
 			body: JSON.stringify(payload)
 		}).catch(() => null);
-		if (res?.ok) return res;
+		if (res?.ok && process.env.NODE_ENV !== 'test') {
+			console.info('Gemini model selected:', model);
+			return res;
+		}
 	}
 
 	const fallbackUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${key}`;

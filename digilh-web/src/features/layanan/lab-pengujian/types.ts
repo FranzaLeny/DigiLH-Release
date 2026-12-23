@@ -40,6 +40,10 @@ export type LabPengujianRow = {
 	klasifikasiId: string | null;
 	nomorUrut: number | null;
 	nomorTemplate: string | null;
+	klasifikasiKode?: string | null;
+	penomoranTemplate?: string | null;
+	penomoranKode?: string | null;
+	kodeSkpd?: string | null;
 	tahun: number;
 	permohonanId: string | null;
 	titikPantauId: string;
@@ -82,7 +86,16 @@ export type LabPengujianDetailData = LabPengujianRow & {
 	nomor: string | null;
 	parameterPengujian: string;
 	detail: LabPengujianDetailRow[];
-	penomoran?: { id: string; kode: string | null; nama: string; nomorUrut: number } | null;
+	penomoran?: {
+		id: string;
+		kode: string | null;
+		template?: string | null;
+		kodeSkpd?: string | null;
+		nama: string;
+		nomorUrut: number;
+		jenisNaskah?: { id: string; kode: string | null; nama: string } | null;
+		skpd?: { id: string; kode: string; singkatan: string | null } | null;
+	} | null;
 	klasifikasi?: { id: string; kode: string; nama: string } | null;
 	titikPantau?: {
 		id: string;

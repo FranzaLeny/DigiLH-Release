@@ -1,28 +1,28 @@
 'use server';
 
 import {
-	deleteFileR2,
-	presignedPutUrlR2,
-	type R2PresignedPutUrlsParams
-} from '@/shared/lib/aws-sdk';
+	deleteStorageFilesAction,
+	getPublicPengaduanUploadUrlAction,
+	getStoragePresignedUrlAction
+} from '@/features/sistem/storage/actions';
+import type { JenisBuktiPengaduan, PresignedRequestParams } from '@/features/sistem/storage/types';
 
-export type GetUploadUrlBuktiPengaduanParams = Omit<
-	R2PresignedPutUrlsParams<'pengaduan'>,
-	'entity'
->;
+export type GetUploadUrlBuktiPengaduanParams = Omit<PresignedRequestParams<'pengaduan'>, 'entity'>;
 
 export const getUploadUrlBuktiPengaduan = async (params: {
 	types: string[];
-	jenisBukti: 'laporan' | 'tindak-lanjut';
+	jenisBukti: JenisBuktiPengaduan;
 }) => {
 	try {
-		const presign = params.types.map(
-			async (p) =>
-				await presignedPutUrlR2({
-					type: p,
-					entity: 'pengaduan',
-					data: { jenisBukti: params.jenisBukti }
-				})
+		if (params.jenisBukti === 'laporan') {
+			return await getPublicPengaduanUploadUrlAction(params.types);
+		}
+		const presign = params.types.map((contentType) =>
+			getStoragePresignedUrlAction({
+				entity: 'pengaduan',
+				contentType,
+				data: { jenisBukti: params.jenisBukti }
+			})
 		);
 		return await Promise.all(presign);
 	} catch {
@@ -32,7 +32,7 @@ export const getUploadUrlBuktiPengaduan = async (params: {
 
 export const deleteBuktiPengaduan = async (keys: string[]) => {
 	try {
-		return await Promise.all(keys.map((key) => deleteFileR2(key)));
+		return await deleteStorageFilesAction(keys, 'pengaduan');
 	} catch {
 		return [];
 	}

@@ -44,16 +44,31 @@ const kombinasi = <T,>(arr: T[], min = 1, max?: number) => {
 	return hasil.map((item) => item.join('/'));
 };
 
-const LIST_KENDARAAN_KOMB = kombinasi(LIST_ALAT_ANGKUT);
+const LIST_KENDARAAN_KOMB = kombinasi([...LIST_ALAT_ANGKUT], 1, 3);
 
 export const TabAnggaran = ({ control, setValue }: TabAnggaranProps) => {
 	const [akun, setAkun] = useState<AkunPerencanaanListItem | null>(null);
 	const [subKegiatan, setSubKegiatan] = useState<RkaSubGiatListItem | null>(null);
 	const tahun = useWatch({ control, name: 'tahun' });
 	const subGiatId = useWatch({ control, name: 'subBlId' });
+	const akunId = useWatch({ control, name: 'akunId' });
 	const skpdId = useWatch({ control, name: 'skpdId' });
 	const kodeRekening = useWatch({ control, name: 'kodeRekening' });
 	const initialKodeRef = useRef<{ kodeSubGiat?: string; kodeAkun?: string }>({});
+
+	useEffect(() => {
+		if (!subGiatId) {
+			setSubKegiatan(null);
+			initialKodeRef.current.kodeSubGiat = undefined;
+		}
+	}, [subGiatId]);
+
+	useEffect(() => {
+		if (!akunId) {
+			setAkun(null);
+			initialKodeRef.current.kodeAkun = undefined;
+		}
+	}, [akunId]);
 
 	useEffect(() => {
 		if (kodeRekening && !initialKodeRef.current.kodeSubGiat && !initialKodeRef.current.kodeAkun) {

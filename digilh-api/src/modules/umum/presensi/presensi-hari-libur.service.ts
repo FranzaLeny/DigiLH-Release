@@ -1,3 +1,5 @@
+import { randomUUIDv7 } from 'node:crypto';
+
 import { db } from '@core/lib/db';
 import type { SessionUser } from '@core/middlewares/auth';
 import { AppError, validateOrThrow } from '@core/utils/error';
@@ -92,7 +94,7 @@ export const getHariLiburById = async (id: string) => {
 
 export const createHariLibur = async (data: CreateHariLiburInput, sessionUser: SessionUser) => {
 	return db.transaction(async (tx) => {
-		const id = crypto.randomUUID();
+		const id = randomUUIDv7();
 		const insertData: PresensiHariLiburInsert[] = data.tanggal.map((tgl) => ({
 			id,
 			tanggal: tgl,

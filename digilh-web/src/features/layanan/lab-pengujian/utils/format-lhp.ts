@@ -1,18 +1,25 @@
 import { formatLongDate } from '@/shared/utils/date';
+import { resolveNomorSuratPreview } from '@/shared/utils/format';
 import type { LabPengujianDetailData } from '../types';
 
 export const formatLhpNomor = (
-	data: Pick<LabPengujianDetailData, 'nomor' | 'nomorTemplate'> & {
-		penomoran?: { kode?: string | null; template?: string | null } | null;
-	}
+	data: Pick<LabPengujianDetailData, 'nomor' | 'nomorTemplate'> &
+		Partial<Pick<LabPengujianDetailData, 'tanggal' | 'nomorUrut' | 'klasifikasi' | 'penomoran'>>
 ): string => {
 	if (data.nomor?.trim()) return data.nomor.trim();
-	const template = data.nomorTemplate || data.penomoran?.template || data.penomoran?.kode || '';
-	if (template.includes('{nomor}')) {
-		return template.replace(/\{nomor\}/gi, '........');
-	}
-	if (template.trim()) return template.trim();
-	return '     ';
+	const formatted = resolveNomorSuratPreview({
+		template: data.nomorTemplate,
+		penomoranTemplate: data.penomoran?.template,
+		fallbackTemplate: data.penomoran?.kode,
+		tanggal: data.tanggal,
+		sifat: 'R',
+		klasifikasiKode: data.klasifikasi?.kode,
+		kode: data.penomoran?.kode,
+		kodeSkpd: data.penomoran?.kodeSkpd,
+		noUrut: data.nomorUrut,
+		noPlaceholder: '........'
+	});
+	return formatted.trim() || '     ';
 };
 
 export const formatLhpNilaiHasil = (hasil: string | null | undefined): string => {

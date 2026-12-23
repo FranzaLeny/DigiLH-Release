@@ -1,4 +1,4 @@
-import { UUID_REGEX } from '@core/constants/uuid';
+import { UUID_V7_REGEX } from '@core/constants/uuid';
 import factory from '@core/lib/hono/factory';
 
 import {
@@ -18,12 +18,15 @@ const route = factory.createApp();
 
 route.get('/agenda', ...getSuratPengantarAgendaHandler);
 route.get('/count', ...getSuratPengantarCountHandler);
-route.post(`/:id{${UUID_REGEX}}/register-number`, ...assignSuratPengantarRegisterNumberHandler);
-route.delete(`/:id{${UUID_REGEX}}/register-number`, ...revokeSuratPengantarRegisterNumberHandler);
-route.patch(`/:id{${UUID_REGEX}}/terima`, ...recordSuratPengantarTerimaHandler);
-route.get(`/:id{${UUID_REGEX}}`, ...getSuratPengantarByIdHandler);
-route.patch(`/:id{${UUID_REGEX}}`, ...modifySuratPengantarHandler);
-route.delete(`/:id{${UUID_REGEX}}`, ...removeSuratPengantarHandler);
+route.post(`/:id{${UUID_V7_REGEX}}/register-number`, ...assignSuratPengantarRegisterNumberHandler);
+route.delete(
+	`/:id{${UUID_V7_REGEX}}/register-number`,
+	...revokeSuratPengantarRegisterNumberHandler
+);
+route.patch(`/:id{${UUID_V7_REGEX}}/terima`, ...recordSuratPengantarTerimaHandler);
+route.get(`/:id{${UUID_V7_REGEX}}`, ...getSuratPengantarByIdHandler);
+route.patch(`/:id{${UUID_V7_REGEX}}`, ...modifySuratPengantarHandler);
+route.delete(`/:id{${UUID_V7_REGEX}}`, ...removeSuratPengantarHandler);
 route.get('/', ...getSuratPengantarListHandler);
 route.post('/', ...createSuratPengantarHandler);
 

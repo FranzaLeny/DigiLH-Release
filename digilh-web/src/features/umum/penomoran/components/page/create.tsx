@@ -7,11 +7,11 @@ import { useSessionContext } from '@/features/sistem/auth/providers/session-prov
 import { DialogSection } from '@/shared/components/template/dialog-section';
 import { PageLoading } from '@/shared/components/ui/loading';
 import {
-	WC_BULAN_ROMAWI,
+	WC_BULAN,
 	WC_KLASIFIKASI,
-	WC_KODE_SKPD,
 	WC_NO,
 	WC_SIFAT,
+	WC_SKPD,
 	WC_TAHUN
 } from '@/shared/constants/surat';
 import { TITLES } from '../../constants';
@@ -36,7 +36,7 @@ export const PenomoranCreatePage = ({ isModal }: { isModal?: boolean }) => {
 	if (!hasAccess) return notFound();
 	const defaultValues = {
 		skpdId: pegawai?.skpdId || '',
-		template: `${WC_SIFAT}/${WC_KLASIFIKASI}/${WC_KODE_SKPD}/${WC_NO}/${WC_BULAN_ROMAWI}/${WC_TAHUN}`
+		template: `${WC_SIFAT}/${WC_KLASIFIKASI}/${WC_SKPD}/${WC_NO}/${WC_BULAN}/${WC_TAHUN}`
 	};
 	if (isModal) {
 		return (

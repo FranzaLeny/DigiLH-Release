@@ -185,6 +185,12 @@
 							"application/json": { "schema": { "$ref": "#/components/schemas/OrganisasiDetail" } }
 						},
 						"description": "Active organization profile with sub-organizations"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Data not found"
 					}
 				},
 				"summary": "Get Organisasi Profile",

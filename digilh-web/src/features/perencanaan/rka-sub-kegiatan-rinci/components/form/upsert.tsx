@@ -22,6 +22,7 @@ import { Button } from '@/shared/components/ui/shadcn/button';
 import { Separator } from '@/shared/components/ui/shadcn/separator';
 import { useReactQuery } from '@/shared/hooks/use-react-query';
 import { getFieldErrors } from '@/shared/lib/api-client';
+import { resetFormEmpty } from '@/shared/utils/form';
 import { formatCurrency } from '@/shared/utils/number';
 import { zodResolver } from '@/shared/utils/zod';
 import { DEFAULT_PPN_RATE, QUERY_KEYS, TIPE_STANDAR_HARGA_OPTIONS } from '../../constants';
@@ -145,7 +146,11 @@ export const RkaSubGiatRinciUpsertForm = ({
 		}
 	}, [vol1]);
 
-	const handleClose = () => (onClose ? onClose() : back());
+	const handleClose = () => {
+		resetFormEmpty(reset);
+		if (onClose) onClose();
+		else back();
+	};
 
 	const handleJenisBlChange = (nextJenisBl: string | null) => {
 		if (isPerubahanMurniItem) return;

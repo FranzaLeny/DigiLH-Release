@@ -1,8 +1,22 @@
-import { and, desc, eq, ilike, isNotNull, lt, or, type SQL, sql } from 'drizzle-orm';
+import {
+	and,
+	desc,
+	eq,
+	getTableColumns,
+	ilike,
+	isNotNull,
+	lt,
+	or,
+	type SQL,
+	sql
+} from 'drizzle-orm';
 
 import db, { type DbTransaction } from '@core/lib/db';
+import { suratKlasifikasi } from '@modules/umum/klasifikasi-surat/klasifikasi-surat.schema';
+import { penomoran } from '@modules/umum/penomoran/penomoran.schema';
 
 import type {
+	LabPengujianListRow,
 	LabPengujianQueryFilter,
 	LabPengujianRow,
 	NewLabPengujian,
@@ -38,15 +52,23 @@ export const findManyPengujian = async ({
 }: {
 	client?: typeof db | DbTransaction;
 	filter?: LabPengujianQueryFilter;
-}): Promise<LabPengujianRow[]> => {
+}): Promise<LabPengujianListRow[]> => {
 	const conditions = buildPengujianConditions(filter);
 	const limit = filter?.limit ?? 10;
 	const page = filter?.page ?? 1;
 	const offset = (page - 1) * limit;
 
 	return client
-		.select()
+		.select({
+			...getTableColumns(labPengujian),
+			klasifikasiKode: suratKlasifikasi.kode,
+			penomoranTemplate: penomoran.template,
+			penomoranKode: penomoran.kode,
+			kodeSkpd: penomoran.kodeSkpd
+		})
 		.from(labPengujian)
+		.leftJoin(suratKlasifikasi, eq(labPengujian.klasifikasiId, suratKlasifikasi.id))
+		.leftJoin(penomoran, eq(labPengujian.penomoranId, penomoran.id))
 		.where(conditions.length ? and(...conditions) : undefined)
 		.orderBy(desc(labPengujian.createdAt))
 		.limit(limit)

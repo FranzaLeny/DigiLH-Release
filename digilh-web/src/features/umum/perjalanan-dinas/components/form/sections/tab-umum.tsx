@@ -83,6 +83,23 @@ export const TabUmum = ({ control, setValue }: TabUmumProps) => {
 		return { message: null, rows: null };
 	}, [errors.dasar]);
 
+	const jumlahHariWarning = useMemo(() => {
+		const hari = Number(jumlahHari || 0);
+		if (hari > 8) {
+			return 'Melebihi batas maksimal 8 hari (termasuk antar kendaraan dinas dalam provinsi, Pasal 14). Pastikan ada persetujuan PA/KPA.';
+		}
+		if (hari > 6) {
+			return 'Melebihi batas standar luar provinsi 6 hari (Pasal 12 ayat 2). Pastikan ada dasar/persetujuan PA/KPA.';
+		}
+		if (hari > 5) {
+			return 'Melebihi batas standar luar daerah dalam provinsi 5 hari (Pasal 12 ayat 1 huruf c).';
+		}
+		if (hari > 4) {
+			return 'Catatan: batas ke Flores Timur 3 hari, Kota/Kab. Kupang & Sikka 4 hari (Pasal 12 ayat 1 huruf a–b).';
+		}
+		return null;
+	}, [jumlahHari]);
+
 	return (
 		<TabsContent className='card @container m-0' value='umum'>
 			<div className='form-content'>
@@ -97,6 +114,7 @@ export const TabUmum = ({ control, setValue }: TabUmumProps) => {
 				<FormBooleanField
 					className='@lg:min-w-[calc(25%-var(--spacing)*4)]'
 					control={control}
+					description='Kota Lewoleba ≤ 8 jam cukup SP/ST tanpa SPD (Pasal 7 ayat 4)'
 					fieldName='withSpd'
 					label='Dengan SPD?'
 					required
@@ -105,7 +123,7 @@ export const TabUmum = ({ control, setValue }: TabUmumProps) => {
 
 				<TextField
 					className='@lg:min-w-[calc(25%-var(--spacing)*4)]'
-					description='Akan terisi otomatis berdasarkan tanggal perjalanan'
+					description={jumlahHariWarning || 'Akan terisi otomatis berdasarkan tanggal perjalanan'}
 					label='Jumlah Hari'
 					name='jumlahHari'
 					readOnly

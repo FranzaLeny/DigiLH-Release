@@ -19,6 +19,7 @@ import { Button } from '@/shared/components/ui/shadcn/button';
 import { STATUS } from '@/shared/constants/status';
 import { useReactQuery } from '@/shared/hooks/use-react-query';
 import { getFieldErrors } from '@/shared/lib/api-client';
+import { resetFormEmpty } from '@/shared/utils/form';
 import { zodResolver } from '@/shared/utils/zod';
 import { QUERY_KEYS, SIFAT_SURAT } from '../../constants';
 import {
@@ -44,6 +45,7 @@ export const EditForm = ({ data, onClose }: EditFormProps) => {
 		control,
 		setError,
 		setValue,
+		reset,
 		formState: { isSubmitting, isValid, isDirty }
 	} = useForm<InputUpdateSchema, unknown, OutputUpdateSchema>({
 		resolver: zodResolver(SuratMasukUpdateSchema),
@@ -80,6 +82,7 @@ export const EditForm = ({ data, onClose }: EditFormProps) => {
 	}, [watchedTanggalTerima, data.tahun]);
 
 	const handleCancel = () => {
+		resetFormEmpty(reset);
 		if (onClose) return onClose();
 		back();
 	};

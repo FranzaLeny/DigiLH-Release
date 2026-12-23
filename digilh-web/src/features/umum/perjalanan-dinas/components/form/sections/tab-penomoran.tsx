@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { type Control, type UseFormSetValue, useWatch } from 'react-hook-form';
 
 import { FormKlasifikasiField } from '@/features/umum/klasifikasi-surat/components/common/field-klasifikasi';
@@ -17,14 +17,15 @@ import { FormTextField } from '@/shared/components/field/text';
 import { TabsContent } from '@/shared/components/ui/shadcn/tabs';
 import { STATUS } from '@/shared/constants/status';
 import {
-	WC_BULAN_ROMAWI,
+	WC_BULAN,
 	WC_KLASIFIKASI,
-	WC_KODE_SKPD,
-	WC_NO_SPD,
-	WC_NO_ST,
+	WC_KODE,
+	WC_NO,
+	WC_SIFAT,
+	WC_SKPD,
 	WC_TAHUN
 } from '@/shared/constants/surat';
-import { syncNomorSuratTemplate } from '@/shared/utils/format';
+import { resolveNomorSuratPreview } from '@/shared/utils/format';
 
 type TabPenomoranProps = {
 	control: Control<InputCreateSchema, unknown, OutputCreateSchema>;
@@ -51,72 +52,78 @@ export const TabPenomoran = ({ control, setValue, defaultValues }: TabPenomoranP
 	const withSpd = useWatch({ control, name: 'withSpd' });
 
 	const tanggal = useWatch({ control, name: 'tanggal' });
+	const penomoranId = useWatch({ control, name: 'penomoranId' });
 	const noTemplate = useWatch({ control, name: 'noTemplate' });
 
 	const spdTanggal = useWatch({ control, name: 'spdTanggal' });
+	const spdPenomoranId = useWatch({ control, name: 'spdPenomoranId' });
 	const spdNoTemplate = useWatch({ control, name: 'spdNoTemplate' });
 	const spdKlasifikasiId = useWatch({ control, name: 'spdKlasifikasiId' });
 
-	const generateTemplate = useCallback(
-		(
-			date?: string | null,
-			p?: PenomoranListItem | null,
-			k?: SuratKlasifikasiListItem | null,
-			currentTemplate?: string | null,
-			noUrut = WC_NO_ST
-		) => {
-			if (!date || (!p && !k && !currentTemplate)) return '';
-			const [y, m] = date.split('-');
-			if (!y || !m) return '';
-
-			return (
-				syncNomorSuratTemplate({
-					currentTemplate,
-					penomoranTemplate: p?.template,
-					prefix: 'B',
-					klasifikasiKode: k?.kode?.trim() || p?.kode?.trim(),
-					skpdSingkatan: p?.kodeSkpd?.trim() || defaultValues?.skpd?.singkatan?.trim(),
-					jenisNaskahKode: p?.jenisNaskah?.kode?.trim(),
-					bulan: m,
-					tahun: y,
-					noUrut
-				}) || ''
-			);
-		},
-		[defaultValues?.skpd?.singkatan]
-	);
-
-	// biome-ignore lint/correctness/useExhaustiveDependencies: sync ST template & spdTanggal
 	useEffect(() => {
-		if (!tanggal) return;
+		if (!penomoranId) setPenomoran(null);
+	}, [penomoranId]);
 
-		const template = generateTemplate(tanggal, penomoran, klasifikasi, noTemplate, WC_NO_ST);
-		if (template && template !== noTemplate) {
-			setValue('noTemplate', template, { shouldValidate: true, shouldDirty: true });
-		}
+	useEffect(() => {
+		if (!spdPenomoranId) setSpdPenomoran(null);
+	}, [spdPenomoranId]);
 
-		if (!spdTanggal) {
+	// biome-ignore lint/correctness/useExhaustiveDependencies: sync default spdTanggal from tanggal
+	useEffect(() => {
+		if (tanggal && !spdTanggal) {
 			setValue('spdTanggal', tanggal, { shouldValidate: true, shouldDirty: true });
 		}
-	}, [tanggal, penomoran, klasifikasi]);
+	}, [tanggal]);
 
-	// biome-ignore lint/correctness/useExhaustiveDependencies: sync SPD template
-	useEffect(() => {
-		if (!spdTanggal || !withSpd) return;
+	const previewNoSt = useMemo(
+		() =>
+			resolveNomorSuratPreview({
+				template: noTemplate,
+				penomoranTemplate: penomoran?.template,
+				tanggal,
+				sifat: 'B',
+				klasifikasiKode: klasifikasi?.kode?.trim(),
+				kode: penomoran?.kode?.trim(),
+				kodeSkpd: penomoran?.kodeSkpd?.trim(),
+				noUrut: defaultValues?.noUrut,
+				noPlaceholder: WC_NO
+			}),
+		[
+			noTemplate,
+			penomoran?.template,
+			penomoran?.kode,
+			penomoran?.kodeSkpd,
+			tanggal,
+			klasifikasi?.kode,
+			defaultValues?.noUrut
+		]
+	);
 
-		const effectiveSpdKlasifikasi = spdKlasifikasi || klasifikasi;
-		const effectiveSpdPenomoran = spdPenomoran || penomoran;
-		const template = generateTemplate(
-			spdTanggal,
-			effectiveSpdPenomoran,
-			effectiveSpdKlasifikasi,
+	const effectiveSpdKlasifikasi = spdKlasifikasi || klasifikasi;
+	const effectiveSpdPenomoran = spdPenomoran || penomoran;
+	const previewNoSpd = useMemo(
+		() =>
+			resolveNomorSuratPreview({
+				template: spdNoTemplate,
+				penomoranTemplate: effectiveSpdPenomoran?.template,
+				tanggal: spdTanggal,
+				sifat: 'B',
+				klasifikasiKode: effectiveSpdKlasifikasi?.kode?.trim(),
+				kode: effectiveSpdPenomoran?.kode?.trim(),
+				kodeSkpd: effectiveSpdPenomoran?.kodeSkpd?.trim(),
+				noUrut: defaultValues?.spdNoUrut,
+				noPlaceholder: WC_NO
+			}),
+		[
 			spdNoTemplate,
-			WC_NO_SPD
-		);
-		if (template && template !== spdNoTemplate) {
-			setValue('spdNoTemplate', template, { shouldValidate: true, shouldDirty: true });
-		}
-	}, [spdTanggal, withSpd, spdPenomoran, spdKlasifikasi, penomoran, klasifikasi]);
+			effectiveSpdPenomoran?.template,
+			effectiveSpdPenomoran?.kode,
+			effectiveSpdPenomoran?.kodeSkpd,
+			spdTanggal,
+			effectiveSpdKlasifikasi?.kode,
+			defaultValues?.spdNoUrut
+		]
+	);
 
 	return (
 		<TabsContent className='@container m-0' value='penomoran'>
@@ -137,7 +144,15 @@ export const TabPenomoran = ({ control, setValue, defaultValues }: TabPenomoranP
 						disabled={!skpdId}
 						fieldName='penomoranId'
 						label='Penomoran ST'
-						onValueChange={(item) => setPenomoran(item || null)}
+						onValueChange={(item) => {
+							setPenomoran(item || null);
+							if (item) {
+								setValue('noTemplate', item.template?.trim() || null, {
+									shouldValidate: true,
+									shouldDirty: true
+								});
+							}
+						}}
 						params={{ skpdId, tahun, status: STATUS.ACTIVE, kategori: 'SPT' }}
 						required
 					/>
@@ -161,10 +176,13 @@ export const TabPenomoran = ({ control, setValue, defaultValues }: TabPenomoranP
 
 					<FormTextField
 						control={control}
-						description={`Otomatis disesuaikan saat tanggal, penomoran, atau klasifikasi dipilih. Placeholder: ${WC_NO_ST}, ${WC_KLASIFIKASI}, ${WC_KODE_SKPD}, ${WC_BULAN_ROMAWI}, ${WC_TAHUN}`}
+						description={`Preview: ${previewNoSt || '-'} (Wildcard: ${WC_SIFAT}, ${WC_KLASIFIKASI}, ${WC_KODE}, ${WC_SKPD}, ${WC_NO}, ${WC_BULAN}, ${WC_TAHUN})`}
 						fieldName='noTemplate'
 						label='Template Nomor ST (Opsional)'
-						placeholder={`Contoh: B/${WC_KLASIFIKASI}/${WC_KODE_SKPD}/${WC_NO_ST}/${WC_BULAN_ROMAWI}/${WC_TAHUN}`}
+						placeholder={
+							penomoran?.template ||
+							`${WC_SIFAT}/${WC_KLASIFIKASI}/${WC_SKPD}/${WC_NO}/${WC_BULAN}/${WC_TAHUN}`
+						}
 					/>
 				</div>
 				<div className='form-content card bg-card/90 @lg:max-w-[calc(50%-var(--spacing)*1)]'>
@@ -184,7 +202,15 @@ export const TabPenomoran = ({ control, setValue, defaultValues }: TabPenomoranP
 						disabled={!skpdId || !withSpd}
 						fieldName='spdPenomoranId'
 						label='Penomoran SPD'
-						onValueChange={(item) => setSpdPenomoran(item || null)}
+						onValueChange={(item) => {
+							setSpdPenomoran(item || null);
+							if (item) {
+								setValue('spdNoTemplate', item.template?.trim() || null, {
+									shouldValidate: true,
+									shouldDirty: true
+								});
+							}
+						}}
 						params={{ skpdId, tahun, status: STATUS.ACTIVE, kategori: 'SPD' }}
 						required={!!withSpd}
 					/>
@@ -204,11 +230,14 @@ export const TabPenomoran = ({ control, setValue, defaultValues }: TabPenomoranP
 
 					<FormTextField
 						control={control}
-						description={`Otomatis disesuaikan saat tanggal, penomoran, atau klasifikasi dipilih. Placeholder: ${WC_NO_SPD}, ${WC_KLASIFIKASI}, ${WC_KODE_SKPD}, ${WC_BULAN_ROMAWI}, ${WC_TAHUN}`}
+						description={`Preview: ${previewNoSpd || '-'} (Wildcard: ${WC_SIFAT}, ${WC_KLASIFIKASI}, ${WC_KODE}, ${WC_SKPD}, ${WC_NO}, ${WC_BULAN}, ${WC_TAHUN})`}
 						disabled={!withSpd}
 						fieldName='spdNoTemplate'
 						label='Template Nomor SPD (Opsional)'
-						placeholder={`Contoh: B/${WC_KLASIFIKASI}/${WC_KODE_SKPD}/${WC_NO_SPD}/${WC_BULAN_ROMAWI}/${WC_TAHUN}`}
+						placeholder={
+							effectiveSpdPenomoran?.template ||
+							`${WC_SIFAT}/${WC_KLASIFIKASI}/${WC_SKPD}/${WC_NO}/${WC_BULAN}/${WC_TAHUN}`
+						}
 					/>
 				</div>
 			</div>

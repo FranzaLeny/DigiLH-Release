@@ -7,6 +7,7 @@ import {
 	smallint,
 	text,
 	timestamp,
+	uniqueIndex,
 	uuid,
 	varchar
 } from 'drizzle-orm/pg-core';
@@ -60,6 +61,7 @@ export const organisasi = pgTable(
 		updatedBy: uuid('updated_by')
 	},
 	(table) => [
+		uniqueIndex('uq_sistem_organisasi_singleton').on(sql`(true)`),
 		foreignKey({
 			name: 'fk_sistem_organisasi_created_by',
 			columns: [table.createdBy],

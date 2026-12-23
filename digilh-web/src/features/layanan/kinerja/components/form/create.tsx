@@ -13,6 +13,7 @@ import { LoadingOverlay } from '@/shared/components/ui/loading';
 import { Button } from '@/shared/components/ui/shadcn/button';
 import { useReactQuery } from '@/shared/hooks/use-react-query';
 import { getFieldErrors } from '@/shared/lib/api-client';
+import { resetFormEmpty } from '@/shared/utils/form';
 import { zodResolver } from '@/shared/utils/zod';
 import { revalidateKinerja } from '../../actions';
 import { INITIAL_DEFAULT_VALUES, QUERY_KEYS, STATUS_COLOR_OPTIONS } from '../../constants';
@@ -40,12 +41,16 @@ export const CreateForm = ({ onClose }: CreateFormProps) => {
 
 	const { invalidateQueries } = useReactQuery();
 
-	const handleClose = () => (onClose ? onClose() : back());
+	const handleClose = () => {
+		resetFormEmpty(reset);
+		if (onClose) onClose();
+		else back();
+	};
 
 	const onSubmit = async (data: OutputCreateSchema) => {
 		await createKinerja(data)
 			.then(async () => {
-				reset();
+				resetFormEmpty(reset);
 				await invalidateQueries(queryKey);
 				await revalidateKinerja().catch(() => {});
 				toast.success('Berhasil', { description: 'Indikator kinerja berhasil ditambahkan' });

@@ -1,6 +1,9 @@
-export type StorageEntity = 'presensi' | 'profile' | 'berita' | 'dokumen-publik' | 'program';
+export type StorageEntity =
+	'presensi' | 'profile' | 'berita' | 'dokumen-publik' | 'program' | 'pengaduan' | 'logo';
 
 export type TipePresensi = 'masuk' | 'pulang' | 'mulai-istirahat' | 'selesai-istirahat' | 'absen';
+
+export type JenisBuktiPengaduan = 'laporan' | 'tindak-lanjut';
 
 // export type AllowedFileContentType<K extends StorageEntity> = K extends 'presensi'
 // 	? 'image/jpeg' | 'image/png' | 'image/webp' | 'application/pdf' | 'image/jpg'
@@ -12,7 +15,11 @@ type BuildeKeyParams<K extends StorageEntity> = K extends 'presensi'
 	? { userId: string; tanggal: string; tipePresensi: TipePresensi; fileName: string }
 	: K extends 'profile'
 		? { userId: string; fileName: string }
-		: { tipe: string; id: string; fileName: string };
+		: K extends 'pengaduan'
+			? { jenisBukti: JenisBuktiPengaduan; fileName: string }
+			: K extends 'logo'
+				? { skpdId: string; fileName: string }
+				: { tipe: string; id: string; fileName: string };
 
 // Konfigurasi per entity — whitelist entity yang diizinkan
 export interface StorageEntityConfig<K extends StorageEntity> {
@@ -51,6 +58,16 @@ export const STORAGE_ENTITIES: { [K in StorageEntity]: StorageEntityConfig<K> } 
 		maxSizeBytes: 5 * 1024 * 1024, // 5MB
 		// Key format: program/{fileName}
 		buildKey: (params) => `program/${params.fileName}`
+	},
+	pengaduan: {
+		maxSizeBytes: 5 * 1024 * 1024, // 5MB
+		// Key format: pengaduan/{jenisBukti}_{fileName}
+		buildKey: (params) => `pengaduan/${params.jenisBukti}_${params.fileName}`
+	},
+	logo: {
+		maxSizeBytes: 2 * 1024 * 1024, // 2MB
+		// Key format: logo/{skpdId}_{fileName}
+		buildKey: (params) => `logo/${params.skpdId}_${params.fileName}`
 	}
 	// Tambah entity baru di sini tanpa ubah kode lain
 };

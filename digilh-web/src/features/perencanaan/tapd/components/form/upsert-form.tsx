@@ -11,6 +11,7 @@ import { LoadingOverlay } from '@/shared/components/ui/loading';
 import { Button } from '@/shared/components/ui/shadcn/button';
 import { useReactQuery } from '@/shared/hooks/use-react-query';
 import { getFieldErrors } from '@/shared/lib/api-client';
+import { resetFormEmpty } from '@/shared/utils/form';
 import { zodResolver } from '@/shared/utils/zod';
 import { QUERY_KEYS } from '../../constants';
 import {
@@ -53,7 +54,11 @@ export const TapdForm = ({ data, onClose }: TapdFormProps) => {
 
 	const canSubmit = isDirty && isValid && !isSubmitting;
 
-	const handleClose = () => (onClose ? onClose() : back());
+	const handleClose = () => {
+		resetFormEmpty(reset);
+		if (onClose) onClose();
+		else back();
+	};
 
 	const onSubmit = async (formData: OutputCreateSchema | OutputUpdateSchema) => {
 		const action = data?.id
@@ -62,7 +67,7 @@ export const TapdForm = ({ data, onClose }: TapdFormProps) => {
 
 		await action
 			.then(async () => {
-				reset();
+				resetFormEmpty(reset);
 				await invalidateQueries(QUERY_KEYS.all, { removeQuery: data?.id });
 				toast.success('Berhasil', {
 					description: `Data TAPD berhasil di${isEdit ? 'perbarui' : 'tambahkan'}`

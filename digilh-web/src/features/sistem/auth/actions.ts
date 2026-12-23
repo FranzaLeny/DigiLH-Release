@@ -2,20 +2,24 @@
 
 import { cookies } from 'next/headers';
 
-import { apiGet } from '@/shared/lib/api-client';
 import {
-	deleteFileR2,
-	presignedPutUrlR2,
-	type R2PresignedPutUrlsParams
-} from '@/shared/lib/aws-sdk';
+	deleteStorageFileAction,
+	getStoragePresignedUrlAction
+} from '@/features/sistem/storage/actions';
+import type { PresignedRequestParams } from '@/features/sistem/storage/types';
+import { apiGet } from '@/shared/lib/api-client';
 import { cleanStorageKey } from '@/shared/utils/storage';
 import type { AuthSession, AuthUser } from './types';
 
 export const getUploadAvatarUrl = async (
-	params: Omit<R2PresignedPutUrlsParams<'profile'>, 'entity'>
+	params: Omit<PresignedRequestParams<'profile'>, 'entity' | 'contentType'> & { type: string }
 ) => {
 	try {
-		return await presignedPutUrlR2({ entity: 'profile', type: params.type, data: params.data });
+		return await getStoragePresignedUrlAction({
+			entity: 'profile',
+			contentType: params.type,
+			data: params.data
+		});
 	} catch {
 		return null;
 	}
@@ -23,7 +27,7 @@ export const getUploadAvatarUrl = async (
 
 export const deleteAvatar = async (key: string) => {
 	try {
-		return await deleteFileR2(cleanStorageKey(key));
+		return await deleteStorageFileAction(cleanStorageKey(key), 'profile');
 	} catch {
 		return null;
 	}

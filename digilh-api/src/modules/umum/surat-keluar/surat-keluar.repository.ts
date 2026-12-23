@@ -4,6 +4,7 @@ import type { PgColumn, PgTable } from 'drizzle-orm/pg-core';
 import { STATUS } from '@core/constants/status';
 import db, { type DbTransaction } from '@core/lib/db';
 import { suratKlasifikasi } from '@modules/umum/klasifikasi-surat/klasifikasi-surat.schema';
+import { notaDinasPd } from '@modules/umum/nota-dinas-pd/nota-dinas-pd.schema';
 import { jenisNaskah, penomoran } from '@modules/umum/penomoran/penomoran.schema';
 import { suratPengantar } from '@modules/umum/surat-pengantar/surat-pengantar.schema';
 
@@ -109,10 +110,18 @@ export const findManySuratKeluar = async (params: FindManySuratKeluarParams) => 
 			penomoranId: suratKeluar.penomoranId,
 			status: suratKeluar.status,
 			createdBy: suratKeluar.createdBy,
-			suratPengantarId: suratPengantar.id
+			klasifikasiKode: suratKlasifikasi.kode,
+			penomoranTemplate: penomoran.template,
+			penomoranKode: penomoran.kode,
+			kodeSkpd: penomoran.kodeSkpd,
+			suratPengantarId: suratPengantar.id,
+			notaDinasPdId: notaDinasPd.id
 		})
 		.from(suratKeluar)
+		.leftJoin(suratKlasifikasi, eq(suratKeluar.klasifikasiId, suratKlasifikasi.id))
+		.leftJoin(penomoran, eq(suratKeluar.penomoranId, penomoran.id))
 		.leftJoin(suratPengantar, eq(suratPengantar.suratKeluarId, suratKeluar.id))
+		.leftJoin(notaDinasPd, eq(notaDinasPd.suratKeluarId, suratKeluar.id))
 		.where(whereClause)
 		.limit(limit)
 		.offset(offset)
@@ -140,6 +149,7 @@ export const findSuratKeluarById = async (params: FindSuratKeluarByIdParams) => 
 					namaPenerima: true
 				}
 			},
+			notaDinasPd: { columns: { id: true, namaKegiatan: true, namaTtd: true, tanggal: true } },
 			skpd: {
 				columns: {
 					id: true,
@@ -211,9 +221,12 @@ interface UpdateSuratKeluarParams {
 const notLinkedToSuratPengantar = () =>
 	sql`NOT EXISTS (SELECT 1 FROM ${suratPengantar} WHERE ${qual(suratPengantar, suratPengantar.suratKeluarId)} = ${qual(suratKeluar, suratKeluar.id)})`;
 
+const notLinkedToNotaDinasPd = () =>
+	sql`NOT EXISTS (SELECT 1 FROM ${notaDinasPd} WHERE ${qual(notaDinasPd, notaDinasPd.suratKeluarId)} = ${qual(suratKeluar, suratKeluar.id)})`;
+
 export const updateSuratKeluar = async (params: UpdateSuratKeluarParams) => {
 	const { id, data, client = db, query } = params;
-	const conditions = [eq(suratKeluar.id, id), notLinkedToSuratPengantar()];
+	const conditions = [eq(suratKeluar.id, id), notLinkedToSuratPengantar(), notLinkedToNotaDinasPd()];
 
 	if (query?.lt?.status !== undefined) {
 		conditions.push(lt(suratKeluar.status, query.lt.status));
@@ -248,7 +261,7 @@ interface DeleteSuratKeluarParams {
 
 export const deleteSuratKeluar = async (params: DeleteSuratKeluarParams) => {
 	const { id, client = db, query } = params;
-	const conditions = [eq(suratKeluar.id, id), notLinkedToSuratPengantar()];
+	const conditions = [eq(suratKeluar.id, id), notLinkedToSuratPengantar(), notLinkedToNotaDinasPd()];
 
 	if (query?.lt?.status !== undefined) {
 		conditions.push(lt(suratKeluar.status, query.lt.status));
@@ -309,6 +322,7 @@ export const findManySuratKeluarAgenda = async (params: FindManySuratKeluarAgend
 			tanggal: suratKeluar.tanggal,
 			noTemplate: suratKeluar.noTemplate,
 			noUrut: suratKeluar.noUrut,
+			sifat: suratKeluar.sifat,
 			tujuan: suratKeluar.tujuan,
 			perihal: suratKeluar.perihal,
 			keterangan: suratKeluar.keterangan,
@@ -316,6 +330,8 @@ export const findManySuratKeluarAgenda = async (params: FindManySuratKeluarAgend
 			kodeKlasifikasi: suratKlasifikasi.kode,
 			namaPenomoran: penomoran.nama,
 			penomoranTemplate: penomoran.template,
+			penomoranKode: penomoran.kode,
+			kodeSkpd: penomoran.kodeSkpd,
 			namaJenisNaskah: jenisNaskah.nama
 		})
 		.from(suratKeluar)

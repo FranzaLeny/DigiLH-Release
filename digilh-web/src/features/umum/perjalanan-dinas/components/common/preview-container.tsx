@@ -3,11 +3,14 @@
 import {
 	AlertTriangle,
 	ArrowLeft,
+	CheckCircle2,
 	CopyIcon,
 	FileDown,
+	InfoIcon,
 	PencilLine,
 	Printer,
 	RotateCcw,
+	SendIcon,
 	Settings2
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
@@ -20,15 +23,6 @@ import { SelectField } from '@/shared/components/field/select';
 import { Link } from '@/shared/components/ui/link';
 import { Button } from '@/shared/components/ui/shadcn/button';
 import { Checkbox } from '@/shared/components/ui/shadcn/checkbox';
-import {
-	Dialog,
-	DialogClose,
-	DialogContent,
-	DialogDescription,
-	DialogFooter,
-	DialogHeader,
-	DialogTitle
-} from '@/shared/components/ui/shadcn/dialog';
 import { Label } from '@/shared/components/ui/shadcn/label';
 import {
 	Sheet,
@@ -69,10 +63,15 @@ const PAPER_SIZE_OPTIONS = (Object.keys(PAPER_SIZES) as PaperSizeKey[]).map((key
 	label: PAPER_SIZES[key].label
 }));
 
-type PreviewContainerProps = { data: PerjalananDinas; canEdit?: boolean };
+type PreviewContainerProps = {
+	data: PerjalananDinas;
+	canEdit?: boolean;
+	canPending?: boolean;
+	canDraft?: boolean;
+};
 
 type MarginConfig = { top: number; bottom: number; left: number; right: number };
-type PageTabs = 'spt' | 'spd' | 'belakang';
+type PageTabs = 'info' | 'spt' | 'spd' | 'belakang';
 
 const MARGIN_CONFIG: MarginConfig = { top: 1.5, bottom: 1.5, left: 1.5, right: 1.5 };
 
@@ -99,7 +98,12 @@ const generateDocumentTitle = (
 	}
 };
 
-export const PreviewContainer = ({ data, canEdit = true }: PreviewContainerProps) => {
+export const PreviewContainer = ({
+	data,
+	canEdit = true,
+	canPending = false,
+	canDraft = false
+}: PreviewContainerProps) => {
 	const [paperSize, setPaperSize] = useState<PaperSizeKey>('a4');
 	const [autoFitEnabled, setAutoFitEnabled] = useState(true);
 	const [autoFitResult, setAutoFitResult] = useState<AutoFitResult>();
@@ -107,7 +111,7 @@ export const PreviewContainer = ({ data, canEdit = true }: PreviewContainerProps
 	const [lineHeight, setLineHeight] = useState<number | null>(2);
 	const [fontSize, setFontSize] = useState<number | null>(12);
 	const [fontFamily, setFontFamily] = useState<string | null>('arial');
-	const [tabActive, setTabActive] = useState<PageTabs>('spt');
+	const [tabActive, setTabActive] = useState<PageTabs>('info');
 	const [isSheetOpen, setIsSheetOpen] = useState(false);
 	const [margin, setMargin] = useState(MARGIN_CONFIG);
 	const isMarginsLoaded = useRef(false);
@@ -322,7 +326,6 @@ export const PreviewContainer = ({ data, canEdit = true }: PreviewContainerProps
 		{ enabled: !!data.pelaksana.length }
 	);
 
-	const [showOverlapWarning, setShowOverlapWarning] = useState(false);
 	const [isDownloadingSrikandi, setIsDownloadingSrikandi] = useState(false);
 
 	const handleDownloadSrikandi = useCallback(async () => {
@@ -340,12 +343,10 @@ export const PreviewContainer = ({ data, canEdit = true }: PreviewContainerProps
 		}
 	}, [data]);
 
-	useEffect(() => {
-		if (overlapData?.items && overlapData.items.length > 0) {
-			setShowOverlapWarning(true);
-		}
-	}, [overlapData]);
+	const overlapItems = overlapData?.items ?? [];
+	const hasOverlap = overlapItems.length > 0;
 	const hasSpd = !!data.withSpd;
+	const isInfoTab = tabActive === 'info';
 	return (
 		<>
 			<section className='sticky top-15 left-0 z-10 mx-auto w-full flex-none justify-center backdrop-blur not-md:flex md:w-fit print:hidden'>
@@ -379,11 +380,33 @@ export const PreviewContainer = ({ data, canEdit = true }: PreviewContainerProps
 						<CopyIcon className='size-4' />
 						<span className='not-md:hidden'>Salin</span>
 					</Button>
+					{canPending && (
+						<Button
+							nativeButton={false}
+							render={<Link href={`${PATHNAME}/${data.id}/confirm/pending`} prefetch={false} />}
+							size={isMobile ? 'icon' : 'default'}
+							variant='outline'
+						>
+							<SendIcon className='size-4' />
+							<span className='not-md:hidden'>Ajukan Registrasi</span>
+						</Button>
+					)}
+					{canDraft && (
+						<Button
+							nativeButton={false}
+							render={<Link href={`${PATHNAME}/${data.id}/confirm/draft`} prefetch={false} />}
+							size={isMobile ? 'icon' : 'default'}
+							variant='outline'
+						>
+							<RotateCcw className='size-4' />
+							<span className='not-md:hidden'>Draft</span>
+						</Button>
+					)}
 					<Button onClick={() => setIsSheetOpen(true)} size={isMobile ? 'icon' : 'default'}>
 						<Settings2 className='size-4' />
 						<span className='not-md:hidden'>Pengaturan</span>
 					</Button>
-					<Button onClick={handlePrint} size={isMobile ? 'icon' : 'default'}>
+					<Button disabled={isInfoTab} onClick={handlePrint} size={isMobile ? 'icon' : 'default'}>
 						<Printer className='size-3' />
 						<span className='not-md:hidden'>Cetak</span>
 					</Button>
@@ -411,23 +434,40 @@ export const PreviewContainer = ({ data, canEdit = true }: PreviewContainerProps
 				</div>
 			</section>
 			<section
-				className='not-print:min-w-max'
-				style={formatCSSVariable({ fontFamily: fontFamily, fontSize, lineHeight, zoom: scale })}
+				className={isInfoTab ? 'mx-auto w-full max-w-3xl px-2 py-2' : 'not-print:min-w-max'}
+				style={
+					isInfoTab
+						? undefined
+						: formatCSSVariable({ fontFamily: fontFamily, fontSize, lineHeight, zoom: scale })
+				}
 			>
-				<style>
-					{formatCSSPage({
-						marginBottom: margin?.bottom * 10,
-						marginLeft: margin.left * 10,
-						marginRight: margin.right * 10,
-						marginTop: margin.top * 10,
-						marginPageBottom: 6,
-						paperSize,
-						zoom: scale
-					})}
-				</style>
+				{!isInfoTab && (
+					<style>
+						{formatCSSPage({
+							marginBottom: margin?.bottom * 10,
+							marginLeft: margin.left * 10,
+							marginRight: margin.right * 10,
+							marginTop: margin.top * 10,
+							marginPageBottom: 6,
+							paperSize,
+							zoom: scale
+						})}
+					</style>
+				)}
 
 				<Tabs className='contents' onValueChange={setTabActive} value={tabActive}>
 					<TabsList className='sticky top-27 left-0 my-1 w-fit max-w-svw scroll-m-4 flex-wrap border bg-transparent p-1 shadow backdrop-blur not-md:w-full md:mx-auto print:hidden'>
+						<TabsTrigger value='info'>
+							<span className='flex items-center gap-1.5'>
+								<InfoIcon className='size-3.5' />
+								Info
+								{hasOverlap && (
+									<span className='bg-destructive text-destructive-foreground inline-flex size-4 items-center justify-center rounded-full text-[10px] font-semibold'>
+										{overlapItems.length}
+									</span>
+								)}
+							</span>
+						</TabsTrigger>
 						<TabsTrigger value='spt'>Surat Tugas</TabsTrigger>
 						<TabsTrigger disabled={!hasSpd} value='spd'>
 							SPD Depan
@@ -436,134 +476,181 @@ export const PreviewContainer = ({ data, canEdit = true }: PreviewContainerProps
 							SPD Belakang
 						</TabsTrigger>
 					</TabsList>
-					<div
-						className='flat not-print:bg-muted not-print:text-card-foreground mx-auto w-fit min-w-fit border-red-500 bg-clip-padding not-print:max-w-full not-print:overflow-auto not-print:rounded-md not-print:border not-print:border-dotted not-print:shadow print:p-0! [&_.zoom-print]:border-dashed [&_.zoom-print]:border-green-500 not-print:[&_.zoom-print]:border'
-						style={{
-							padding: `${margin.top ?? 1.5}cm ${margin.right ?? 1.5}cm ${margin.bottom ?? 1.5}cm ${margin.left ?? 1.5}cm`
-						}}
-					>
-						<TabsContent className='mx-auto my-0' keepMounted={false} value='spt'>
-							<div className='print-container' suppressHydrationWarning>
-								<PreviewSpt
-									className='zoom-print'
-									data={data}
-									defaultKopSurat={defaultKopSurat}
-									key={'spt'}
-									ref={setRef}
-								/>
-							</div>
-						</TabsContent>
-						<TabsContent className='mx-auto my-0' keepMounted={false} value='spd'>
-							<div className='print-container' suppressHydrationWarning>
-								<PreviewSpd
-									className='zoom-print'
-									data={data}
-									defaultKopSurat={defaultKopSurat}
-									id={'spd'}
-									key={'spd'}
-									ref={setRef}
-								/>
-							</div>
-						</TabsContent>
-						<TabsContent className='mx-auto my-0' keepMounted={false} value='belakang'>
-							<div className='print-container' suppressHydrationWarning>
-								<PreviewSpdBelakang className='zoom-print' data={data} key={'belakang'} ref={setRef} />
-							</div>
-						</TabsContent>
-					</div>
-				</Tabs>
-			</section>
-			<section
-				className='border-border bg-card/50 text-muted-foreground sticky left-0 mx-auto mt-4 w-full rounded-lg border p-4 text-xs shadow-xs print:hidden'
-				style={{ maxWidth: `${currentPaperDimension.width}mm` }}
-			>
-				<div className='flex flex-wrap items-center justify-between gap-4 px-2'>
-					<div className='border-border/30 flex flex-col gap-1 border-b pb-4 md:border-r md:border-b-0 md:pr-4 md:pb-0'>
-						<span className='text-foreground/80 font-medium'>Dibuat oleh:</span>
-						<span className='text-foreground/90 font-semibold'>
-							{data.createdByUser?.name || data.createdBy || '-'}
-							{data.createdByUser?.username ? ` (${data.createdByUser.username})` : ''}
-						</span>
-						<span className='text-muted-foreground/80 text-[10px]'>
-							{data.createdAt
-								? new Date(data.createdAt).toLocaleString('id-ID', {
-										dateStyle: 'long',
-										timeStyle: 'short'
-									})
-								: '-'}
-						</span>
-					</div>
-					<div className='flex flex-col gap-1'>
-						<span className='text-foreground/80 font-medium'>
-							{data.status === STATUS.REGISTERED ? 'Didaftarkan oleh:' : 'Diubah oleh:'}
-						</span>
-						<span className='text-foreground/90 font-semibold'>
-							{data.updatedByUser?.name || data.updatedBy || '-'}
-							{data.updatedByUser?.username ? ` (${data.updatedByUser.username})` : ''}
-						</span>
-						<span className='text-muted-foreground/80 text-[10px]'>
-							{data.updatedAt
-								? new Date(data.updatedAt).toLocaleString('id-ID', {
-										dateStyle: 'long',
-										timeStyle: 'short'
-									})
-								: '-'}
-						</span>
-					</div>
-				</div>
-			</section>
-			<Dialog onOpenChange={setShowOverlapWarning} open={showOverlapWarning}>
-				<DialogContent className='max-w-md print:hidden'>
-					<DialogHeader>
-						<DialogTitle className='text-destructive flex items-center gap-2'>
-							<AlertTriangle className='size-5' />
-							Peringatan Tumpang Tindih
-						</DialogTitle>
-						<DialogDescription>
-							Ditemukan pegawai yang sedang atau akan melakukan perjalanan dinas lain pada periode ini.
-						</DialogDescription>
-					</DialogHeader>
 
-					<div className='max-h-[40vh] space-y-3 overflow-auto py-2'>
-						{overlapData?.items.map((item) => (
-							<div
-								className='border-destructive/20 bg-destructive/5 rounded-md border p-3'
-								key={`${item.pegawaiId}-${item.id}`}
-							>
-								<p className='text-sm font-semibold'>{item.nama}</p>
-								<div className='text-muted-foreground mt-1 space-y-1 text-xs'>
-									<p>
-										<span className='font-medium'>Maksud:</span> {item.maksudPd}
-									</p>
-									<p>
-										<span className='font-medium'>Tujuan:</span> {item.tempatTujuan}
-									</p>
-									<p>
-										<span className='font-medium'>Periode:</span> {item.tanggalBerangkat} s/d{' '}
-										{item.tanggalPulang}
-									</p>
+					<TabsContent className='mx-auto my-2 w-full max-w-3xl space-y-4 print:hidden' value='info'>
+						<div className='bg-card rounded-lg border p-4 shadow-sm'>
+							<div className='flex items-start gap-3'>
+								{hasOverlap ? (
+									<AlertTriangle className='text-destructive mt-0.5 size-5 shrink-0' />
+								) : (
+									<CheckCircle2 className='mt-0.5 size-5 shrink-0 text-emerald-600' />
+								)}
+								<div className='min-w-0 flex-1 space-y-2'>
+									<div>
+										<h3
+											className={`text-sm font-semibold ${hasOverlap ? 'text-destructive' : 'text-foreground'}`}
+										>
+											{hasOverlap
+												? `Peringatan Tumpang Tindih Jadwal (${overlapItems.length})`
+												: 'Tidak Ada Jadwal Tumpang Tindih'}
+										</h3>
+										<p className='text-muted-foreground text-xs'>
+											{hasOverlap
+												? 'Ditemukan pegawai yang sedang atau akan melakukan perjalanan dinas lain pada periode ini.'
+												: 'Seluruh pelaksana pada perjalanan dinas ini tidak memiliki bentrok jadwal lain.'}
+										</p>
+									</div>
+
+									{hasOverlap && (
+										<div className='space-y-2 pt-1'>
+											{overlapItems.map((item) => (
+												<div
+													className='border-destructive/20 bg-destructive/5 rounded-md border p-3'
+													key={`${item.pegawaiId}-${item.id}`}
+												>
+													<p className='text-sm font-semibold'>{item.nama}</p>
+													<div className='text-muted-foreground mt-1 space-y-0.5 text-xs'>
+														<p>
+															<span className='font-medium'>Maksud:</span> {item.maksudPd}
+														</p>
+														<p>
+															<span className='font-medium'>Tujuan:</span> {item.tempatTujuan}
+														</p>
+														<p>
+															<span className='font-medium'>Periode:</span> {item.tanggalBerangkat} s/d{' '}
+															{item.tanggalPulang}
+														</p>
+													</div>
+												</div>
+											))}
+											{canEdit && (
+												<div className='pt-1'>
+													<Button
+														nativeButton={false}
+														render={<Link href={`${PATHNAME}/${data.id}/edit`} prefetch={false} />}
+														size='sm'
+														variant='outline'
+													>
+														<PencilLine className='size-4' />
+														Ubah Perjalanan Dinas
+													</Button>
+												</div>
+											)}
+										</div>
+									)}
 								</div>
 							</div>
-						))}
-					</div>
+						</div>
 
-					<DialogFooter className='mt-4'>
-						<DialogClose render={<Button variant='outline' />}>
-							<span className='not-md:hidden'>Tetap Lanjut</span>
-							<span className='md:hidden'>Lanjut</span>
-						</DialogClose>
-						{canEdit && (
-							<Button
-								nativeButton={false}
-								render={<Link href={`${PATHNAME}/${data.id}/edit`} prefetch={false} />}
-							>
-								<PencilLine className='size-4' />
-								Ubah
-							</Button>
-						)}
-					</DialogFooter>
-				</DialogContent>
-			</Dialog>
+						<div className='bg-card rounded-lg border p-4 shadow-sm'>
+							<div className='flex items-start gap-3'>
+								<InfoIcon className='text-primary mt-0.5 size-5 shrink-0' />
+								<div className='space-y-2 text-sm'>
+									<h3 className='font-semibold'>Dasar Peraturan Format Dokumen</h3>
+									<p className='text-muted-foreground text-xs leading-relaxed'>
+										Format Surat Tugas (ST) dan Surat Perjalanan Dinas (SPD) pada halaman ini mengacu pada{' '}
+										<span className='text-foreground font-medium'>
+											Peraturan Bupati Lembata Nomor 42 Tahun 2025
+										</span>{' '}
+										tentang Perjalanan Dinas Jabatan bagi Pejabat Negara, Pejabat Daerah, dan Pegawai Aparatur
+										Sipil Negara (Lampiran I.c dan Lampiran I.d), yang mencabut Peraturan Bupati Lembata Nomor
+										35 Tahun 2024.
+									</p>
+									<p className='bg-muted/60 text-foreground/90 rounded-md border px-3 py-2 text-xs leading-relaxed'>
+										Apabila terdapat peraturan yang sudah berubah atau tidak berlaku lagi, mohon segera
+										laporkan kepada Admin sistem agar format dokumen dapat diperbarui.
+									</p>
+									<div className='flex flex-wrap gap-2 pt-1'>
+										<Button onClick={() => setTabActive('spt')} size='sm' type='button'>
+											Lihat Surat Tugas
+										</Button>
+										{hasSpd && (
+											<Button onClick={() => setTabActive('spd')} size='sm' type='button' variant='outline'>
+												Lihat SPD Depan
+											</Button>
+										)}
+									</div>
+								</div>
+							</div>
+						</div>
+
+						<div className='border-border bg-card/50 text-muted-foreground rounded-lg border p-4 text-xs shadow-xs'>
+							<div className='flex flex-wrap items-center justify-between gap-4 px-2'>
+								<div className='border-border/30 flex flex-col gap-1 border-b pb-4 md:border-r md:border-b-0 md:pr-4 md:pb-0'>
+									<span className='text-foreground/80 font-medium'>Dibuat oleh:</span>
+									<span className='text-foreground/90 font-semibold'>
+										{data.createdByUser?.name || data.createdBy || '-'}
+										{data.createdByUser?.username ? ` (${data.createdByUser.username})` : ''}
+									</span>
+									<span className='text-muted-foreground/80 text-[10px]'>
+										{data.createdAt
+											? new Date(data.createdAt).toLocaleString('id-ID', {
+													dateStyle: 'long',
+													timeStyle: 'short'
+												})
+											: '-'}
+									</span>
+								</div>
+								<div className='flex flex-col gap-1'>
+									<span className='text-foreground/80 font-medium'>
+										{data.status === STATUS.REGISTERED ? 'Didaftarkan oleh:' : 'Diubah oleh:'}
+									</span>
+									<span className='text-foreground/90 font-semibold'>
+										{data.updatedByUser?.name || data.updatedBy || '-'}
+										{data.updatedByUser?.username ? ` (${data.updatedByUser.username})` : ''}
+									</span>
+									<span className='text-muted-foreground/80 text-[10px]'>
+										{data.updatedAt
+											? new Date(data.updatedAt).toLocaleString('id-ID', {
+													dateStyle: 'long',
+													timeStyle: 'short'
+												})
+											: '-'}
+									</span>
+								</div>
+							</div>
+						</div>
+					</TabsContent>
+
+					{!isInfoTab && (
+						<div
+							className='flat not-print:bg-muted not-print:text-card-foreground mx-auto w-fit min-w-fit border-red-500 bg-clip-padding not-print:max-w-full not-print:overflow-auto not-print:rounded-md not-print:border not-print:border-dotted not-print:shadow print:p-0! [&_.zoom-print]:border-dashed [&_.zoom-print]:border-green-500 not-print:[&_.zoom-print]:border'
+							style={{
+								padding: `${margin.top ?? 1.5}cm ${margin.right ?? 1.5}cm ${margin.bottom ?? 1.5}cm ${margin.left ?? 1.5}cm`
+							}}
+						>
+							<TabsContent className='mx-auto my-0' keepMounted={false} value='spt'>
+								<div className='print-container' suppressHydrationWarning>
+									<PreviewSpt
+										className='zoom-print'
+										data={data}
+										defaultKopSurat={defaultKopSurat}
+										key={'spt'}
+										ref={setRef}
+									/>
+								</div>
+							</TabsContent>
+							<TabsContent className='mx-auto my-0' keepMounted={false} value='spd'>
+								<div className='print-container' suppressHydrationWarning>
+									<PreviewSpd
+										className='zoom-print'
+										data={data}
+										defaultKopSurat={defaultKopSurat}
+										id={'spd'}
+										key={'spd'}
+										ref={setRef}
+									/>
+								</div>
+							</TabsContent>
+							<TabsContent className='mx-auto my-0' keepMounted={false} value='belakang'>
+								<div className='print-container' suppressHydrationWarning>
+									<PreviewSpdBelakang className='zoom-print' data={data} key={'belakang'} ref={setRef} />
+								</div>
+							</TabsContent>
+						</div>
+					)}
+				</Tabs>
+			</section>
 
 			<Sheet modal={false} onOpenChange={setIsSheetOpen} open={isSheetOpen}>
 				<SheetContent

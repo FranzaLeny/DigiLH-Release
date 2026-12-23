@@ -14,6 +14,7 @@ import {
 
 import { useSessionContext } from '@/features/sistem/auth/providers/session-provider';
 import { PATHNAME as AGENDA_PATHNAME } from '@/features/umum/agenda/constants';
+import { PATHNAME as NOTA_DINAS_PD_PATHNAME } from '@/features/umum/nota-dinas-pd/constants';
 import { PenomoranSearchParam } from '@/features/umum/penomoran/components/common/field-penomoran';
 import { SkpdSearchParam } from '@/features/umum/skpd/components/common/field-skpd';
 import { useGetSkpdDetail } from '@/features/umum/skpd/hooks';
@@ -34,7 +35,7 @@ import {
 } from '@/shared/components/ui/table-data';
 import { usePaginationQuery } from '@/shared/hooks/use-pagination-query';
 import { useTahun } from '@/shared/hooks/use-tahun';
-import { fillNomorSurat } from '@/shared/utils/format';
+import { resolveNomorSuratPreview } from '@/shared/utils/format';
 import {
 	API_PATH,
 	PATHNAME,
@@ -57,13 +58,53 @@ const ACTION_ICONS: { key: SuratKeluarAction; Icon: LucideIcon; isConfirm?: bool
 const PARAMS = { limit: 10, sort: ['status', '-tanggal', 'createdAt'] };
 
 const getActionItems = (props: { userRole?: string | null } & SuratKeluarListItem) => {
-	const { status, id, userRole, suratPengantarId } = props;
+	const { status, id, userRole, suratPengantarId, notaDinasPdId } = props;
 	const actions = getSuratKeluarActions({ status, userRole });
 
 	if (actions.size === 0) return null;
 	const listTitle = TITLES.list;
 	const items: { key: string; title: string; icon: LucideIcon; href: string }[] =
 		ACTION_ICONS.filter(({ key }) => actions.has(key)).map(({ key, Icon, isConfirm }) => {
+			if (notaDinasPdId && key === 'view') {
+				return {
+					key,
+					title: 'Lihat Nota Dinas PD',
+					icon: Icon,
+					href: `${NOTA_DINAS_PD_PATHNAME}/${notaDinasPdId}/view`
+				};
+			}
+			if (notaDinasPdId && key === 'edit') {
+				return {
+					key,
+					title: 'Ubah Nota Dinas PD',
+					icon: Icon,
+					href: `${NOTA_DINAS_PD_PATHNAME}/${notaDinasPdId}/edit`
+				};
+			}
+			if (notaDinasPdId && key === 'register-number') {
+				return {
+					key,
+					title: 'Ambil Nomor Nota Dinas PD',
+					icon: Icon,
+					href: `${NOTA_DINAS_PD_PATHNAME}/${notaDinasPdId}/confirm/register-number`
+				};
+			}
+			if (notaDinasPdId && key === 'revoke-register-number') {
+				return {
+					key,
+					title: 'Batalkan Nomor Nota Dinas PD',
+					icon: Icon,
+					href: `${NOTA_DINAS_PD_PATHNAME}/${notaDinasPdId}/confirm/revoke-register-number`
+				};
+			}
+			if (notaDinasPdId && key === 'delete') {
+				return {
+					key,
+					title: 'Hapus Nota Dinas PD',
+					icon: Icon,
+					href: `${NOTA_DINAS_PD_PATHNAME}/${notaDinasPdId}/confirm/delete`
+				};
+			}
 			if (suratPengantarId && key === 'edit') {
 				return {
 					key,
@@ -199,11 +240,17 @@ export const SuratKeluarListPage = () => {
 							<TableCell className='font-medium'>{item.tanggal}</TableCell>
 							<TableCell className='font-medium'>{item.noUrut || '-'}</TableCell>
 							<TableCell className='font-medium'>
-								{item.noTemplate
-									? fillNomorSurat(item.noTemplate, item.noUrut || 'XXX')
-									: item.noUrut
-										? `#${item.noUrut}`
-										: 'Template Penomoran Surat'}
+								{resolveNomorSuratPreview({
+									template: item.noTemplate,
+									penomoranTemplate: item.penomoranTemplate,
+									tanggal: item.tanggal,
+									sifat: item.sifat,
+									klasifikasiKode: item.klasifikasiKode,
+									kode: item.penomoranKode,
+									kodeSkpd: item.kodeSkpd,
+									noUrut: item.noUrut,
+									noPlaceholder: 'XXX'
+								}) || (item.noUrut ? `#${item.noUrut}` : 'Template Penomoran Surat')}
 							</TableCell>
 							<TableCell className='font-medium'>{item.perihal}</TableCell>
 							<TableCell className='font-medium'>

@@ -777,7 +777,13 @@ export const findManyPerjalananDinasRegister = async (params: {
 	return client.query.perjalananDinas.findMany({
 		where: and(...conditions),
 		orderBy: [asc(perjalananDinas.tanggal), asc(perjalananDinas.noUrut)],
-		with: { pelaksana: { columns: { nama: true, nip: true, keterangan: true } } }
+		with: {
+			pelaksana: { columns: { nama: true, nip: true, keterangan: true } },
+			klasifikasi: { columns: { kode: true } },
+			penomoran: { columns: { template: true, kode: true, kodeSkpd: true } },
+			spdKlasifikasi: { columns: { kode: true } },
+			spdPenomoran: { columns: { template: true, kode: true, kodeSkpd: true } }
+		}
 	});
 };
 

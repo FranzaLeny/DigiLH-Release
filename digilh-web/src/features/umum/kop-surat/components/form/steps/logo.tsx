@@ -1,12 +1,20 @@
 'use client';
 
+import { Trash2Icon } from 'lucide-react';
 import { type Control, useWatch } from 'react-hook-form';
 
 import { FormFileField } from '@/shared/components/field/file';
-import { getStorageUrl } from '@/shared/utils/storage';
-import { DEFAULT_KOP_LOGO_GARUDA, DEFAULT_KOP_LOGO_URL } from '../../../constants';
+import { Button } from '@/shared/components/ui/shadcn/button';
+import { getStorageUrl, isStorageKey } from '@/shared/utils/storage';
+import {
+	DEFAULT_KOP_LOGO_GARUDA,
+	DEFAULT_KOP_LOGO_URL,
+	type FILE_FIELDS
+} from '../../../constants';
 import type { InputCreateSchema } from '../../../schema';
 import { LogoStyleFields } from '../style-fields';
+
+type LogoFieldName = (typeof FILE_FIELDS)[number];
 
 type StepLogoProps = {
 	control: Control<InputCreateSchema>;
@@ -14,18 +22,55 @@ type StepLogoProps = {
 	topLogo2?: string | null;
 	bottomLogo1?: string | null;
 	bottomLogo2?: string | null;
+	onRemoveLogo?: (field: LogoFieldName) => void;
 };
 
-type SingleLogoPreviewProps = { fallbackUrl: string | null | undefined; alt: string };
+type SingleLogoPreviewProps = {
+	fallbackUrl: string | null | undefined;
+	alt: string;
+	canRemove?: boolean;
+	onRemove?: () => void;
+	removeLabel?: string;
+	isDefault?: boolean;
+};
 
-const SingleLogoPreview = ({ fallbackUrl, alt }: SingleLogoPreviewProps) => {
+const hasCustomLogo = (logoValue?: string | null, fileValue?: File | null) =>
+	Boolean(fileValue || (logoValue && (isStorageKey(logoValue) || logoValue.startsWith('blob:'))));
+
+const SingleLogoPreview = ({
+	fallbackUrl,
+	alt,
+	canRemove,
+	onRemove,
+	removeLabel = 'Hapus logo',
+	isDefault
+}: SingleLogoPreviewProps) => {
 	const resolvedSrc = getStorageUrl(fallbackUrl);
 
 	if (!resolvedSrc) return null;
 
 	return (
-		<div className='bg-secondary/10 mt-6 flex h-20 w-20 shrink-0 items-center justify-center rounded-md border p-2'>
-			<img alt={alt} className='max-h-full max-w-full object-contain' src={resolvedSrc} />
+		<div className='mt-6 flex shrink-0 flex-col items-center gap-1'>
+			<div className='bg-secondary/10 relative flex h-20 w-20 items-center justify-center rounded-md border p-2'>
+				<img alt={alt} className='max-h-full max-w-full object-contain' src={resolvedSrc} />
+				{canRemove && onRemove && (
+					<Button
+						aria-label={removeLabel}
+						className='absolute -top-2 -right-2 size-6 rounded-full shadow-sm'
+						onClick={(e) => {
+							e.stopPropagation();
+							onRemove();
+						}}
+						size='icon-xs'
+						title={removeLabel}
+						type='button'
+						variant='destructive'
+					>
+						<Trash2Icon className='size-3.5' />
+					</Button>
+				)}
+			</div>
+			{isDefault && <span className='text-muted-foreground text-[10px] font-medium'>Default</span>}
 		</div>
 	);
 };
@@ -35,7 +80,8 @@ export const StepLogo = ({
 	topLogo1,
 	topLogo2,
 	bottomLogo1,
-	bottomLogo2
+	bottomLogo2,
+	onRemoveLogo
 }: StepLogoProps) => {
 	const jenis = useWatch({ control, name: 'jenis' });
 
@@ -49,6 +95,11 @@ export const StepLogo = ({
 	});
 	const hasBottomText = textBottom.some((text) => !!text);
 	const hasFooter = jenis !== 1 && hasBottomText;
+
+	const canRemoveTopLogo1 = hasCustomLogo(topLogo1, topLogo1_file);
+	const canRemoveTopLogo2 = hasCustomLogo(topLogo2, topLogo2_file);
+	const canRemoveBottomLogo1 = hasCustomLogo(bottomLogo1, bottomLogo1_file);
+	const canRemoveBottomLogo2 = hasCustomLogo(bottomLogo2, bottomLogo2_file);
 
 	return (
 		<>
@@ -75,7 +126,11 @@ export const StepLogo = ({
 				</label>
 				<SingleLogoPreview
 					alt='Preview Logo Kiri'
+					canRemove={canRemoveTopLogo1}
 					fallbackUrl={topLogo1 || (jenis !== 1 ? DEFAULT_KOP_LOGO_GARUDA : DEFAULT_KOP_LOGO_URL)}
+					isDefault={!canRemoveTopLogo1}
+					onRemove={() => onRemoveLogo?.('topLogo1')}
+					removeLabel='Hapus & gunakan logo default'
 				/>
 			</div>
 			{String(jenis) !== '2' && (
@@ -98,7 +153,13 @@ export const StepLogo = ({
 							/>
 						)}
 					</label>
-					<SingleLogoPreview alt='Preview Logo Kanan' fallbackUrl={topLogo2} />
+					<SingleLogoPreview
+						alt='Preview Logo Kanan'
+						canRemove={canRemoveTopLogo2}
+						fallbackUrl={topLogo2}
+						onRemove={() => onRemoveLogo?.('topLogo2')}
+						removeLabel='Hapus logo kanan'
+					/>
 				</div>
 			)}
 			{hasFooter && (
@@ -124,7 +185,13 @@ export const StepLogo = ({
 								/>
 							)}
 						</label>
-						<SingleLogoPreview alt='Preview Logo Bawah Kiri' fallbackUrl={bottomLogo1} />
+						<SingleLogoPreview
+							alt='Preview Logo Bawah Kiri'
+							canRemove={canRemoveBottomLogo1}
+							fallbackUrl={bottomLogo1}
+							onRemove={() => onRemoveLogo?.('bottomLogo1')}
+							removeLabel='Hapus logo bawah kiri'
+						/>
 					</div>
 					<div className='flex min-w-full gap-4'>
 						<label className='flex-1' htmlFor='bottomLogo2_file'>
@@ -144,7 +211,13 @@ export const StepLogo = ({
 								/>
 							)}
 						</label>
-						<SingleLogoPreview alt='Preview Logo Bawah Kanan' fallbackUrl={bottomLogo2} />
+						<SingleLogoPreview
+							alt='Preview Logo Bawah Kanan'
+							canRemove={canRemoveBottomLogo2}
+							fallbackUrl={bottomLogo2}
+							onRemove={() => onRemoveLogo?.('bottomLogo2')}
+							removeLabel='Hapus logo bawah kanan'
+						/>
 					</div>
 				</>
 			)}

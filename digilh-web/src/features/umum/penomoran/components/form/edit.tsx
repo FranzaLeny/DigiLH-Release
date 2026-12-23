@@ -16,16 +16,17 @@ import { LoadingOverlay } from '@/shared/components/ui/loading';
 import { Button } from '@/shared/components/ui/shadcn/button';
 import { STATUS } from '@/shared/constants/status';
 import {
-	WC_BULAN_ROMAWI,
+	WC_BULAN,
 	WC_KLASIFIKASI,
-	WC_KODE_JENIS_NASKAH,
-	WC_KODE_SKPD,
+	WC_KODE,
 	WC_NO,
 	WC_SIFAT,
+	WC_SKPD,
 	WC_TAHUN
 } from '@/shared/constants/surat';
 import { useReactQuery } from '@/shared/hooks/use-react-query';
 import { getFieldErrors } from '@/shared/lib/api-client';
+import { resetFormEmpty } from '@/shared/utils/form';
 import { zodResolver } from '@/shared/utils/zod';
 import { KATEGORI_PENOMORAN_OPTIONS, QUERY_KEYS } from '../../constants';
 import {
@@ -48,6 +49,7 @@ export const EditForm = ({ onClose, data }: EditFormProps) => {
 		setError,
 		setValue,
 		watch,
+		reset,
 		formState: { isValid, isSubmitting, isDirty }
 	} = useForm<InputUpdateSchema, unknown, OutputUpdateSchema>({
 		resolver: zodResolver(PenomoranUpdateSchema),
@@ -72,7 +74,11 @@ export const EditForm = ({ onClose, data }: EditFormProps) => {
 
 	const { invalidateQueries } = useReactQuery();
 
-	const hadleClose = () => (onClose ? onClose() : back());
+	const hadleClose = () => {
+		resetFormEmpty(reset);
+		if (onClose) onClose();
+		else back();
+	};
 
 	const onSubmit = async (penomoran: OutputUpdateSchema) => {
 		const payload: OutputUpdateSchema = {
@@ -154,11 +160,11 @@ export const EditForm = ({ onClose, data }: EditFormProps) => {
 				/>
 				<FormTextField
 					control={control}
-					description={`Placeholder yang didukung: ${WC_SIFAT}, ${WC_NO}, ${WC_KLASIFIKASI}, ${WC_KODE_SKPD}, ${WC_KODE_JENIS_NASKAH}, ${WC_BULAN_ROMAWI}, {bulan}, ${WC_TAHUN}`}
+					description={`Placeholder yang didukung: ${WC_SIFAT}, ${WC_KLASIFIKASI}, ${WC_KODE}, ${WC_SKPD}, ${WC_NO}, ${WC_BULAN}, ${WC_TAHUN}`}
 					fieldName='template'
 					label='Template Penomoran'
 					name='template_penomoran'
-					placeholder={`Contoh: ${WC_SIFAT}/${WC_KLASIFIKASI}/${WC_KODE_SKPD}/${WC_NO}/${WC_BULAN_ROMAWI}/${WC_TAHUN}`}
+					placeholder={`Contoh: ${WC_SIFAT}/${WC_KLASIFIKASI}/${WC_SKPD}/${WC_NO}/${WC_BULAN}/${WC_TAHUN}`}
 				/>
 				<FormNumberField
 					className='@lg:min-w-[calc(1/2*100%-var(--spacing)*4)]'
@@ -188,12 +194,14 @@ export const EditForm = ({ onClose, data }: EditFormProps) => {
 					fieldName='kode'
 					label='Kodefikasi'
 					name='kode_penomoran'
+					required={Boolean(watch('template')?.includes(WC_KODE))}
 				/>
 				<FormTextField
 					className='@lg:min-w-[calc(1/4*100%-var(--spacing)*4)]'
 					control={control}
 					fieldName='kodeSkpd'
 					label='Kode SKPD'
+					required={Boolean(watch('template')?.includes(WC_SKPD))}
 				/>
 				<FormTextField
 					control={control}

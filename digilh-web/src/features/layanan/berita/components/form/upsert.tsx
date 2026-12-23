@@ -15,6 +15,7 @@ import { Button } from '@/shared/components/ui/shadcn/button';
 import { Label } from '@/shared/components/ui/shadcn/label';
 import { useReactQuery } from '@/shared/hooks/use-react-query';
 import { getFieldErrors } from '@/shared/lib/api-client';
+import { resetFormEmpty } from '@/shared/utils/form';
 import { isStorageKey } from '@/shared/utils/storage';
 import { zodResolver } from '@/shared/utils/zod';
 import { deleteBeritaImage, getBeritaImageUploadUrl, refetchBeritaCache } from '../../actions';
@@ -62,6 +63,7 @@ export const UpsertForm = ({ data, id, onClose }: UpsertFormProps) => {
 		setValue,
 		watch,
 		setError,
+		reset,
 		formState: { errors }
 	} = useForm<InputCreateSchema, unknown, OutputCreateSchema>({
 		resolver: zodResolver(BeritaCreateSchema),
@@ -127,6 +129,7 @@ export const UpsertForm = ({ data, id, onClose }: UpsertFormProps) => {
 				await invalidateQueries(QUERY_KEYS.all);
 				await refetchBeritaCache().catch(() => {});
 
+				reset(INITIAL_DEFAULT_VALUES);
 				if (onClose) {
 					onClose();
 				} else {
@@ -151,6 +154,7 @@ export const UpsertForm = ({ data, id, onClose }: UpsertFormProps) => {
 	};
 
 	const handleCancel = () => {
+		resetFormEmpty(reset);
 		if (onClose) {
 			onClose();
 		} else {

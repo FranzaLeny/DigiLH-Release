@@ -9,6 +9,7 @@ import { FormTextField } from '@/shared/components/field/text';
 import { LoadingOverlay } from '@/shared/components/ui/loading';
 import { Button } from '@/shared/components/ui/shadcn/button';
 import { useReactQuery } from '@/shared/hooks/use-react-query';
+import { resetFormEmpty } from '@/shared/utils/form';
 import { zodResolver } from '@/shared/utils/zod';
 import { roleOptions } from '../../auth-access';
 import { QUERY_KEYS } from '../../constants';
@@ -37,7 +38,7 @@ export const UserCreateForm = ({ onClose }: { onClose?: () => void }) => {
 
 	const { invalidateQueries } = useReactQuery();
 	const hadleClose = () => {
-		reset();
+		resetFormEmpty(reset);
 		onClose ? onClose() : back();
 	};
 
@@ -48,7 +49,7 @@ export const UserCreateForm = ({ onClose }: { onClose?: () => void }) => {
 				if (res.error) {
 					toast.error('Gagal', { description: res.error.message });
 				} else {
-					reset();
+					resetFormEmpty(reset);
 					await invalidateQueries(QUERY_KEYS.userList());
 					toast.success('Berhasil', { description: 'User berhasil dibuat' });
 					hadleClose();

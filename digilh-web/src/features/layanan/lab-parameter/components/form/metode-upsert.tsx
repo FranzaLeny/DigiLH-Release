@@ -12,6 +12,7 @@ import { LoadingOverlay } from '@/shared/components/ui/loading';
 import { Button } from '@/shared/components/ui/shadcn/button';
 import { useReactQuery } from '@/shared/hooks/use-react-query';
 import { getFieldErrors } from '@/shared/lib/api-client';
+import { resetFormEmpty } from '@/shared/utils/form';
 import { zodResolver } from '@/shared/utils/zod';
 import { INITIAL_DEFAULT_METODE_VALUES, QUERY_KEYS } from '../../constants';
 import {
@@ -56,7 +57,11 @@ export const MetodeUpsertForm = ({ isEdit, id, parameter, data, onClose }: Metod
 
 	const canSubmit = isDirty && isValid && !isSubmitting;
 
-	const handleClose = () => (onClose ? onClose() : back());
+	const handleClose = () => {
+		resetFormEmpty(reset);
+		if (onClose) onClose();
+		else back();
+	};
 
 	const onSubmit = async (payload: OutputMetodeCreateSchema | OutputMetodeUpdateSchema) => {
 		const action =
@@ -66,7 +71,7 @@ export const MetodeUpsertForm = ({ isEdit, id, parameter, data, onClose }: Metod
 
 		await action
 			.then(async () => {
-				reset();
+				resetFormEmpty(reset);
 				await invalidateQueries(QUERY_KEYS.all, { removeQuery: QUERY_KEYS.list() });
 				toast.success('Berhasil', {
 					description: `Metode analisis berhasil ${isEdit ? 'diubah' : 'ditambahkan'}`

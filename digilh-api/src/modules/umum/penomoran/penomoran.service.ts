@@ -5,11 +5,11 @@ import db from '@core/lib/db';
 import { AppError, resolveOrThrow, unprocessableEntity, validateOrThrow } from '@core/utils/error';
 import {
 	WC_BULAN,
-	WC_BULAN_ROMAWI,
 	WC_KLASIFIKASI,
-	WC_KODE_JENIS_NASKAH,
-	WC_KODE_SKPD,
+	WC_KODE,
+	WC_NO,
 	WC_SIFAT,
+	WC_SKPD,
 	WC_TAHUN
 } from '@/core/constants/surat';
 
@@ -54,12 +54,68 @@ const throwDuplicatePenomoran = (err: unknown): never => {
 };
 
 export interface TemplateContext {
-	tanggal: string;
+	tanggal?: string | null;
 	klasifikasiKode?: string | null;
+	kode?: string | null;
 	kodeSkpd?: string | null;
-	kodeJenisNaskah?: string | null;
 	sifat?: string | null;
 }
+
+export interface FormatTemplateContext extends TemplateContext {
+	noUrut?: number | string | null;
+	noPlaceholder?: string | null;
+}
+
+const validateTemplateFields = (params: {
+	template?: string | null;
+	kode?: string | null;
+	kodeSkpd?: string | null;
+}) => {
+	const { template, kode, kodeSkpd } = params;
+	if (template?.includes(WC_KODE) && !kode?.trim()) {
+		unprocessableEntity(
+			'Kode pada penomoran wajib diisi apabila template menggunakan placeholder {kode}.',
+			'KODE_REQUIRED_FOR_TEMPLATE'
+		);
+	}
+	if (template?.includes(WC_SKPD) && !kodeSkpd?.trim()) {
+		unprocessableEntity(
+			'Kode SKPD pada penomoran wajib diisi apabila template menggunakan placeholder {kode_skpd}.',
+			'KODE_SKPD_REQUIRED_FOR_TEMPLATE'
+		);
+	}
+};
+
+export const formatTemplatePenomoran = (params: {
+	template?: string | null;
+	context: FormatTemplateContext;
+}): string => {
+	const { template, context } = params;
+	if (!template || template.trim().length === 0) return '';
+
+	const [tahunStr, bulanStr] = (context.tanggal ?? '').split('-');
+	const bulanNum = bulanStr ? parseInt(bulanStr, 10) : Number.NaN;
+	const bulanRomawi = ROMAN_MONTHS[bulanNum - 1] || WC_BULAN;
+
+	const resolved = template
+		.replaceAll(WC_KLASIFIKASI, context.klasifikasiKode || WC_KLASIFIKASI)
+		.replaceAll(WC_SIFAT, context.sifat || WC_SIFAT)
+		.replaceAll(WC_KODE, context.kode || WC_KODE)
+		.replaceAll(WC_SKPD, context.kodeSkpd || WC_SKPD)
+		.replaceAll(WC_BULAN, bulanRomawi)
+		.replaceAll(WC_TAHUN, tahunStr || WC_TAHUN);
+
+	const hasNoUrut =
+		context.noUrut !== null &&
+		context.noUrut !== undefined &&
+		String(context.noUrut).trim() !== '' &&
+		Number(context.noUrut) !== 0;
+
+	const replacement = hasNoUrut ? String(context.noUrut) : context.noPlaceholder;
+	if (!replacement) return resolved;
+
+	return resolved.includes(WC_NO) ? resolved.replaceAll(WC_NO, replacement) : resolved;
+};
 
 export const resolveTemplatePenomoran = (params: {
 	documentTemplate?: string | null;
@@ -68,11 +124,8 @@ export const resolveTemplatePenomoran = (params: {
 	context: TemplateContext;
 }): string => {
 	const { documentTemplate, penomoranTemplate, fallbackTemplate, context } = params;
-	if (documentTemplate && documentTemplate.trim().length > 0) {
-		return documentTemplate;
-	}
-
 	const rawTemplate =
+		(documentTemplate && documentTemplate.trim().length > 0 ? documentTemplate : null) ||
 		(penomoranTemplate && penomoranTemplate.trim().length > 0 ? penomoranTemplate : null) ||
 		(fallbackTemplate && fallbackTemplate.trim().length > 0 ? fallbackTemplate : null);
 
@@ -87,18 +140,9 @@ export const resolveTemplatePenomoran = (params: {
 		);
 	}
 
-	const [tahunStr, bulanStr] = context.tanggal.split('-');
-	const bulanNum = parseInt(bulanStr, 10);
-	const bulanRomawi = ROMAN_MONTHS[bulanNum - 1] ?? '';
+	validateTemplateFields({ template: rawTemplate, kode: context.kode, kodeSkpd: context.kodeSkpd });
 
-	return rawTemplate
-		.replaceAll(WC_KLASIFIKASI, context.klasifikasiKode ?? '')
-		.replaceAll(WC_SIFAT, context.sifat ?? '')
-		.replaceAll(WC_KODE_SKPD, context.kodeSkpd ?? '')
-		.replaceAll(WC_KODE_JENIS_NASKAH, context.kodeJenisNaskah ?? '')
-		.replaceAll(WC_BULAN_ROMAWI, bulanRomawi)
-		.replaceAll(WC_BULAN, bulanStr ?? '')
-		.replaceAll(WC_TAHUN, tahunStr ?? '');
+	return formatTemplatePenomoran({ template: rawTemplate, context });
 };
 
 export const getPenomoranList = async (options: GetPenomoranListOptions) => {
@@ -135,6 +179,8 @@ export const getPenomoranById = async (id: string) => {
 };
 
 export const createPenomoran = async (data: PenomoranInput, userId: string) => {
+	validateTemplateFields({ template: data.template, kode: data.kode, kodeSkpd: data.kodeSkpd });
+
 	try {
 		return await db.transaction(async (tx) => {
 			await ensureJenisNaskahActive(data.jenisNaskahId, tx);
@@ -158,6 +204,16 @@ export const modifyPenomoran = async (id: string, data: PenomoranUpdateInput, us
 		return await db.transaction(async (tx) => {
 			if (data.jenisNaskahId !== undefined) {
 				await ensureJenisNaskahActive(data.jenisNaskahId, tx);
+			}
+			if (data.template !== undefined || data.kode !== undefined || data.kodeSkpd !== undefined) {
+				const existing = await resolveOrThrow(() => findPenomoranById({ id, client: tx }), {
+					id,
+					dataName: 'Penomoran'
+				});
+				const nextTemplate = data.template !== undefined ? data.template : existing.template;
+				const nextKode = data.kode !== undefined ? data.kode : existing.kode;
+				const nextKodeSkpd = data.kodeSkpd !== undefined ? data.kodeSkpd : existing.kodeSkpd;
+				validateTemplateFields({ template: nextTemplate, kode: nextKode, kodeSkpd: nextKodeSkpd });
 			}
 
 			const updateData: Partial<PenomoranInsert> = { ...data, updatedBy: userId };

@@ -14,6 +14,7 @@ import { LoadingOverlay } from '@/shared/components/ui/loading';
 import { Button } from '@/shared/components/ui/shadcn/button';
 import { useReactQuery } from '@/shared/hooks/use-react-query';
 import { getFieldErrors } from '@/shared/lib/api-client';
+import { resetFormEmpty } from '@/shared/utils/form';
 import { zodResolver } from '@/shared/utils/zod';
 import { FLAG_FIELDS, JENIS_AKUN, JENIS_AKUN_BELANJA, QUERY_KEYS } from '../../constants';
 import {
@@ -49,12 +50,17 @@ export const EditForm = ({ onClose, data }: EditFormProps) => {
 		setError,
 		setValue,
 		watch,
+		reset,
 		formState: { isSubmitting, isValid, errors, isDirty }
 	} = methods;
 
 	const canSubmit = isDirty && isValid && !isSubmitting;
 
-	const handleClose = () => (onClose ? onClose() : back());
+	const handleClose = () => {
+		resetFormEmpty(reset);
+		if (onClose) onClose();
+		else back();
+	};
 
 	const onSubmit = async (payload: OutputUpdateSchema) => {
 		await updateAkunPerencanaan(data.id, payload)

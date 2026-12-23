@@ -1,9 +1,11 @@
 import { defineConfig } from 'drizzle-kit';
 
-const url = process.env.DATABASE_URL;
+const url = process.env.DRIZZLE_DATABASE_URL?.trim();
 
 if (!url) {
-	throw new Error('DATABASE_URL belum disetel di variabel lingkungan');
+	throw new Error(
+		'DRIZZLE_DATABASE_URL belum disetel di variabel lingkungan (DATABASE_URL tidak digunakan oleh drizzle-kit)'
+	);
 }
 
 export default defineConfig({

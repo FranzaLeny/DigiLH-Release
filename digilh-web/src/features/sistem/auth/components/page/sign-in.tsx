@@ -1,6 +1,6 @@
 'use client';
 
-import { SITE_NAME } from '@/shared/config/app-config';
+import { APP_VERSION, SITE_NAME } from '@/shared/config/app-config';
 import { SignInForm } from '../form/sign-in';
 
 export const SignInPage = () => {
@@ -13,6 +13,9 @@ export const SignInPage = () => {
 				<p className='text-muted-foreground text-balance'>Gunakan akun {SITE_NAME}</p>
 			</div>
 			<SignInForm />
+			{APP_VERSION && (
+				<p className='text-muted-foreground text-center font-mono text-xs'>v{APP_VERSION}</p>
+			)}
 		</>
 	);
 };

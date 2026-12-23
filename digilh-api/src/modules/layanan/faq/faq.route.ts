@@ -1,4 +1,4 @@
-import { UUID_REGEX } from '@core/constants/uuid';
+import { UUID_V7_REGEX } from '@core/constants/uuid';
 import factory from '@core/lib/hono/factory';
 
 import {
@@ -13,8 +13,8 @@ const route = factory.createApp();
 
 route.get('/', ...getFaqListHandler);
 route.post('/', ...createFaqHandler);
-route.get(`/:id{${UUID_REGEX}}`, ...getFaqDetailHandler);
-route.patch(`/:id{${UUID_REGEX}}`, ...modifyFaqHandler);
-route.delete(`/:id{${UUID_REGEX}}`, ...removeFaqHandler);
+route.get(`/:id{${UUID_V7_REGEX}}`, ...getFaqDetailHandler);
+route.patch(`/:id{${UUID_V7_REGEX}}`, ...modifyFaqHandler);
+route.delete(`/:id{${UUID_V7_REGEX}}`, ...removeFaqHandler);
 
 export const faqRoutes = route;

@@ -1,4 +1,4 @@
-import { UUID_REGEX } from '@core/constants/uuid';
+import { UUID_V7_REGEX } from '@core/constants/uuid';
 import factory from '@core/lib/hono/factory';
 
 import {
@@ -15,8 +15,8 @@ const route = factory.createApp();
 route.get('/', ...getTahapanListHandler);
 route.get('/count', ...getTahapanCountHandler);
 route.post('/', ...createTahapanHandler);
-route.get(`/:id{${UUID_REGEX}}`, ...getTahapanByIdHandler);
-route.patch(`/:id{${UUID_REGEX}}`, ...modifyTahapanHandler);
-route.delete(`/:id{${UUID_REGEX}}`, ...removeTahapanHandler);
+route.get(`/:id{${UUID_V7_REGEX}}`, ...getTahapanByIdHandler);
+route.patch(`/:id{${UUID_V7_REGEX}}`, ...modifyTahapanHandler);
+route.delete(`/:id{${UUID_V7_REGEX}}`, ...removeTahapanHandler);
 
 export const prncTahapanRoutes = route;

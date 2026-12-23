@@ -10,6 +10,7 @@ import { FormTextField } from '@/shared/components/field/text';
 import { LoadingOverlay } from '@/shared/components/ui/loading';
 import { Button } from '@/shared/components/ui/shadcn/button';
 import { useReactQuery } from '@/shared/hooks/use-react-query';
+import { resetFormEmpty } from '@/shared/utils/form';
 import { getDirtyValues } from '@/shared/utils/object';
 import { zodResolver } from '@/shared/utils/zod';
 import { roleOptions } from '../../auth-access';
@@ -28,6 +29,7 @@ export const UserEditForm = ({ onClose, data }: { onClose?: () => void; data: Au
 	const {
 		handleSubmit,
 		control,
+		reset,
 		formState: { isSubmitting, dirtyFields, isDirty, isValid }
 	} = useForm<InputUserUpdateSchema, unknown, OutputUserUpdateSchema>({
 		resolver: zodResolver(UserUpdateSchema),
@@ -37,7 +39,11 @@ export const UserEditForm = ({ onClose, data }: { onClose?: () => void; data: Au
 
 	const canSubmit = isDirty && isValid && !isSubmitting;
 	const { invalidateQueries } = useReactQuery();
-	const hadleClose = () => (onClose ? onClose() : back());
+	const hadleClose = () => {
+		resetFormEmpty(reset);
+		if (onClose) onClose();
+		else back();
+	};
 
 	const onSubmit = async (values: OutputUserUpdateSchema) => {
 		const payload = getDirtyValues({ dirtyFields, values });

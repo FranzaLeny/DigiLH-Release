@@ -19,6 +19,7 @@ import { Button } from '@/shared/components/ui/shadcn/button';
 import { STATUS } from '@/shared/constants/status';
 import { useReactQuery } from '@/shared/hooks/use-react-query';
 import { getFieldErrors } from '@/shared/lib/api-client';
+import { resetFormEmpty } from '@/shared/utils/form';
 import { zodResolver } from '@/shared/utils/zod';
 import { INITIAL_DEFAULT_VALUES, QUERY_KEYS, SIFAT_SURAT } from '../../constants';
 import {
@@ -70,6 +71,7 @@ export const CreateForm = ({ onClose, defaultValues }: CreateFormProps) => {
 	}, [watchedTanggalTerima]);
 
 	const handleCancel = () => {
+		resetFormEmpty(reset);
 		if (onClose) return onClose();
 		back();
 	};
@@ -86,7 +88,6 @@ export const CreateForm = ({ onClose, defaultValues }: CreateFormProps) => {
 			.then(async () => {
 				await invalidateQueries(queryKey);
 				toast.success('Berhasil', { description: 'Surat masuk berhasil ditambahkan' });
-				reset();
 				handleCancel();
 			})
 			.catch((e) => {

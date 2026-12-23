@@ -14,6 +14,7 @@ import { Button } from '@/shared/components/ui/shadcn/button';
 import { STATUS } from '@/shared/constants/status';
 import { useReactQuery } from '@/shared/hooks/use-react-query';
 import { getFieldErrors } from '@/shared/lib/api-client';
+import { resetFormEmpty } from '@/shared/utils/form';
 import { zodResolver } from '@/shared/utils/zod';
 import { QUERY_KEYS } from '../../constants';
 import {
@@ -37,6 +38,7 @@ export const EditForm = ({ onClose, data }: EditFormProps) => {
 		control,
 		setError,
 		setValue,
+		reset,
 		formState: { isSubmitting, isDirty, isValid }
 	} = useForm<InputUpdateSchema, unknown, OutputUpdateSchema>({
 		resolver: zodResolver(SuratKlasifikasiUpdateSchema),
@@ -67,7 +69,11 @@ export const EditForm = ({ onClose, data }: EditFormProps) => {
 
 	const { invalidateQueries } = useReactQuery();
 
-	const hadleClose = () => (onClose ? onClose() : back());
+	const hadleClose = () => {
+		resetFormEmpty(reset);
+		if (onClose) onClose();
+		else back();
+	};
 
 	const onSubmit = async (input: OutputUpdateSchema) => {
 		const nextKategori = input.kategori?.length ? input.kategori : ['SURAT-KELUAR' as const];

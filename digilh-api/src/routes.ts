@@ -39,6 +39,7 @@ import { storageRoutes } from '@modules/sistem/storage/storage.route';
 import { daerahRoutes } from '@modules/umum/daerah/daerah.route';
 import { suratKlasifikasiRoutes } from '@modules/umum/klasifikasi-surat/klasifikasi-surat.route';
 import { kopSuratRoutes } from '@modules/umum/kop-surat/kop-surat.route';
+import { notaDinasPdRoutes } from '@modules/umum/nota-dinas-pd/nota-dinas-pd.route';
 import { pangkatGolonganRoutes } from '@modules/umum/pangkat-golongan/pangkat-golongan.route';
 import { pegawaiRoutes } from '@modules/umum/pegawai/pegawai.route';
 import { penomoranRoutes } from '@modules/umum/penomoran/penomoran.route';
@@ -83,6 +84,7 @@ app.route('/umum/surat/klasifikasi', suratKlasifikasiRoutes);
 app.route('/umum/surat/keluar', suratKeluarRoutes);
 app.route('/umum/surat/masuk', suratMasukRoutes);
 app.route('/umum/surat/pengantar', suratPengantarRoutes);
+app.route('/umum/surat/nota-dinas-pd', notaDinasPdRoutes);
 app.route('/umum/surat/perjalanan-dinas', perjalananDinasRoutes);
 
 app.route('/perencanaan/akun', prncAkunRoutes);

@@ -13,6 +13,7 @@ import { Button } from '@/shared/components/ui/shadcn/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/components/ui/shadcn/popover';
 import { useReactQuery } from '@/shared/hooks/use-react-query';
 import { getFieldErrors } from '@/shared/lib/api-client';
+import { resetFormEmpty } from '@/shared/utils/form';
 import { zodResolver } from '@/shared/utils/zod';
 import { revalidateLayananPublik } from '../../actions';
 import { INITIAL_DEFAULT_VALUES, QUERY_KEYS } from '../../constants';
@@ -67,7 +68,11 @@ export const UpsertForm = ({ isEdit, id, data, onClose }: UpsertFormProps) => {
 
 	const canSubmit = (isEdit ? isDirty : isValid) && !isSubmitting;
 
-	const handleClose = () => (onClose ? onClose() : back());
+	const handleClose = () => {
+		resetFormEmpty(reset);
+		if (onClose) onClose();
+		else back();
+	};
 
 	const onSubmit = async (payload: OutputCreateSchema | OutputUpdateSchema) => {
 		const action =
@@ -77,7 +82,7 @@ export const UpsertForm = ({ isEdit, id, data, onClose }: UpsertFormProps) => {
 
 		await action
 			.then(async () => {
-				reset();
+				resetFormEmpty(reset);
 				await invalidateQueries(QUERY_KEYS.all, { removeQuery: id });
 				revalidateLayananPublik().catch(() => {});
 				toast.success('Berhasil', {

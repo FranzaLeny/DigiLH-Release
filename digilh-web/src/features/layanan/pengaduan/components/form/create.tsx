@@ -12,6 +12,7 @@ import { APP_CONFIG } from '@/shared/config/app-config';
 import { useReactQuery } from '@/shared/hooks/use-react-query';
 import { getFieldErrors } from '@/shared/lib/api-client';
 import { cn } from '@/shared/utils/css';
+import { resetFormEmpty } from '@/shared/utils/form';
 import { resizeImages } from '@/shared/utils/image';
 import { zodResolver } from '@/shared/utils/zod';
 import { deleteBuktiPengaduan, getUploadUrlBuktiPengaduan } from '../../actions';
@@ -189,7 +190,7 @@ export const CreateForm = ({ isPublic }: { isPublic?: boolean }) => {
 				setEmail(res.id, data.emailPelapor || '');
 				await new Promise((resolve) => {
 					setCurrentStep(0);
-					reset(getDefaultPengaduanValues());
+					resetFormEmpty(reset);
 					resolve(true);
 				});
 
@@ -248,6 +249,8 @@ export const CreateForm = ({ isPublic }: { isPublic?: boolean }) => {
 	};
 
 	const handleBack = () => {
+		setCurrentStep(0);
+		resetFormEmpty(reset);
 		if (isPublic) {
 			router.push('/lapor');
 		} else {

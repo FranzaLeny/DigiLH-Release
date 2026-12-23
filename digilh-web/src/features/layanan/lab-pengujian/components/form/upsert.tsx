@@ -13,6 +13,7 @@ import { useFormDraft } from '@/shared/hooks/use-form-draft';
 import { useReactQuery } from '@/shared/hooks/use-react-query';
 import { getFieldErrors } from '@/shared/lib/api-client';
 import { formatPlainDate } from '@/shared/utils/date';
+import { resetFormEmpty } from '@/shared/utils/form';
 import { zodResolver } from '@/shared/utils/zod';
 import { INITIAL_DEFAULT_VALUES, PATHNAME, QUERY_KEYS } from '../../constants';
 import { type InputCreateSchema, LabPengujianCreateSchema } from '../../schema';
@@ -227,6 +228,8 @@ export const UpsertForm = ({
 
 	const handleClose = () => {
 		clearDraft();
+		setCurrentStep(0);
+		resetFormEmpty(reset);
 		if (onClose) return onClose();
 		router.push(PATHNAME);
 	};

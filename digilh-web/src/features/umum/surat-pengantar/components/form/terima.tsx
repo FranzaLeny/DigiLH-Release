@@ -12,6 +12,7 @@ import { LoadingOverlay } from '@/shared/components/ui/loading';
 import { Button } from '@/shared/components/ui/shadcn/button';
 import { useReactQuery } from '@/shared/hooks/use-react-query';
 import { getFieldErrors } from '@/shared/lib/api-client';
+import { resetFormEmpty } from '@/shared/utils/form';
 import { zodResolver } from '@/shared/utils/zod';
 import { QUERY_KEYS } from '../../constants';
 import {
@@ -33,6 +34,7 @@ export const TerimaForm = ({ onClose, data }: TerimaFormProps) => {
 		handleSubmit,
 		control,
 		setError,
+		reset,
 		formState: { isSubmitting, isValid }
 	} = useForm<InputTerimaSchema, unknown, OutputTerimaSchema>({
 		resolver: zodResolver(SuratPengantarTerimaSchema),
@@ -47,7 +49,11 @@ export const TerimaForm = ({ onClose, data }: TerimaFormProps) => {
 		}
 	});
 
-	const handleClose = () => (onClose ? onClose() : back());
+	const handleClose = () => {
+		resetFormEmpty(reset);
+		if (onClose) onClose();
+		else back();
+	};
 
 	const onSubmit = async (input: OutputTerimaSchema) => {
 		const payload: OutputTerimaSchema = {

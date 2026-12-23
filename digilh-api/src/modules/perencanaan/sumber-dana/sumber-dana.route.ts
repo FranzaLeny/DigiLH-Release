@@ -1,4 +1,4 @@
-import { UUID_REGEX } from '@core/constants/uuid';
+import { UUID_V7_REGEX } from '@core/constants/uuid';
 import factory from '@core/lib/hono/factory';
 
 import {
@@ -15,8 +15,8 @@ const route = factory.createApp();
 route.get('/', ...getSumberDanaListHandler);
 route.get('/count', ...getSumberDanaCountHandler);
 route.post('/', ...createSumberDanaHandler);
-route.get(`/:id{${UUID_REGEX}}`, ...getSumberDanaByIdHandler);
-route.patch(`/:id{${UUID_REGEX}}`, ...modifySumberDanaHandler);
-route.delete(`/:id{${UUID_REGEX}}`, ...removeSumberDanaHandler);
+route.get(`/:id{${UUID_V7_REGEX}}`, ...getSumberDanaByIdHandler);
+route.patch(`/:id{${UUID_V7_REGEX}}`, ...modifySumberDanaHandler);
+route.delete(`/:id{${UUID_V7_REGEX}}`, ...removeSumberDanaHandler);
 
 export const sumberDanaRoutes = route;

@@ -274,13 +274,86 @@ export const PreviewSpdBelakang = (props: PreviewSpdBelakangProps) => {
 						</td>
 					</tr>
 					<tr className='align-top'>
-						<td className='border-r-0 border-b-0 px-0.5' rowSpan={3}>
+						<td className='border-r-0 border-b-0 px-0.5' rowSpan={4}>
 							IV.
 						</td>
-						<td className='border-x-0 border-b-0'>Tiba di</td>
+						<td className='border-0'>Tiba di</td>
 						<td className='border-0 px-0.5'>:</td>
 						<td className='border-y-0 border-l-0 pr-2 align-bottom'>
 							<div className='w-full border-b border-dashed border-black/20' />
+						</td>
+						<td className='border-r-0 border-b-0' rowSpan={4}></td>
+						<td className='border-0 whitespace-nowrap'>Berangkat dari</td>
+						<td className='border-0 px-0.5'>:</td>
+						<td className='border-b-0 border-l-0 pr-2 align-bottom'>
+							<div className='w-full border-b border-dashed border-black/20' />
+						</td>
+					</tr>
+					<tr className='align-top'>
+						<td className='border-0 whitespace-nowrap'>Pada Tanggal</td>
+						<td className='border-0 px-0.5'>:</td>
+						<td className='border-y-0 border-l-0 pr-2 align-bottom'>
+							<div className='w-full border-b border-dashed border-black/20' />
+						</td>
+						<td className='border-0'>Ke</td>
+						<td className='border-0 px-0.5'>:</td>
+						<td className='border-y-0 border-l-0 pr-2 align-bottom'>
+							<div className='w-full border-b border-dashed border-black/20' />
+						</td>
+					</tr>
+
+					<tr className='align-top'>
+						<td className='border-0' rowSpan={2}>
+							Kepala
+						</td>
+						<td className='border-0 px-0.5' rowSpan={2}>
+							:
+						</td>
+						<td className='border-y-0 border-l-0 pr-2 align-middle' rowSpan={2}>
+							<div className='w-full border-b border-dashed border-black/20' />
+						</td>
+						<td className='border-0'>Pada Tanggal</td>
+						<td className='border-0 px-0.5'>:</td>
+						<td className='border-y-0 border-l-0 pr-2 align-bottom'>
+							<div className='w-full border-b border-dashed border-black/20' />
+						</td>
+					</tr>
+
+					<tr className='align-top'>
+						<td className='border-0'>Kepala</td>
+						<td className='border-0 px-0.5'>:</td>
+						<td className='border-y-0 border-l-0 pr-2 align-middle'>
+							<div className='w-full border-b border-dashed border-black/20' />
+						</td>
+					</tr>
+					<tr>
+						<td className='border-y-0' colSpan={4}>
+							<div className='invisible'>Baris Satu</div>
+							<div className='invisible'>Baris Dua</div>
+							<div className='invisible'>Baris Tiga</div>
+						</td>
+						<td className='border-y-0' colSpan={4}>
+							<div className='invisible'>Baris Satu</div>
+							<div className='invisible'>Baris Dua</div>
+							<div className='invisible'>Baris Tiga</div>
+						</td>
+					</tr>
+					<tr>
+						<td className='h-3 border-t-0 px-[4%]' colSpan={4}>
+							<div className='w-full border-t border-dashed border-black/20' />
+						</td>
+						<td className='h-3 border-t-0 px-[4%]' colSpan={4}>
+							<div className='w-full border-t border-dashed border-black/20' />
+						</td>
+					</tr>
+					<tr className='align-top'>
+						<td className='border-r-0 border-b-0 px-0.5' rowSpan={3}>
+							V.
+						</td>
+						<td className='border-x-0 border-b-0'>Tiba di</td>
+						<td className='border-0 px-0.5'>:</td>
+						<td className={cn('border-y-0 border-l-0', isLongBerangkat && 'text-[0.95em]')}>
+							{onlyOneTujuan ? tempatBerangkat : ''}
 						</td>
 
 						<td className='px-2 text-justify align-middle' colSpan={4} rowSpan={5}>
@@ -292,8 +365,8 @@ export const PreviewSpdBelakang = (props: PreviewSpdBelakangProps) => {
 					<tr className='align-top'>
 						<td className='border-0 whitespace-nowrap'>Pada Tanggal</td>
 						<td className='border-0 px-0.5'>:</td>
-						<td className='border-y-0 border-l-0 pr-2 align-bottom'>
-							<div className='w-full border-b border-dashed border-black/20' />
+						<td className='border-y-0 border-l-0'>
+							{onlyOneTujuan ? formatDate(tanggalPulang, 'dd MMMM yyyy') : ''}
 						</td>
 					</tr>
 
@@ -317,25 +390,25 @@ export const PreviewSpdBelakang = (props: PreviewSpdBelakangProps) => {
 						</td>
 					</tr>
 					<tr className='align-top'>
-						<td className='border-0 px-0.5'>V.</td>
+						<td className='border-0 px-0.5'>VI.</td>
 						<td className='border-0' colSpan={7}>
 							Catatan Lain-lain :
 						</td>
 					</tr>
 					<tr className='align-top'>
-						<td className='border-0 px-0.5'>VI.</td>
+						<td className='border-0 px-0.5'>VII.</td>
 						<td className='border-0' colSpan={7}>
 							<div className='uppercase'>Perhatian</div>
 							<ol className='list-outside list-decimal space-y-1 pt-1 pl-5 text-justify text-[0.95em]'>
 								<li>
 									Pelaksana Surat Perjalanan Dinas bertanggungjawab berdasarkan peraturan Keuangan Daerah,
-									apabila Daerah menderita kerugian akibat kesalahan, celalaian dan kealpaannya.
+									apabila Daerah menderita kerugian akibat kesalahan, kelalaian dan kealpaannya.
 								</li>
 								<li>
 									Penerbit SPD, para Pejabat yang mengesahkan tanggal berangkat/tiba, dan Bendahara
-									Pengeluaran/Bendahara Pengeluaran Pembantu turut bertanggungjawab berdasarkan Peraturan
-									Keuangan Daerah, apabila Daerah menderita kerugian akibat kesalahan, celalaian dan
-									kealpaannya.
+									Pengeluaran/Bendahara Pengeluaran Pembantu turut bertanggungjawab berdasarkan
+									Peraturan-peraturan Keuangan Daerah, apabila Daerah menderita kerugian akibat kesalahan,
+									kelalaian dan kealpaannya.
 								</li>
 							</ol>
 

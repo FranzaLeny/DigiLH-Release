@@ -14,8 +14,8 @@ export const PelaksanaList = ({ items }: { items: string[] }) => {
 				className='flex w-fit min-w-32 list-decimal flex-col gap-1 p-3 pl-6 text-sm font-medium'
 				render={<ol />}
 			>
-				{items?.map((item) => (
-					<li className='whitespace-nowrap' key={item}>
+				{items?.map((item, idx) => (
+					<li className='whitespace-nowrap' key={`${item}-${idx}`}>
 						{item}
 					</li>
 				))}

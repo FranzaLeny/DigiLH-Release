@@ -157,9 +157,11 @@ const UMUM_MENU: NavItem[] = [
 		icon: FileCheckIcon,
 		title: 'Perjalanan Dinas',
 		description:
-			'Pengelolaan surat perintah tugas kedinasan, Surat Perjalanan Dinas (SPPD/SPD), serta rekapitulasi perjalanan dinas.',
+			'Pengelolaan Nota Dinas Perjalanan Dinas, surat perintah tugas kedinasan, Surat Perjalanan Dinas (SPPD/SPD), serta rekapitulasi perjalanan dinas.',
 		keywords: [
 			'perjalanan dinas',
+			'nota dinas',
+			'nota dinas perjalanan dinas',
 			'surat perintah tugas',
 			'surat tugas',
 			'spd',
@@ -183,6 +185,21 @@ const UMUM_MENU: NavItem[] = [
 					'dinas luar',
 					'tugas kantor',
 					'biaya dinas'
+				]
+			},
+			{
+				title: 'Nota Dinas Perjalanan Dinas',
+				url: '/umum/surat/nota-dinas-pd',
+				access: ['nota_dinas_pd', ['list']],
+				description:
+					'Pembuatan draft, registrasi nomor Surat Keluar, dan unduh Word Nota Dinas Perjalanan Dinas sesuai Lampiran I.a Perbup Lembata Nomor 42 Tahun 2025.',
+				keywords: [
+					'nota dinas',
+					'nota dinas perjalanan dinas',
+					'perjalanan dinas',
+					'spd',
+					'spt',
+					'lampiran ia'
 				]
 			},
 			{

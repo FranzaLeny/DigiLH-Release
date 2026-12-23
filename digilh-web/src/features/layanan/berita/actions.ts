@@ -3,17 +3,22 @@
 import { cacheTag, revalidateTag } from 'next/cache';
 
 import { getServerSession } from '@/features/sistem/auth/actions';
+import {
+	deleteStorageFileAction,
+	getStoragePresignedUrlAction
+} from '@/features/sistem/storage/actions';
 import { STATUS } from '@/shared/constants/status';
-import { deleteFileR2, presignedPutUrlR2 } from '@/shared/lib/aws-sdk';
 import { cleanStorageKey } from '@/shared/utils/storage';
 import { getBeritaBySlug, getBeritaList, getPopularBerita } from './service';
 import type { BeritaListItem } from './types';
 
 export const getBeritaImageUploadUrl = async ({ fileType }: { fileType: string }) => {
 	try {
-		const session = await getServerSession();
-		if (!session?.user) return null;
-		return await presignedPutUrlR2({ type: fileType, entity: 'gallery', data: { tipe: 'berita' } });
+		return await getStoragePresignedUrlAction({
+			entity: 'berita',
+			contentType: fileType,
+			data: { tipe: 'berita' }
+		});
 	} catch {
 		return null;
 	}
@@ -33,16 +38,16 @@ export const deleteBeritaImage = async (
 			};
 		}
 		const cleanedKey = cleanStorageKey(key);
-		if (!cleanedKey.startsWith('gallery/berita/')) {
+		const result = await deleteStorageFileAction(cleanedKey, 'berita');
+		if (!result.success) {
 			return {
 				error: 'FORBIDDEN',
-				message: 'Prefix key file tidak valid',
+				message: result.error || 'Gagal menghapus file',
 				fieldErrors: {},
 				formErrors: []
 			};
 		}
-		await deleteFileR2(cleanedKey);
-		return { error: undefined, success: true, key: cleanedKey };
+		return { error: undefined, success: true, key: result.key };
 	} catch {
 		return {
 			error: 'INTERNAL_SERVER_ERROR',

@@ -6,8 +6,10 @@ import {
 	findPenomoranByIdForUpdate,
 	incrementPenomoranNomorUrut
 } from '@modules/umum/penomoran/penomoran.repository';
-import { resolveTemplatePenomoran } from '@modules/umum/penomoran/penomoran.service';
-import { WC_NO } from '@/core/constants/surat';
+import {
+	formatTemplatePenomoran,
+	resolveTemplatePenomoran
+} from '@modules/umum/penomoran/penomoran.service';
 
 import type { NewLabTitikPantau } from '../lab-titik-pantau/lab-titik-pantau.model';
 import { insertTitikPantau } from '../lab-titik-pantau/lab-titik-pantau.repository';
@@ -32,14 +34,6 @@ import {
 	insertPengujianDetails,
 	updatePengujian
 } from './lab-pengujian.repository';
-
-export const fillNomorLhp = (
-	template?: string | null,
-	nomorUrut?: number | null
-): string | null => {
-	if (!template || nomorUrut === null || nomorUrut === undefined) return null;
-	return template.replace(WC_NO, String(nomorUrut));
-};
 
 export const getPengujianList = async (filter?: LabPengujianQueryFilter) => {
 	const limit = filter?.limit ?? 10;
@@ -75,7 +69,20 @@ export const getPengujianById = async (
 	});
 
 	const template = data.nomorTemplate || data.penomoran?.template || data.penomoran?.kode;
-	const nomor = fillNomorLhp(template, data.nomorUrut);
+	const nomor =
+		template && data.nomorUrut !== null && data.nomorUrut !== undefined
+			? formatTemplatePenomoran({
+					template,
+					context: {
+						tanggal: data.tanggal,
+						klasifikasiKode: data.klasifikasi?.kode,
+						kode: data.penomoran?.kode,
+						kodeSkpd: data.penomoran?.kodeSkpd,
+						sifat: 'R',
+						noUrut: data.nomorUrut
+					}
+				})
+			: null;
 
 	return { ...data, nomor, parameterPengujian: `${data.detail.length} Parameter` };
 };
@@ -256,7 +263,9 @@ export const assignPengujianRegisterNumber = async (
 			context: {
 				tanggal: registerDate,
 				klasifikasiKode: detail?.klasifikasi?.kode,
-				kodeSkpd: penomoran.kodeSkpd
+				kode: penomoran.kode,
+				kodeSkpd: penomoran.kodeSkpd,
+				sifat: 'R'
 			}
 		});
 

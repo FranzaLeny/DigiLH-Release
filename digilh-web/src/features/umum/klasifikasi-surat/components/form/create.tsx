@@ -13,6 +13,7 @@ import { LoadingOverlay } from '@/shared/components/ui/loading';
 import { Button } from '@/shared/components/ui/shadcn/button';
 import { useReactQuery } from '@/shared/hooks/use-react-query';
 import { getFieldErrors } from '@/shared/lib/api-client';
+import { resetFormEmpty } from '@/shared/utils/form';
 import { zodResolver } from '@/shared/utils/zod';
 import { INITIAL_DEFAULT_VALUES, QUERY_KEYS } from '../../constants';
 import {
@@ -57,12 +58,16 @@ export const CreateForm = ({ onClose }: CreateFormProps) => {
 
 	const { invalidateQueries } = useReactQuery();
 
-	const hadleClose = () => (onClose ? onClose() : back());
+	const hadleClose = () => {
+		resetFormEmpty(reset);
+		if (onClose) onClose();
+		else back();
+	};
 
 	const onSubmit = async (data: OutputCreateSchema) => {
 		await createSuratKlasifikasi(data)
 			.then(async () => {
-				reset();
+				resetFormEmpty(reset);
 				await invalidateQueries(queryKey);
 				toast.success('Berhasil', { description: 'Data berhasil ditambahkan' });
 				hadleClose();

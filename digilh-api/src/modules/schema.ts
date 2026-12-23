@@ -174,6 +174,10 @@ export * from './umum/surat-pengantar/surat-pengantar.schema';
 export * from './umum/surat-pengantar/surat-pengantar.model';
 export * from './umum/surat-pengantar/surat-pengantar.relations';
 
+export * from './umum/nota-dinas-pd/nota-dinas-pd.schema';
+export * from './umum/nota-dinas-pd/nota-dinas-pd.model';
+export * from './umum/nota-dinas-pd/nota-dinas-pd.relations';
+
 export * from './umum/perjalanan-dinas/perjalanan-dinas.schema';
 export * from './umum/perjalanan-dinas/perjalanan-dinas.model';
 export * from './umum/perjalanan-dinas/perjalanan-dinas.relations';

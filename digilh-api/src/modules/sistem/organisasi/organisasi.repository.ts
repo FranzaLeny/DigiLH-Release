@@ -24,6 +24,7 @@ export const findFirstOrganisasi = async (params?: {
 }): Promise<OrganisasiDetail | undefined> => {
 	const { client = db } = params || {};
 	const result = await client.query.organisasi.findFirst({
+		orderBy: [asc(organisasi.createdAt), asc(organisasi.id)],
 		with: { subOrganisasi: { orderBy: [asc(subOrganisasi.urutan), asc(subOrganisasi.nama)] } }
 	});
 	return result as OrganisasiDetail | undefined;
@@ -32,9 +33,9 @@ export const findFirstOrganisasi = async (params?: {
 export const insertOrganisasi = async (params: {
 	data: OrganisasiInsert;
 	client?: typeof db | DbTransaction;
-}): Promise<OrganisasiRow> => {
+}): Promise<OrganisasiRow | undefined> => {
 	const { data, client = db } = params;
-	const [result] = await client.insert(organisasi).values(data).returning();
+	const [result] = await client.insert(organisasi).values(data).onConflictDoNothing().returning();
 	return result;
 };
 

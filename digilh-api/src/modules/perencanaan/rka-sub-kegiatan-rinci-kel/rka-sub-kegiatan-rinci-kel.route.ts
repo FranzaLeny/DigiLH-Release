@@ -1,4 +1,4 @@
-import { UUID_REGEX } from '@core/constants/uuid';
+import { UUID_V7_REGEX } from '@core/constants/uuid';
 import factory from '@core/lib/hono/factory';
 
 import {
@@ -13,8 +13,8 @@ const route = factory.createApp();
 
 route.get('/', ...getRkaSubGiatRinciKelompokListHandler);
 route.post('/', ...createRkaSubGiatRinciKelompokHandler);
-route.get(`/:id{${UUID_REGEX}}`, ...getRkaSubGiatRinciKelompokByIdHandler);
-route.patch(`/:id{${UUID_REGEX}}`, ...modifyRkaSubGiatRinciKelompokHandler);
-route.delete(`/:id{${UUID_REGEX}}`, ...removeRkaSubGiatRinciKelompokHandler);
+route.get(`/:id{${UUID_V7_REGEX}}`, ...getRkaSubGiatRinciKelompokByIdHandler);
+route.patch(`/:id{${UUID_V7_REGEX}}`, ...modifyRkaSubGiatRinciKelompokHandler);
+route.delete(`/:id{${UUID_V7_REGEX}}`, ...removeRkaSubGiatRinciKelompokHandler);
 
 export const prncRkaSubGiatRinciKelompokRoutes = route;

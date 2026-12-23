@@ -1,7 +1,7 @@
 import { callGeminiGenerateContent } from '@core/lib/gemini';
 import { formatDate } from '@core/utils/date';
 import { AppError, resolveOrThrow } from '@core/utils/error';
-import { WC_NO_SPD, WC_NO_ST } from '@/core/constants/surat';
+import { WC_NO } from '@/core/constants/surat';
 import { formatNip } from '@/core/utils/nip';
 
 import type { PerjalananDinasLaporanRow } from './perjalanan-dinas.model';
@@ -31,7 +31,7 @@ export const fillNomorSurat = (
 	prefix?: string
 ) => {
 	if (!noTemplate) return '';
-	return noTemplate.replace(prefix || WC_NO_ST, noUrut ? noUrut.toString() : '... ...');
+	return noTemplate.replace(prefix || WC_NO, noUrut ? noUrut.toString() : '... ...');
 };
 
 const buildLaporanPrompt = (data: Awaited<ReturnType<typeof findPerjalananDinasById>>): string => {
@@ -44,8 +44,8 @@ const buildLaporanPrompt = (data: Awaited<ReturnType<typeof findPerjalananDinasB
 	const pelaksana = (data.pelaksana || [])
 		.map((p) => [p.nama, p.jabatan].filter(Boolean).join(' - '))
 		.join(', ');
-	const nomorSt = fillNomorSurat(data.noTemplate, data.noUrut, WC_NO_ST);
-	const nomorSpd = fillNomorSurat(data.spdNoTemplate, data.spdNoUrut, WC_NO_SPD);
+	const nomorSt = fillNomorSurat(data.noTemplate, data.noUrut, WC_NO);
+	const nomorSpd = fillNomorSurat(data.spdNoTemplate, data.spdNoUrut, WC_NO);
 	const tanggalSt = data.tanggal ? formatDate(data.tanggal) : '';
 	const tanggalSpd = data.spdTanggal ? formatDate(data.spdTanggal) : '';
 	const nomorSurat = [

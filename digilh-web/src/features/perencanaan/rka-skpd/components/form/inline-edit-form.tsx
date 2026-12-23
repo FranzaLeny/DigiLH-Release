@@ -9,6 +9,7 @@ import { LoadingOverlay } from '@/shared/components/ui/loading';
 import { Button } from '@/shared/components/ui/shadcn/button';
 import { useReactQuery } from '@/shared/hooks/use-react-query';
 import { getFieldErrors } from '@/shared/lib/api-client';
+import { resetFormEmpty } from '@/shared/utils/form';
 import { zodResolver } from '@/shared/utils/zod';
 import { QUERY_KEYS } from '../../constants';
 import { type InputUpdateSchema, type OutputUpdateSchema, RkaSkpdUpdateSchema } from '../../schema';
@@ -21,8 +22,6 @@ export const RkaSkpdInlineEditForm = ({ data, onClose }: RkaSkpdInlineEditFormPr
 	const { invalidateQueries } = useReactQuery();
 	const { back } = useRouter();
 
-	const handleClose = () => (onClose ? onClose() : back());
-
 	const methods = useForm<InputUpdateSchema, unknown, OutputUpdateSchema>({
 		resolver: zodResolver(RkaSkpdUpdateSchema),
 		defaultValues: { batasanPagu: data.batasanPagu ?? 0 }
@@ -32,8 +31,15 @@ export const RkaSkpdInlineEditForm = ({ data, onClose }: RkaSkpdInlineEditFormPr
 		handleSubmit,
 		control,
 		setError,
+		reset,
 		formState: { isSubmitting, isValid, isDirty }
 	} = methods;
+
+	const handleClose = () => {
+		resetFormEmpty(reset);
+		if (onClose) onClose();
+		else back();
+	};
 
 	const canSubmit = isDirty && isValid && !isSubmitting;
 

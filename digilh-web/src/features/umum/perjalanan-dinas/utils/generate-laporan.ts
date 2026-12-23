@@ -1,6 +1,5 @@
-import { WC_NO_SPD, WC_NO_ST } from '@/shared/constants/surat';
 import { formatLongDate } from '@/shared/utils/date';
-import { fillNomorSurat, formatPangkat } from '@/shared/utils/format';
+import { formatPangkat, resolveNomorSuratPreview } from '@/shared/utils/format';
 import { formatNip } from '@/shared/utils/nip';
 import { toSlug } from '@/shared/utils/text';
 import type { PerjalananDinas, PerjalananDinasLaporan } from '../types';
@@ -59,6 +58,11 @@ export type LaporanPdData = Pick<
 	hasil?: string[];
 	tanggal: string | null;
 	spdTanggal: string | null;
+	klasifikasi?: PerjalananDinas['klasifikasi'];
+	spdKlasifikasi?: PerjalananDinas['spdKlasifikasi'];
+	penomoran?: PerjalananDinas['penomoran'];
+	spdPenomoran?: PerjalananDinas['spdPenomoran'];
+	skpd?: PerjalananDinas['skpd'];
 };
 
 export const mergeLaporanKopSurat = (
@@ -151,8 +155,26 @@ export const mapPerjalananDinasToLaporan = (data: LaporanPdData): LaporanData =>
 	const pelaksanaUtama = data.pelaksana?.at(0);
 	const pengikut = mapPengikutToTtd(data.pelaksana);
 
-	const nomorSt = fillNomorSurat(data.noTemplate, data.noUrut, WC_NO_ST);
-	const nomorSpd = fillNomorSurat(data.spdNoTemplate, data.spdNoUrut, WC_NO_SPD);
+	const nomorSt = resolveNomorSuratPreview({
+		template: data.noTemplate,
+		penomoranTemplate: data.penomoran?.template,
+		tanggal: data.tanggal,
+		sifat: 'B',
+		klasifikasiKode: data.klasifikasi?.kode,
+		kode: data.penomoran?.kode,
+		kodeSkpd: data.penomoran?.kodeSkpd,
+		noUrut: data.noUrut
+	});
+	const nomorSpd = resolveNomorSuratPreview({
+		template: data.spdNoTemplate,
+		penomoranTemplate: data.spdPenomoran?.template,
+		tanggal: data.spdTanggal,
+		sifat: 'B',
+		klasifikasiKode: data.spdKlasifikasi?.kode || data.klasifikasi?.kode,
+		kode: data.spdPenomoran?.kode || data.penomoran?.kode,
+		kodeSkpd: data.spdPenomoran?.kodeSkpd || data.penomoran?.kodeSkpd,
+		noUrut: data.spdNoUrut
+	});
 
 	const kopLines = [
 		kopSurat?.topBaris3,

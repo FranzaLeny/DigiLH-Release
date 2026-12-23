@@ -1,4 +1,4 @@
-import { UUID_REGEX } from '@core/constants/uuid';
+import { UUID_V7_REGEX } from '@core/constants/uuid';
 import factory from '@core/lib/hono/factory';
 
 import {
@@ -15,8 +15,8 @@ const route = factory.createApp();
 route.get('/', ...getStandarHargaListHandler);
 route.get('/count', ...getStandarHargaCountHandler);
 route.post('/', ...createStandarHargaHandler);
-route.get(`/:id{${UUID_REGEX}}`, ...getStandarHargaByIdHandler);
-route.patch(`/:id{${UUID_REGEX}}`, ...modifyStandarHargaHandler);
-route.delete(`/:id{${UUID_REGEX}}`, ...removeStandarHargaHandler);
+route.get(`/:id{${UUID_V7_REGEX}}`, ...getStandarHargaByIdHandler);
+route.patch(`/:id{${UUID_V7_REGEX}}`, ...modifyStandarHargaHandler);
+route.delete(`/:id{${UUID_V7_REGEX}}`, ...removeStandarHargaHandler);
 
 export const prncStandarHargaRoutes = route;

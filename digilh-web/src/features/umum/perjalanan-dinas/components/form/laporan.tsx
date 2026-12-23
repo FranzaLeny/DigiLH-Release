@@ -19,9 +19,8 @@ import { INITIAL_DEFAULT_VALUES } from '@/features/umum/kop-surat/constants';
 import { useGetKopSuratDetail } from '@/features/umum/kop-surat/hooks';
 import { LoadingOverlay } from '@/shared/components/ui/loading';
 import { Button } from '@/shared/components/ui/shadcn/button';
-import { WC_NO_SPD, WC_NO_ST } from '@/shared/constants/surat';
 import { formatLongDate, formatRange } from '@/shared/utils/date';
-import { fillNomorSurat } from '@/shared/utils/format';
+import { resolveNomorSuratPreview } from '@/shared/utils/format';
 import { QUERY_KEYS } from '../../constants';
 import { useGetLaporanPerjalananDinas } from '../../hooks';
 import { getLaporanPerjalananDinas } from '../../service';
@@ -82,7 +81,11 @@ export const LaporanForm = ({ data, onClose }: LaporanFormProps) => {
 			pelaksana: data.pelaksana,
 			kopSurat,
 			spdTanggal: data.spdTanggal,
-			tanggal: data.tanggal
+			tanggal: data.tanggal,
+			klasifikasi: data.klasifikasi,
+			spdKlasifikasi: data.spdKlasifikasi,
+			penomoran: data.penomoran,
+			spdPenomoran: data.spdPenomoran
 		};
 	}, [data, defaultKopSurat]);
 
@@ -166,12 +169,30 @@ export const LaporanForm = ({ data, onClose }: LaporanFormProps) => {
 	const effectiveNoTemplate = data.noTemplate || data.penomoran?.template || null;
 	const effectiveSpdNoTemplate = data.spdNoTemplate || data.spdPenomoran?.template || null;
 
-	const nomorSt = effectiveNoTemplate
-		? fillNomorSurat(effectiveNoTemplate, data.noUrut, WC_NO_ST)
-		: 'Belum bernomor';
-	const nomorSpd = effectiveSpdNoTemplate
-		? fillNomorSurat(effectiveSpdNoTemplate, data.spdNoUrut, WC_NO_SPD)
-		: null;
+	const nomorSt =
+		resolveNomorSuratPreview({
+			template: data.noTemplate,
+			penomoranTemplate: data.penomoran?.template,
+			tanggal: data.tanggal,
+			sifat: 'B',
+			klasifikasiKode: data.klasifikasi?.kode,
+			kode: data.penomoran?.kode,
+			kodeSkpd: data.penomoran?.kodeSkpd,
+			noUrut: data.noUrut,
+			noPlaceholder: '... ...'
+		}) || 'Belum bernomor';
+	const nomorSpd =
+		resolveNomorSuratPreview({
+			template: data.spdNoTemplate,
+			penomoranTemplate: data.spdPenomoran?.template,
+			tanggal: data.spdTanggal,
+			sifat: 'B',
+			klasifikasiKode: data.spdKlasifikasi?.kode || data.klasifikasi?.kode,
+			kode: data.spdPenomoran?.kode || data.penomoran?.kode,
+			kodeSkpd: data.spdPenomoran?.kodeSkpd || data.penomoran?.kodeSkpd,
+			noUrut: data.spdNoUrut,
+			noPlaceholder: '... ...'
+		}) || null;
 
 	const tempatTujuan =
 		data.tempatTujuan ||

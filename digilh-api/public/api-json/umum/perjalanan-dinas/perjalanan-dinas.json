@@ -285,6 +285,13 @@
 				],
 				"type": "object"
 			},
+			"PerjalananDinasPropose": {
+				"properties": {
+					"action": { "default": "propose", "enum": ["propose", "cancel", "reject"], "type": "string" },
+					"documentType": { "enum": ["st", "spd"], "type": "string" }
+				},
+				"type": "object"
+			},
 			"PerjalananDinasRegister": {
 				"properties": {
 					"action": { "default": "register", "enum": ["register", "unregister"], "type": "string" },
@@ -790,6 +797,66 @@
 				},
 				"security": [{ "bearerAuth": [] }],
 				"summary": "Update Perjalanan Dinas",
+				"tags": ["Umum Surat Perjalanan Dinas"]
+			}
+		},
+		"/umum/surat/perjalanan-dinas/{id}/propose": {
+			"post": {
+				"description": "Propose, cancel proposal, or reject proposal for ST and/or SPD.",
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": { "format": "uuid", "type": "string" }
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": { "schema": { "$ref": "#/components/schemas/PerjalananDinasPropose" } }
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/PerjalananDinasDetail" } }
+						},
+						"description": "Perjalanan Dinas proposal status updated successfully"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Data not found"
+					},
+					"422": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Business validation error"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Propose, Cancel, or Reject ST or SPD Number Proposal",
 				"tags": ["Umum Surat Perjalanan Dinas"]
 			}
 		},

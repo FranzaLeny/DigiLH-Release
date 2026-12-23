@@ -146,9 +146,15 @@ export const findManySuratPengantar = async (params: {
 			namaPenerima: suratPengantar.namaPenerima,
 			jumlahItem: jumlahItemExpr(),
 			status: suratPengantar.status,
-			createdBy: suratPengantar.createdBy
+			createdBy: suratPengantar.createdBy,
+			klasifikasiKode: suratKlasifikasi.kode,
+			penomoranTemplate: penomoran.template,
+			penomoranKode: penomoran.kode,
+			kodeSkpd: penomoran.kodeSkpd
 		})
 		.from(suratPengantar)
+		.leftJoin(suratKlasifikasi, eq(suratPengantar.klasifikasiId, suratKlasifikasi.id))
+		.leftJoin(penomoran, eq(suratPengantar.penomoranId, penomoran.id))
 		.where(whereClause)
 		.limit(limit)
 		.offset(offset)
@@ -343,6 +349,8 @@ export const findManySuratPengantarAgenda = async (params: {
 			kodeKlasifikasi: suratKlasifikasi.kode,
 			namaPenomoran: penomoran.nama,
 			penomoranTemplate: penomoran.template,
+			penomoranKode: penomoran.kode,
+			kodeSkpd: penomoran.kodeSkpd,
 			namaJenisNaskah: jenisNaskah.nama
 		})
 		.from(suratPengantar)

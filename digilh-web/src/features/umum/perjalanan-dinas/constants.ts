@@ -32,7 +32,10 @@ export const ACTIONS = [
 	'view',
 	'register',
 	'unregister',
-	'laporan'
+	'laporan',
+	'pending',
+	'cancel',
+	'reject'
 ] as const;
 export type PerjalananDinasAction = (typeof ACTIONS)[number];
 
@@ -46,10 +49,18 @@ export const TITLES: Record<PerjalananDinasAction | 'list' | 'confirm', string> 
 	register: `Ambil Nomor`,
 	unregister: `Batal Ambil Nomor`,
 	laporan: `Laporan ${TITLE}`,
+	pending: `Ajukan Nomor`,
+	cancel: `Batalkan Pengajuan`,
+	reject: `Tolak Pengajuan`,
 	confirm: `Konfirmasi ${TITLE}`
 };
 
-export const STATUS_PERJALANAN_DINAS = [STATUS.DRAFT, STATUS.REGISTERED];
+export const STATUS_PERJALANAN_DINAS = [
+	STATUS.DRAFT,
+	STATUS.REJECTED,
+	STATUS.PENDING,
+	STATUS.REGISTERED
+];
 
 export const ACTIONS_PERMISSION: Record<PerjalananDinasAction, Statement<'perjalanan_dinas'>> = {
 	create: 'create',
@@ -59,12 +70,17 @@ export const ACTIONS_PERMISSION: Record<PerjalananDinasAction, Statement<'perjal
 	view: 'get',
 	register: 'register',
 	unregister: 'register',
-	laporan: 'get'
+	laporan: 'get',
+	pending: 'create',
+	cancel: 'create',
+	reject: 'register'
 };
 
 export const DISABLED_ACTIONS: Partial<Record<number, readonly PerjalananDinasAction[]>> = {
-	[STATUS.REGISTERED]: ['edit', 'delete'],
-	[STATUS.DRAFT]: ['unregister']
+	[STATUS.REGISTERED]: ['edit', 'delete', 'pending', 'cancel', 'reject'],
+	[STATUS.DRAFT]: ['unregister', 'cancel', 'reject'],
+	[STATUS.REJECTED]: ['unregister', 'cancel', 'reject'],
+	[STATUS.PENDING]: ['edit', 'delete', 'pending', 'unregister']
 };
 
 export const SUFFIX_P3K = ' (P3K)';
@@ -81,13 +97,7 @@ export const LIST_TINGKAT_PD = [
 	'Eselon I'
 ];
 
-export const LIST_ALAT_ANGKUT = [
-	'Kendaraan Roda Dua',
-	'Kendaraan Roda Empat',
-	'Kapal Laut',
-	'Pesawat Terbang',
-	'Kereta Api'
-];
+export const LIST_ALAT_ANGKUT = ['Angkutan Darat', 'Angkutan Laut', 'Angkutan Udara'] as const;
 
 export const INITIAL_DEFAULT_VALUES = {
 	alatAngkut: LIST_ALAT_ANGKUT[0],

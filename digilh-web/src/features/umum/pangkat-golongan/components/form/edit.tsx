@@ -10,6 +10,7 @@ import { LoadingOverlay } from '@/shared/components/ui/loading';
 import { Button } from '@/shared/components/ui/shadcn/button';
 import { useReactQuery } from '@/shared/hooks/use-react-query';
 import { getFieldErrors } from '@/shared/lib/api-client';
+import { resetFormEmpty } from '@/shared/utils/form';
 import { zodResolver } from '@/shared/utils/zod';
 import { QUERY_KEYS } from '../../constants';
 import {
@@ -28,6 +29,7 @@ export const EditForm = ({ data, onClose }: EditFormProps) => {
 		handleSubmit,
 		control,
 		setError,
+		reset,
 		formState: { isSubmitting, isValid, isDirty }
 	} = useForm<InputUpdateSchema, unknown, OutputUpdateSchema>({
 		resolver: zodResolver(PangkatGolonganUpdateSchema),
@@ -39,7 +41,11 @@ export const EditForm = ({ data, onClose }: EditFormProps) => {
 
 	const { invalidateQueries } = useReactQuery();
 
-	const handleClose = () => (onClose ? onClose() : back());
+	const handleClose = () => {
+		resetFormEmpty(reset);
+		if (onClose) onClose();
+		else back();
+	};
 
 	const onSubmit = async (formData: OutputUpdateSchema) => {
 		await updatePangkatGolongan(data.kode, formData)

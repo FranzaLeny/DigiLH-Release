@@ -77,7 +77,13 @@ export type SuratPengantarListItem = Pick<
 	| 'namaPenerima'
 	| 'status'
 	| 'createdBy'
-> & { jumlahItem: number };
+> & {
+	jumlahItem: number;
+	klasifikasiKode?: string | null;
+	penomoranTemplate?: string | null;
+	penomoranKode?: string | null;
+	kodeSkpd?: string | null;
+};
 
 export type SuratPengantar = SuratPengantarRow & {
 	items: SuratPengantarItem[];

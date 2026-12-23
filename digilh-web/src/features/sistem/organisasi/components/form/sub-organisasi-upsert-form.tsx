@@ -12,6 +12,7 @@ import { LoadingOverlay } from '@/shared/components/ui/loading';
 import { Button } from '@/shared/components/ui/shadcn/button';
 import { useReactQuery } from '@/shared/hooks/use-react-query';
 import { getFieldErrors } from '@/shared/lib/api-client';
+import { resetFormEmpty } from '@/shared/utils/form';
 import { zodResolver } from '@/shared/utils/zod';
 import { revalidateOrganisasi } from '../../actions';
 import { QUERY_KEYS } from '../../constants';
@@ -29,6 +30,7 @@ export const SubOrganisasiUpsertForm = ({ data, onClose }: SubOrganisasiUpsertFo
 		handleSubmit,
 		control,
 		setError,
+		reset,
 		formState: { isSubmitting, isDirty, isValid }
 	} = useForm<SubOrganisasiCreateSchemaInput>({
 		resolver: zodResolver(SubOrganisasiCreateSchema),
@@ -46,7 +48,11 @@ export const SubOrganisasiUpsertForm = ({ data, onClose }: SubOrganisasiUpsertFo
 
 	const { invalidateQueries } = useReactQuery();
 
-	const handleClose = () => (onClose ? onClose() : back());
+	const handleClose = () => {
+		resetFormEmpty(reset);
+		if (onClose) onClose();
+		else back();
+	};
 
 	const onSubmit = async (input: SubOrganisasiCreateSchemaInput) => {
 		const payload: SubOrganisasiCreateSchemaInput = {

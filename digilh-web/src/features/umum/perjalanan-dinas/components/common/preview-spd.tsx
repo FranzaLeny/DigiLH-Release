@@ -5,9 +5,8 @@ import { useEffect, useRef, useState } from 'react';
 import { FooterSurat, PreviewKopSurat } from '@/features/umum/kop-surat/components/common/preview';
 import type { KopSurat } from '@/features/umum/kop-surat/types';
 import { usePangkatGolongan } from '@/features/umum/pangkat-golongan/hooks';
-import { WC_NO_SPD } from '@/shared/constants/surat';
 import { formatDate } from '@/shared/utils/date';
-import { fillNomorSurat } from '@/shared/utils/format';
+import { resolveNomorSuratPreview } from '@/shared/utils/format';
 import { detectJenisNip, formatNip } from '@/shared/utils/nip';
 import { terbilang } from '@/shared/utils/number';
 import type { PerjalananDinas } from '../../types';
@@ -79,8 +78,17 @@ export const PreviewSpd = (props: PreviewSpdProps) => {
 							<td>Nomor</td>
 							<td className='px-1'>:</td>
 							<td className='whitespace-pre'>
-								{fillNomorSurat(spdNoTemplate || data.spdPenomoran?.template || '', spdNoUrut, WC_NO_SPD) ||
-									(spdNoUrut ? String(spdNoUrut) : '... ...')}
+								{resolveNomorSuratPreview({
+									template: spdNoTemplate,
+									penomoranTemplate: data.spdPenomoran?.template,
+									tanggal: spdTanggal,
+									sifat: 'B',
+									klasifikasiKode: data.spdKlasifikasi?.kode || data.klasifikasi?.kode,
+									kode: data.spdPenomoran?.kode || data.penomoran?.kode,
+									kodeSkpd: data.spdPenomoran?.kodeSkpd || data.penomoran?.kodeSkpd,
+									noUrut: spdNoUrut,
+									noPlaceholder: '... ...'
+								}) || (spdNoUrut ? String(spdNoUrut) : '... ...')}
 							</td>
 						</tr>
 					</tbody>

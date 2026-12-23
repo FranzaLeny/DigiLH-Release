@@ -1,4 +1,4 @@
-import { UUID_REGEX } from '@core/constants/uuid';
+import { UUID_V7_REGEX } from '@core/constants/uuid';
 import factory from '@core/lib/hono/factory';
 
 import {
@@ -17,8 +17,8 @@ route.get('/', ...getKopSuratListHandler);
 route.get('/count', ...getKopSuratCountHandler);
 route.get('/default', ...getDefaultKopSuratHandler);
 route.post('/', ...createKopSuratHandler);
-route.get(`/:id{${UUID_REGEX}}`, ...getKopSuratByIdHandler);
-route.patch(`/:id{${UUID_REGEX}}`, ...modifyKopSuratHandler);
-route.delete(`/:id{${UUID_REGEX}}`, ...removeKopSuratHandler);
+route.get(`/:id{${UUID_V7_REGEX}}`, ...getKopSuratByIdHandler);
+route.patch(`/:id{${UUID_V7_REGEX}}`, ...modifyKopSuratHandler);
+route.delete(`/:id{${UUID_V7_REGEX}}`, ...removeKopSuratHandler);
 
 export const kopSuratRoutes = route;

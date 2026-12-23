@@ -58,12 +58,22 @@ const ensureOrganisasiInTx = async (tx: DbTransaction): Promise<OrganisasiDetail
 	const rechecked = await findFirstOrganisasi({ client: tx });
 	if (rechecked) return rechecked;
 
-	const created = await insertOrganisasi({ data: DEFAULT_ORGANISASI_PAYLOAD, client: tx });
-	return { ...created, subOrganisasi: [] };
+	await insertOrganisasi({ data: DEFAULT_ORGANISASI_PAYLOAD, client: tx });
+	return resolveOrThrow(() => findFirstOrganisasi({ client: tx }), {
+		notFoundMessage: 'Data profil organisasi tidak ditemukan.'
+	});
 };
 
 export const getOrganisasi = async (): Promise<OrganisasiDetail> => {
-	return await db.transaction(async (tx) => ensureOrganisasiInTx(tx));
+	const existing = await findFirstOrganisasi();
+	if (!existing) {
+		throw new AppError({
+			statusCode: 404,
+			errorCode: 'DATA_NOT_FOUND',
+			message: 'Data profil organisasi tidak ditemukan.'
+		});
+	}
+	return existing;
 };
 
 export const updateOrganisasi = async (params: {

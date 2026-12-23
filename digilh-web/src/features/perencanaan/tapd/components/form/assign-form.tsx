@@ -15,6 +15,7 @@ import { LoadingOverlay } from '@/shared/components/ui/loading';
 import { Button } from '@/shared/components/ui/shadcn/button';
 import { useReactQuery } from '@/shared/hooks/use-react-query';
 import { getFieldErrors } from '@/shared/lib/api-client';
+import { resetFormEmpty } from '@/shared/utils/form';
 import { zodResolver } from '@/shared/utils/zod';
 import { QUERY_KEYS } from '../../constants';
 import { type InputAssignSchema, type OutputAssignSchema, TapdAssignSchema } from '../../schema';
@@ -37,7 +38,11 @@ export const TapdAssignForm = ({ tapd, onClose }: TapdAssignFormProps) => {
 	const jadwalSelectId = useId();
 	const [activeJadwalId, setActiveJadwalId] = useState<string | undefined>();
 
-	const handleClose = () => (onClose ? onClose() : back());
+	const handleClose = () => {
+		resetFormEmpty(reset);
+		if (onClose) onClose();
+		else back();
+	};
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: only set initial jadwal once when tapd.rkaSkpd loads
 	useEffect(() => {
@@ -61,6 +66,7 @@ export const TapdAssignForm = ({ tapd, onClose }: TapdAssignFormProps) => {
 		setValue,
 		watch,
 		setError,
+		reset,
 		formState: { isValid, errors }
 	} = methods;
 

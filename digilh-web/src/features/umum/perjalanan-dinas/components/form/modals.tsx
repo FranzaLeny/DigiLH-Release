@@ -113,7 +113,7 @@ type PelaksanaModalProps = {
 	isOpen: boolean;
 	onClose: () => void;
 	onAdd: (data: PelaksanaInput) => void;
-	defaultValues?: { index?: number; value?: Partial<PelaksanaInput> };
+	defaultValues?: { index?: number; value: Partial<PelaksanaInput> };
 	onEdit: (index: number, value: PelaksanaInput) => void;
 	isEdit: boolean;
 	excludedPegawaiIds?: string[];
@@ -138,7 +138,7 @@ export const PelaksanaModal = (props: PelaksanaModalProps) => {
 		setError,
 		setValue,
 		watch,
-		formState: { isValid, isDirty },
+		formState: { isValid, isDirty, errors },
 		trigger
 	} = useForm<PelaksanaFormInput, unknown, PelaksanaFormOutput>({
 		resolver: zodResolver(pelaksanaSchema),
@@ -169,6 +169,8 @@ export const PelaksanaModal = (props: PelaksanaModalProps) => {
 
 	const handlePegawaiChange = (pegawai?: PegawaiListItem | null) => {
 		if (pegawai) {
+			const no = defaultValues?.value?.nomorUrut ?? (excludedPegawaiIds?.length || 0) + 1;
+			setValue('nomorUrut', no, { shouldValidate: true });
 			setValue('nama', pegawai.nama, { shouldValidate: true });
 			if (pegawai.eselon) {
 				setValue('eselon', pegawai.eselon, { shouldValidate: true });
@@ -262,6 +264,7 @@ export const PelaksanaModal = (props: PelaksanaModalProps) => {
 					</DialogTitle>
 				</DialogHeader>
 				<div className='flex max-h-full max-w-full grow flex-wrap gap-4 overflow-auto overscroll-contain p-3 *:min-w-2xs *:flex-1 *:first:min-w-full'>
+					{JSON.stringify(errors)}
 					<FormPegawaiField
 						control={control}
 						fieldName='pegawaiId'

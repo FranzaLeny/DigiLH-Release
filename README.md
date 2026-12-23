@@ -184,7 +184,7 @@ cd digilh-mobile && flutter pub get && cd ..
    Isi minimal variabel wajib di `digilh-api/.env`:
    - `PORT="5000"` dan `NODE_ENV="development"` (atau `"production"` saat rilis server).
    - `TRUSTED_ORIGINS` (contoh lokal: `"http://localhost:3000,http://localhost:5000"` atau `"https://digilh.local"`).
-   - `DATABASE_URL` (contoh lokal: `"postgresql://admin:admin@127.0.0.1:5432/digilh"`), serta `DEFAULT_DATABASE_URL` untuk skrip setup DB.
+   - `DATABASE_URL` khusus untuk runtime server API (contoh lokal: `"postgresql://admin:admin@127.0.0.1:5432/digilh"`).
    - `BETTER_AUTH_SECRET` (hasil dari perintah di atas), `BETTER_AUTH_COOKIE_NAME`, dan `BETTER_AUTH_COOKIE_PREFIX`.
    - **Cloudflare R2 / S3 Storage** (`STORAGE_API_ENDPOINT`, `STORAGE_ACCESS_KEY_ID`, `STORAGE_SECRET_ACCESS_KEY`, `STORAGE_BUCKET`, `STORAGE_BASE_URL`) untuk unggah foto presensi, profil, berita, dan dokumen.
    - Opsional sesuai fitur: `RESEND_API_KEY`, `RESEND_SENDER_EMAIL`, `GEMINI_API_KEY`, dan `DEFAULT_USER_PASSWORD`.
@@ -225,17 +225,12 @@ Atau nyalakan service PostgreSQL di Linux:
 sudo systemctl start postgresql
 ```
 
-Setelah PostgreSQL aktif, jalankan migrasi skema dan ekstensi:
+Setelah PostgreSQL aktif, jalankan migrasi skema dan ekstensi dengan mengirimkan `--db` secara eksplisit (tidak membaca `.env`):
 ```bash
-bun --cwd digilh-api run db setup --target=dev
+bun run --cwd digilh-api db:setup --db="postgresql://admin:admin@127.0.0.1:5432/digilh" --dbDefaultUrl="postgresql://admin:admin@127.0.0.1:5432/postgres"
 ```
 
-*(Opsional)* Isi data awal (seeding):
-```bash
-bun --cwd digilh-api run seed
-```
-
-*(Perintah Drizzle lainnya jika diperlukan: `bun --cwd digilh-api run db push`, `bun --cwd digilh-api run db migrate`, dan `bun --cwd digilh-api run db studio`.)*
+*(Perintah bawaan Drizzle Kit menggunakan variabel khusus `DRIZZLE_DATABASE_URL`, contoh: `DRIZZLE_DATABASE_URL="postgresql://..." bunx --cwd digilh-api drizzle-kit migrate` atau `drizzle-kit studio`.)*
 
 ---
 

@@ -6,8 +6,10 @@ import {
 	findPenomoranByIdForUpdate,
 	incrementPenomoranNomorUrut
 } from '@modules/umum/penomoran/penomoran.repository';
-import { resolveTemplatePenomoran } from '@modules/umum/penomoran/penomoran.service';
-import { WC_NO } from '@/core/constants/surat';
+import {
+	formatTemplatePenomoran,
+	resolveTemplatePenomoran
+} from '@modules/umum/penomoran/penomoran.service';
 
 import type {
 	SuratKeluarAgendaItem,
@@ -43,12 +45,21 @@ const throwSuratKeluarGuardError = async (params: {
 		id,
 		dataName: 'Surat Keluar',
 		shouldError: (d) =>
-			Boolean(d.suratPengantar) || (pastVerb !== undefined && d.status >= STATUS.REGISTERED),
-		errorCode: (d) => (d.suratPengantar ? 'MANAGED_BY_SURAT_PENGANTAR' : 'DATA_LOCKED'),
+			Boolean(d.suratPengantar) ||
+			Boolean(d.notaDinasPd) ||
+			(pastVerb !== undefined && d.status >= STATUS.REGISTERED),
+		errorCode: (d) =>
+			d.suratPengantar
+				? 'MANAGED_BY_SURAT_PENGANTAR'
+				: d.notaDinasPd
+					? 'MANAGED_BY_NOTA_DINAS_PD'
+					: 'DATA_LOCKED',
 		errorMessage: (d) =>
 			d.suratPengantar
 				? `Data ini merupakan Surat Pengantar. Silakan ${verb} melalui modul Surat Pengantar.`
-				: `Data tidak dapat ${pastVerb} karena sudah diregister.`,
+				: d.notaDinasPd
+					? `Data ini merupakan Nota Dinas Perjalanan Dinas. Silakan ${verb} melalui modul Nota Dinas Perjalanan Dinas.`
+					: `Data tidak dapat ${pastVerb} karena sudah diregister.`,
 		errorStatusCode: 422
 	});
 };
@@ -160,8 +171,8 @@ export const assignSuratKeluarRegisterNumber = async (id: string, userId: string
 			context: {
 				tanggal: registerDate,
 				klasifikasiKode: detail?.klasifikasi?.kode,
-				kodeSkpd: penomoran.kodeSkpd || detail?.skpd?.kode,
-				kodeJenisNaskah: detail?.penomoran?.jenisNaskah?.kode,
+				kode: penomoran.kode,
+				kodeSkpd: penomoran.kodeSkpd,
 				sifat: detail?.sifat
 			}
 		});
@@ -246,12 +257,27 @@ const formatNomorSuratAgenda = (params: {
 	noTemplate: string | null;
 	penomoranTemplate: string | null;
 	noUrut: number;
+	tanggal: string;
+	klasifikasiKode: string | null;
+	penomoranKode: string | null;
+	kodeSkpd: string | null;
+	sifat: string | null;
 }): string => {
 	const template = params.noTemplate || params.penomoranTemplate;
 	if (!template || template.trim().length === 0) {
 		return String(params.noUrut);
 	}
-	return template.replaceAll(WC_NO, String(params.noUrut));
+	return formatTemplatePenomoran({
+		template,
+		context: {
+			tanggal: params.tanggal,
+			klasifikasiKode: params.klasifikasiKode,
+			kode: params.penomoranKode,
+			kodeSkpd: params.kodeSkpd,
+			sifat: params.sifat,
+			noUrut: params.noUrut
+		}
+	});
 };
 
 export const getSuratKeluarAgenda = async (
@@ -269,7 +295,12 @@ export const getSuratKeluarAgenda = async (
 		nomor: formatNomorSuratAgenda({
 			noTemplate: row.noTemplate,
 			penomoranTemplate: row.penomoranTemplate,
-			noUrut: row.noUrut
+			noUrut: row.noUrut,
+			tanggal: row.tanggal,
+			klasifikasiKode: row.kodeKlasifikasi,
+			penomoranKode: row.penomoranKode,
+			kodeSkpd: row.kodeSkpd,
+			sifat: row.sifat
 		}),
 		id: row.id,
 		noUrut: row.noUrut,

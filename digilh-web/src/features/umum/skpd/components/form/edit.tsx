@@ -11,6 +11,7 @@ import { Button } from '@/shared/components/ui/shadcn/button';
 import { STATUS } from '@/shared/constants/status';
 import { useReactQuery } from '@/shared/hooks/use-react-query';
 import { getFieldErrors } from '@/shared/lib/api-client';
+import { resetFormEmpty } from '@/shared/utils/form';
 import { zodResolver } from '@/shared/utils/zod';
 import { QUERY_KEYS } from '../../constants';
 import { type InputUpdateSchema, type OutputUpdateSchema, SkpdUpdateSchema } from '../../schema';
@@ -28,6 +29,7 @@ export const EditForm = ({ onClose, data }: EditFormProps) => {
 		control,
 		setError,
 		watch,
+		reset,
 		formState: { isSubmitting, isDirty, isValid }
 	} = useForm<InputUpdateSchema, unknown, OutputUpdateSchema>({
 		resolver: zodResolver(SkpdUpdateSchema),
@@ -42,7 +44,11 @@ export const EditForm = ({ onClose, data }: EditFormProps) => {
 
 	const { invalidateQueries } = useReactQuery();
 
-	const hadleClose = () => (onClose ? onClose() : back());
+	const hadleClose = () => {
+		resetFormEmpty(reset);
+		if (onClose) onClose();
+		else back();
+	};
 
 	const onSubmit = async (input: OutputUpdateSchema) => {
 		const { jenisSkpd, skpdId, ...rest } = input;

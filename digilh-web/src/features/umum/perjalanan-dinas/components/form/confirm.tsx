@@ -9,12 +9,15 @@ import { CheckboxField } from '@/shared/components/field/checkbox';
 import { LoadingOverlay } from '@/shared/components/ui/loading';
 import { Button } from '@/shared/components/ui/shadcn/button';
 import { STATUS } from '@/shared/constants/status';
-import { WC_NO_SPD, WC_NO_ST } from '@/shared/constants/surat';
 import { useReactQuery } from '@/shared/hooks/use-react-query';
 import { getResponseError } from '@/shared/lib/api-client';
-import { fillNomorSurat } from '@/shared/utils/format';
+import { resolveNomorSuratPreview } from '@/shared/utils/format';
 import { PATHNAME, type PerjalananDinasAction, QUERY_KEYS, TITLES } from '../../constants';
-import { deleteOnePerjalananDinas, registerPerjalananDinas } from '../../service';
+import {
+	deleteOnePerjalananDinas,
+	proposePerjalananDinas,
+	registerPerjalananDinas
+} from '../../service';
 import type { PerjalananDinas } from '../../types';
 
 export type Action = Exclude<
@@ -44,13 +47,37 @@ export const actionConfigs: ActionConfigs = {
 		label: 'Batal Ambil Nomor',
 		successMessage: 'Nomor berhasil dibatalkan',
 		errorMessage: 'Terjadi kesalahan saat membatalkan nomor'
+	},
+	pending: {
+		title: TITLES.pending,
+		label: 'Ajukan Nomor',
+		successMessage: 'Pengajuan nomor perjalanan dinas berhasil dikirim',
+		errorMessage: 'Terjadi kesalahan saat mengajukan nomor perjalanan dinas'
+	},
+	cancel: {
+		title: TITLES.cancel,
+		label: 'Batalkan Pengajuan',
+		successMessage: 'Pengajuan nomor perjalanan dinas berhasil dibatalkan',
+		errorMessage: 'Terjadi kesalahan saat membatalkan pengajuan nomor perjalanan dinas'
+	},
+	reject: {
+		title: TITLES.reject,
+		label: 'Tolak Pengajuan',
+		successMessage: 'Pengajuan nomor perjalanan dinas berhasil ditolak',
+		errorMessage: 'Terjadi kesalahan saat menolak pengajuan nomor perjalanan dinas'
 	}
 };
 
 const warningMessages: { [k in Action]: string } = {
 	delete: 'Perjalanan Dinas dengan maksud: MAKSUD, akan dihapus.',
 	register: 'Perjalanan Dinas dengan maksud: MAKSUD, akan diproses untuk pengambilan nomor dokumen.',
-	unregister: 'Perjalanan Dinas dengan maksud: MAKSUD, akan diproses untuk pembatalan nomor dokumen.'
+	unregister:
+		'Perjalanan Dinas dengan maksud: MAKSUD, akan diproses untuk pembatalan nomor dokumen.',
+	pending: 'Perjalanan Dinas dengan maksud: MAKSUD, akan diajukan untuk pengambilan nomor dokumen.',
+	cancel:
+		'Pengajuan nomor Perjalanan Dinas dengan maksud: MAKSUD, akan dibatalkan dan dikembalikan ke draft.',
+	reject:
+		'Pengajuan nomor Perjalanan Dinas dengan maksud: MAKSUD, akan ditolak dan dikembalikan kepada pembuat dokumen.'
 };
 
 export type ConfirmFormProps = { data: PerjalananDinas; action: Action; onClose?: () => void };
@@ -65,14 +92,33 @@ export const ConfirmForm = ({ data, action, onClose }: ConfirmFormProps) => {
 		router.push(PATHNAME);
 	};
 
-	const [stChecked, setStChecked] = useState(
-		action === 'register' ? true : data.status === STATUS.REGISTERED
-	);
-	const [spdChecked, setSpdChecked] = useState(
+	const isProposeAction = action === 'pending' || action === 'cancel' || action === 'reject';
+	const isRegisterAction = action === 'register' || action === 'unregister';
+	const isDocumentAction = isRegisterAction || isProposeAction;
+
+	const isDraftOrRejected = (s?: number | null) => s === STATUS.DRAFT || s === STATUS.REJECTED;
+
+	const canProcessSt =
 		action === 'register'
-			? data.withSpd === 1 && data.spdStatus !== STATUS.REGISTERED
-			: data.withSpd === 1 && data.spdStatus === STATUS.REGISTERED
-	);
+			? data.status !== STATUS.REGISTERED
+			: action === 'unregister'
+				? data.status === STATUS.REGISTERED
+				: action === 'pending'
+					? isDraftOrRejected(data.status)
+					: data.status === STATUS.PENDING;
+
+	const canProcessSpd =
+		data.withSpd === 1 &&
+		(action === 'register'
+			? data.spdStatus !== STATUS.REGISTERED
+			: action === 'unregister'
+				? data.spdStatus === STATUS.REGISTERED
+				: action === 'pending'
+					? isDraftOrRejected(data.spdStatus)
+					: data.spdStatus === STATUS.PENDING);
+
+	const [stChecked, setStChecked] = useState(canProcessSt);
+	const [spdChecked, setSpdChecked] = useState(canProcessSpd);
 
 	const refetchData = () => {
 		const tasks: Promise<unknown>[] = [invalidateQueries(QUERY_KEYS.all, { removeQuery: data.id })];
@@ -89,21 +135,31 @@ export const ConfirmForm = ({ data, action, onClose }: ConfirmFormProps) => {
 
 	const { nomorSpd, nomorSt } = {
 		nomorSt:
-			fillNomorSurat(data.noTemplate || data.penomoran?.template, data.noUrut, WC_NO_ST) ||
-			(data.noUrut ? `#${data.noUrut}` : 'Template Buku Agenda'),
+			resolveNomorSuratPreview({
+				template: data.noTemplate,
+				penomoranTemplate: data.penomoran?.template,
+				tanggal: data.tanggal,
+				sifat: 'B',
+				klasifikasiKode: data.klasifikasi?.kode,
+				kode: data.penomoran?.kode,
+				kodeSkpd: data.penomoran?.kodeSkpd,
+				noUrut: data.noUrut,
+				noPlaceholder: '... ...'
+			}) || (data.noUrut ? `#${data.noUrut}` : 'Template Buku Agenda'),
 		nomorSpd:
-			fillNomorSurat(data.spdNoTemplate || data.spdPenomoran?.template, data.spdNoUrut, WC_NO_SPD) ||
-			(data.spdNoUrut ? `#${data.spdNoUrut}` : 'Template Buku Agenda')
+			resolveNomorSuratPreview({
+				template: data.spdNoTemplate,
+				penomoranTemplate: data.spdPenomoran?.template,
+				tanggal: data.spdTanggal,
+				sifat: 'B',
+				klasifikasiKode: data.spdKlasifikasi?.kode || data.klasifikasi?.kode,
+				kode: data.spdPenomoran?.kode || data.penomoran?.kode,
+				kodeSkpd: data.spdPenomoran?.kodeSkpd || data.penomoran?.kodeSkpd,
+				noUrut: data.spdNoUrut,
+				noPlaceholder: '... ...'
+			}) || (data.spdNoUrut ? `#${data.spdNoUrut}` : 'Template Buku Agenda')
 	};
 	const isStFirst = (data.tanggal || '') <= (data.spdTanggal || data.tanggal || '');
-	const canProcessSt =
-		action === 'register' ? data.status !== STATUS.REGISTERED : data.status === STATUS.REGISTERED;
-
-	const canProcessSpd =
-		data.withSpd === 1 &&
-		(action === 'register'
-			? data.spdStatus !== STATUS.REGISTERED
-			: data.spdStatus === STATUS.REGISTERED);
 
 	const handleStChange = (checked: boolean) => {
 		setStChecked(checked);
@@ -120,17 +176,14 @@ export const ConfirmForm = ({ data, action, onClose }: ConfirmFormProps) => {
 	};
 
 	const isStCheckboxDisabled =
-		action === 'register'
-			? data.status === STATUS.REGISTERED
-			: data.status !== STATUS.REGISTERED || (data.spdStatus === STATUS.REGISTERED && !spdChecked);
+		action === 'unregister'
+			? !canProcessSt || (data.spdStatus === STATUS.REGISTERED && !spdChecked)
+			: !canProcessSt;
 
-	const isSpdCheckboxDisabled =
-		action === 'register'
-			? data.spdStatus === STATUS.REGISTERED
-			: data.spdStatus !== STATUS.REGISTERED;
+	const isSpdCheckboxDisabled = !canProcessSpd;
 
 	const hasActiveSelection = (canProcessSt && stChecked) || (canProcessSpd && spdChecked);
-	const isSubmitDisabled = isPending || !config || (action !== 'delete' && !hasActiveSelection);
+	const isSubmitDisabled = isPending || !config || (isDocumentAction && !hasActiveSelection);
 
 	const handleAction = () => {
 		startTransition(async () => {
@@ -138,15 +191,8 @@ export const ConfirmForm = ({ data, action, onClose }: ConfirmFormProps) => {
 				if (action === 'delete') {
 					await deleteOnePerjalananDinas(data.id);
 				} else {
-					const willProcessSt =
-						action === 'register'
-							? stChecked && data.status !== STATUS.REGISTERED
-							: stChecked && data.status === STATUS.REGISTERED;
-
-					const willProcessSpd =
-						action === 'register'
-							? spdChecked && data.spdStatus !== STATUS.REGISTERED
-							: spdChecked && data.spdStatus === STATUS.REGISTERED;
+					const willProcessSt = stChecked && canProcessSt;
+					const willProcessSpd = spdChecked && canProcessSpd;
 
 					let documentType: 'st' | 'spd' | undefined;
 					if (willProcessSt && !willProcessSpd) {
@@ -155,7 +201,13 @@ export const ConfirmForm = ({ data, action, onClose }: ConfirmFormProps) => {
 						documentType = 'spd';
 					}
 
-					await registerPerjalananDinas(data.id, { action, documentType });
+					if (isProposeAction) {
+						const proposeAction =
+							action === 'pending' ? 'propose' : action === 'cancel' ? 'cancel' : 'reject';
+						await proposePerjalananDinas(data.id, { action: proposeAction, documentType });
+					} else {
+						await registerPerjalananDinas(data.id, { action, documentType });
+					}
 				}
 
 				toast.success('Berhasil', { description: config?.successMessage || 'Aksi berhasil dilakukan' });
@@ -183,15 +235,33 @@ export const ConfirmForm = ({ data, action, onClose }: ConfirmFormProps) => {
 					</p>
 				</div>
 
-				{(action === 'register' || action === 'unregister') && (
+				{isDocumentAction && (
 					<div className='border-border bg-muted/20 flex flex-col gap-3 rounded-lg border p-4'>
 						<p className='text-foreground mb-1 text-sm font-semibold'>
-							Pilih Dokumen untuk {action === 'register' ? 'Diregister' : 'Dibatalkan Registrasi'}:
+							Pilih Dokumen untuk{' '}
+							{action === 'register'
+								? 'Diregister'
+								: action === 'unregister'
+									? 'Dibatalkan Registrasi'
+									: action === 'pending'
+										? 'Diajukan Nomor'
+										: action === 'cancel'
+											? 'Dibatalkan Pengajuan'
+											: 'Ditolak Pengajuan'}
+							:
 						</p>
 
 						<CheckboxField
 							checked={stChecked}
-							description={data.status === STATUS.REGISTERED ? 'Sudah teregister' : 'Belum teregister'}
+							description={
+								data.status === STATUS.REGISTERED
+									? 'Sudah teregister'
+									: data.status === STATUS.PENDING
+										? 'Menunggu registrasi'
+										: data.status === STATUS.REJECTED
+											? 'Ditolak'
+											: 'Draft'
+							}
 							disabled={isStCheckboxDisabled}
 							label={`Surat Tugas (ST) ${data.noUrut ? `[${nomorSt}]` : ''}`}
 							onCheckedChange={handleStChange}
@@ -200,7 +270,15 @@ export const ConfirmForm = ({ data, action, onClose }: ConfirmFormProps) => {
 						{data.withSpd === 1 && (
 							<CheckboxField
 								checked={spdChecked}
-								description={data.spdStatus === STATUS.REGISTERED ? 'Sudah teregister' : 'Belum teregister'}
+								description={
+									data.spdStatus === STATUS.REGISTERED
+										? 'Sudah teregister'
+										: data.spdStatus === STATUS.PENDING
+											? 'Menunggu registrasi'
+											: data.spdStatus === STATUS.REJECTED
+												? 'Ditolak'
+												: 'Draft'
+								}
 								disabled={isSpdCheckboxDisabled}
 								label={`Surat Perjalanan Dinas (SPD) ${data.spdNoUrut ? `[${nomorSpd}]` : ''}`}
 								onCheckedChange={handleSpdChange}

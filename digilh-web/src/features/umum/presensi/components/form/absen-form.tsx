@@ -14,6 +14,7 @@ import { Button } from '@/shared/components/ui/shadcn/button';
 import { useReactQuery } from '@/shared/hooks/use-react-query';
 import { getFieldErrors } from '@/shared/lib/api-client';
 import { formatPlainDate } from '@/shared/utils/date';
+import { resetFormEmpty } from '@/shared/utils/form';
 import { extractKeyFromPresignedUrl } from '@/shared/utils/storage';
 import { zodResolver } from '@/shared/utils/zod';
 import { QUERY_KEYS } from '../../constants';
@@ -42,7 +43,11 @@ const tipeOptions = [
 
 export const AbsenForm = ({ initialData, onClose, userId }: AbsenFormProps) => {
 	const { back } = useRouter();
-	const handleClose = () => (onClose ? onClose() : back());
+	const handleClose = () => {
+		resetFormEmpty(reset);
+		if (onClose) onClose();
+		else back();
+	};
 	const { invalidateQueries } = useReactQuery();
 	const [selectedFile, setSelectedFile] = useState<File | null>(null);
 
@@ -51,6 +56,7 @@ export const AbsenForm = ({ initialData, onClose, userId }: AbsenFormProps) => {
 		handleSubmit,
 		setError,
 		setValue,
+		reset,
 		formState: { isSubmitting }
 	} = useForm<InputAbsenUpsertSchema>({
 		resolver: zodResolver(PresensiAbsenUpsertSchema),

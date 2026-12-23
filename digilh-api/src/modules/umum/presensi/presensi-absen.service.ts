@@ -1,3 +1,5 @@
+import { randomUUIDv7 } from 'node:crypto';
+
 import { eq } from 'drizzle-orm';
 
 import { STATUS, STATUS_LABEL } from '@core/constants/status';
@@ -102,7 +104,7 @@ export const createAbsen = async (data: CreateAbsenInput, sessionUser: SessionUs
 
 		const { hasPermission } = getRoleAccess(sessionUser.role, { presensi_absen: ['create'] });
 		const status = hasPermission ? (data.status ?? STATUS.PENDING) : STATUS.PENDING;
-		const id = crypto.randomUUID();
+		const id = randomUUIDv7();
 
 		const insertData: PresensiAbsenInsert[] = data.tanggal.map((tgl) => ({
 			id,

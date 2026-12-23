@@ -1,6 +1,6 @@
 import type { LabPengujianRow } from '@/features/layanan/lab-pengujian/types';
 import { formatDate } from '@/shared/utils/date';
-import { fillNomorSurat } from '@/shared/utils/format';
+import { resolveNomorSuratPreview } from '@/shared/utils/format';
 import { AgendaPrintHeader } from './agenda-print-header';
 
 type AgendaLhuTableProps = {
@@ -47,11 +47,17 @@ export const AgendaLhuTable = ({ items, namaSkpd, tahun, title }: AgendaLhuTable
 									{formatDate(item.tanggal, 'd MMM yyyy')}
 								</td>
 								<td className='p-2.5 font-medium break-all'>
-									{item.nomorTemplate
-										? fillNomorSurat(item.nomorTemplate, item.nomorUrut || 'XXX')
-										: item.nomorUrut
-											? `#${item.nomorUrut}`
-											: '-'}
+									{resolveNomorSuratPreview({
+										template: item.nomorTemplate,
+										penomoranTemplate: item.penomoranTemplate,
+										tanggal: item.tanggal,
+										sifat: 'R',
+										klasifikasiKode: item.klasifikasiKode,
+										kode: item.penomoranKode,
+										kodeSkpd: item.kodeSkpd,
+										noUrut: item.nomorUrut,
+										noPlaceholder: 'XXX'
+									}) || (item.nomorUrut ? `#${item.nomorUrut}` : '-')}
 								</td>
 								<td className='p-2.5'>
 									<div>{item.namaLokasi}</div>

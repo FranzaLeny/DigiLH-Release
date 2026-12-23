@@ -12,6 +12,7 @@ import { LoadingOverlay } from '@/shared/components/ui/loading';
 import { Button } from '@/shared/components/ui/shadcn/button';
 import { useReactQuery } from '@/shared/hooks/use-react-query';
 import { getFieldErrors } from '@/shared/lib/api-client';
+import { resetFormEmpty } from '@/shared/utils/form';
 import { zodResolver } from '@/shared/utils/zod';
 import { QUERY_KEYS } from '../../constants';
 import {
@@ -30,9 +31,13 @@ export const KategoriForm = ({ data, onClose }: KategoriFormProps) => {
 	const [isPending, startTransition] = useTransition();
 	const isEdit = !!data?.id;
 
-	const handleClose = () => (onClose ? onClose() : back());
+	const handleClose = () => {
+		resetFormEmpty(reset);
+		if (onClose) onClose();
+		else back();
+	};
 
-	const { control, handleSubmit, setError } = useForm<
+	const { control, handleSubmit, setError, reset } = useForm<
 		InputKategoriCreateSchema,
 		unknown,
 		OutputKategoriCreateSchema

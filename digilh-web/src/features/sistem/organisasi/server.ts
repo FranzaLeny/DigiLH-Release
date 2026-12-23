@@ -1,5 +1,6 @@
 import { cacheTag } from 'next/cache';
 
+import { APP_CONFIG } from '@/shared/config/app-config';
 import { getOrganisasi } from './service';
 import type { OrganisasiDetail } from './types';
 
@@ -7,9 +8,9 @@ export const getServerOrganisasi = async () => {
 	'use cache';
 	cacheTag('organisasi');
 	const DEFAULT_ORGANISASI_PAYLOAD: OrganisasiDetail = {
-		nama: 'Nama Organisasi',
-		singkatan: 'Singkat',
-		deskripsi: 'Deskripsi Organisasi.',
+		nama: APP_CONFIG.organization,
+		singkatan: APP_CONFIG.brandName,
+		deskripsi: APP_CONFIG.description,
 		visi: 'Visi Organisasi',
 		misi: ['Misi 1 Organisasi', 'Misi 2 Organisasi.'],
 		pengumuman: 'Pengumuman',

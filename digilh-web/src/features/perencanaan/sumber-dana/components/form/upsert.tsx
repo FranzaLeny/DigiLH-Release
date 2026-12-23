@@ -12,6 +12,7 @@ import { LoadingOverlay } from '@/shared/components/ui/loading';
 import { Button } from '@/shared/components/ui/shadcn/button';
 import { useReactQuery } from '@/shared/hooks/use-react-query';
 import { getFieldErrors } from '@/shared/lib/api-client';
+import { resetFormEmpty } from '@/shared/utils/form';
 import { zodResolver } from '@/shared/utils/zod';
 import { INITIAL_DEFAULT_VALUES, QUERY_KEYS } from '../../constants';
 import {
@@ -57,7 +58,11 @@ export const UpsertForm = ({ isEdit, id, data, onClose }: SumberDanaFormProps) =
 
 	const canSubmit = isDirty && isValid && !isSubmitting;
 
-	const handleClose = () => (onClose ? onClose() : back());
+	const handleClose = () => {
+		resetFormEmpty(reset);
+		if (onClose) onClose();
+		else back();
+	};
 
 	const onSubmit = async (payload: OutputCreateSchema | OutputUpdateSchema) => {
 		const action =
@@ -67,7 +72,7 @@ export const UpsertForm = ({ isEdit, id, data, onClose }: SumberDanaFormProps) =
 
 		await action
 			.then(async () => {
-				reset();
+				resetFormEmpty(reset);
 				await invalidateQueries(QUERY_KEYS.all, { removeQuery: id });
 				toast.success('Berhasil', {
 					description: `Data Sumber Dana berhasil ${isEdit ? 'diubah' : 'ditambahkan'}`

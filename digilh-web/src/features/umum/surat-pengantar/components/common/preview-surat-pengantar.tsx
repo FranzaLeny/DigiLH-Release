@@ -4,9 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 
 import { FooterSurat, PreviewKopSurat } from '@/features/umum/kop-surat/components/common/preview';
 import type { KopSurat } from '@/features/umum/kop-surat/types';
-import { WC_NO } from '@/shared/constants/surat';
 import { formatLongDate } from '@/shared/utils/date';
-import { fillNomorSurat } from '@/shared/utils/format';
+import { resolveNomorSuratPreview } from '@/shared/utils/format';
 import { formatNip } from '@/shared/utils/nip';
 import type { SuratPengantar } from '../../types';
 
@@ -33,8 +32,17 @@ export const PreviewSuratPengantar = ({
 	}, []);
 
 	const nomorSurat =
-		fillNomorSurat(data.noTemplate || data.penomoran?.template, data.noUrut || '...', WC_NO) ||
-		(data.noUrut ? String(data.noUrut) : '....................');
+		resolveNomorSuratPreview({
+			template: data.noTemplate,
+			penomoranTemplate: data.penomoran?.template,
+			tanggal: data.tanggal,
+			sifat: data.sifat,
+			klasifikasiKode: data.klasifikasi?.kode,
+			kode: data.penomoran?.kode,
+			kodeSkpd: data.penomoran?.kodeSkpd,
+			noUrut: data.noUrut,
+			noPlaceholder: '...'
+		}) || (data.noUrut ? String(data.noUrut) : '....................');
 
 	const sortedItems = [...(data.items ?? [])].sort((a, b) => a.nomorUrut - b.nomorUrut);
 	const hasMultipleTujuan = data.tujuan.length > 1;

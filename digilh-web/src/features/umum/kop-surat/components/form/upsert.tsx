@@ -11,10 +11,11 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/shared/components/ui/
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/components/ui/tabs';
 import { useReactQuery } from '@/shared/hooks/use-react-query';
 import { getFieldErrors } from '@/shared/lib/api-client';
+import { resetFormEmpty } from '@/shared/utils/form';
 import { resizeToWebP } from '@/shared/utils/image';
-import { extractKeyFromPresignedUrl } from '@/shared/utils/storage';
+import { extractKeyFromPresignedUrl, isStorageKey } from '@/shared/utils/storage';
 import { zodResolver } from '@/shared/utils/zod';
-import { getUploadUrlLogoKopSurat } from '../../actions';
+import { deleteLogoKopSurat, getUploadUrlLogoKopSurat } from '../../actions';
 import {
 	FIELDS_WITH_STYLE,
 	FILE_FIELDS,
@@ -99,7 +100,11 @@ export const UpsertKopSuratForm = ({ onClose, data, id }: CreateFormProps) => {
 
 	const topRef = useRef<HTMLDivElement>(null);
 
-	const handleClose = () => (onClose ? onClose() : back());
+	const handleClose = () => {
+		resetFormEmpty(reset);
+		if (onClose) onClose();
+		else back();
+	};
 
 	const handleTabChange = (tab: string) => {
 		startTransition(async () => {
@@ -140,8 +145,8 @@ export const UpsertKopSuratForm = ({ onClose, data, id }: CreateFormProps) => {
 					}
 					setValue(field, url);
 				} else {
-					setValue(styleField, null);
-					setValue(field, '');
+					setValue(styleField, null, { shouldDirty: true });
+					setValue(field, null, { shouldDirty: true, shouldValidate: true });
 				}
 			}
 		});
@@ -150,6 +155,18 @@ export const UpsertKopSuratForm = ({ onClose, data, id }: CreateFormProps) => {
 			Object.values(objectUrlsRef.current).forEach(URL.revokeObjectURL);
 		};
 	}, [watch, setValue]);
+
+	const handleRemoveLogo = (field: (typeof FILE_FIELDS)[number]) => {
+		if (objectUrlsRef.current[field]) {
+			URL.revokeObjectURL(objectUrlsRef.current[field]);
+			delete objectUrlsRef.current[field];
+		}
+		const fileKey = `${field}_file` as const;
+		const styleField = `${field}Style` as const;
+		setValue(fileKey, null, { shouldDirty: true });
+		setValue(field, null, { shouldDirty: true, shouldValidate: true });
+		setValue(styleField, null, { shouldDirty: true });
+	};
 
 	const isLoading = isSubmitting || isPending;
 
@@ -210,6 +227,21 @@ export const UpsertKopSuratForm = ({ onClose, data, id }: CreateFormProps) => {
 
 			await (id ? updateKopSurat(id, payload) : createKopSurat(payload));
 
+			if (id) {
+				const keysToDelete = FILE_FIELDS.map((field) => {
+					const oldKey = data?.[field];
+					const newKey = payload[field];
+					if (oldKey && isStorageKey(oldKey) && oldKey !== newKey) {
+						return oldKey;
+					}
+					return null;
+				}).filter((key): key is string => Boolean(key));
+
+				if (keysToDelete.length > 0) {
+					void deleteLogoKopSurat(keysToDelete);
+				}
+			}
+
 			reset({ ...INITIAL_DEFAULT_VALUES, ...data });
 			setStep('1');
 			invalidateQueries(QUERY_KEYS.all, { removeQuery: id });
@@ -235,14 +267,6 @@ export const UpsertKopSuratForm = ({ onClose, data, id }: CreateFormProps) => {
 	const jenis = values.jenis;
 	const hasFooter = jenis !== 1;
 	const totalSteps = hasFooter ? 4 : 3;
-
-	useEffect(() => {
-		if (!values.topLogo1) {
-			jenis === 1
-				? setValue('topLogo1', data?.topLogo1 ?? INITIAL_DEFAULT_VALUES.topLogo1)
-				: setValue('topLogo1', data?.topLogo1 ?? INITIAL_GARUDA_VALUES.topLogo1);
-		}
-	}, [values.topLogo1, jenis, setValue, data?.topLogo1]);
 
 	const resetValues = (jenis?: number) => {
 		if (jenis === 1) {
@@ -282,6 +306,7 @@ export const UpsertKopSuratForm = ({ onClose, data, id }: CreateFormProps) => {
 							bottomLogo1={values.bottomLogo1}
 							bottomLogo2={values.bottomLogo2}
 							control={control}
+							onRemoveLogo={handleRemoveLogo}
 							topLogo1={values.topLogo1}
 							topLogo2={values.topLogo2}
 						/>

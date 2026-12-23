@@ -1,6 +1,7 @@
 'use client';
 
 import {
+	BanIcon,
 	BookOpenIcon,
 	ChartBarIcon,
 	CircleXIcon,
@@ -8,6 +9,8 @@ import {
 	EyeIcon,
 	type LucideIcon,
 	PenSquareIcon,
+	RotateCcwIcon,
+	SendIcon,
 	SparklesIcon,
 	TrashIcon
 } from 'lucide-react';
@@ -50,6 +53,9 @@ const ACTION_ICONS: { key: PerjalananDinasAction; Icon: LucideIcon; isConfirm?: 
 	{ key: 'copy', Icon: CopyIcon },
 	{ key: 'laporan', Icon: SparklesIcon },
 	{ key: 'delete', Icon: TrashIcon, isConfirm: true },
+	{ key: 'pending', Icon: SendIcon, isConfirm: true },
+	{ key: 'cancel', Icon: RotateCcwIcon, isConfirm: true },
+	{ key: 'reject', Icon: BanIcon, isConfirm: true },
 	{ key: 'register', Icon: PenSquareIcon, isConfirm: true },
 	{ key: 'unregister', Icon: CircleXIcon, isConfirm: true }
 ];
@@ -156,10 +162,13 @@ export const PerjalananDinasListPage = () => {
 								<TanggalList
 									pathname={PATHNAME}
 									perjalananDinasId={item.id}
+									spdStatus={item.spdStatus}
+									status={item.status}
 									tanggal={item.tanggal}
 									tanggalBerangkat={item.tanggalBerangkat}
 									tanggalPulang={item.tanggalPulang}
 									tanggalSpd={item.spdTanggal}
+									withSpd={item.withSpd}
 								/>
 							</TableCell>
 						</>

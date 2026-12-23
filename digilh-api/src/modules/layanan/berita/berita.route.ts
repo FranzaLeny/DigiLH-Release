@@ -1,4 +1,4 @@
-import { UUID_REGEX } from '@core/constants/uuid';
+import { UUID_V7_REGEX } from '@core/constants/uuid';
 import factory from '@core/lib/hono/factory';
 
 import {
@@ -33,12 +33,12 @@ route.get('/popular', ...getPopularBeritaHandler);
 // Kategori Berita Endpoints
 route.get('/kategori', ...getKategoriBeritaListHandler);
 route.post('/kategori', ...createKategoriBeritaHandler);
-route.get(`/kategori/:id{${UUID_REGEX}}`, ...getKategoriBeritaByIdHandler);
-route.patch(`/kategori/:id{${UUID_REGEX}}`, ...modifyKategoriBeritaHandler);
-route.delete(`/kategori/:id{${UUID_REGEX}}`, ...removeKategoriBeritaHandler);
+route.get(`/kategori/:id{${UUID_V7_REGEX}}`, ...getKategoriBeritaByIdHandler);
+route.patch(`/kategori/:id{${UUID_V7_REGEX}}`, ...modifyKategoriBeritaHandler);
+route.delete(`/kategori/:id{${UUID_V7_REGEX}}`, ...removeKategoriBeritaHandler);
 
 // Berita Detail / Mutation by ID Endpoints
-route.get(`/:id{${UUID_REGEX}}`, ...getBeritaByIdHandler);
-route.patch(`/:id{${UUID_REGEX}}`, ...modifyBeritaHandler);
-route.delete(`/:id{${UUID_REGEX}}`, ...removeBeritaHandler);
+route.get(`/:id{${UUID_V7_REGEX}}`, ...getBeritaByIdHandler);
+route.patch(`/:id{${UUID_V7_REGEX}}`, ...modifyBeritaHandler);
+route.delete(`/:id{${UUID_V7_REGEX}}`, ...removeBeritaHandler);
 export const beritaRoutes = route;

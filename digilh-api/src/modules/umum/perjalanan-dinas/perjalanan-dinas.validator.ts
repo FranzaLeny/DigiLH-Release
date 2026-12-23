@@ -74,7 +74,7 @@ export const PerjalananDinasCountSchema = pick(PerjalananDinasPaginationSchema, 
 	tahun: true
 });
 
-const PelaksanaFields = {
+export const PelaksanaFields = {
 	nomorUrut: int32().check(positive()),
 	eselon: int32().check(nonnegative()),
 	jenisPegawai: enum_(['PNS', 'PPPK', 'NON_ASN']),
@@ -89,7 +89,7 @@ const PelaksanaFields = {
 	pegawaiId: nullish(uuidv7())
 };
 
-const PelaksanaSchema = strictObject({
+export const PelaksanaSchema = strictObject({
 	...PelaksanaFields,
 	nomorUrut: _default(PelaksanaFields.nomorUrut, 1),
 	isPengikut: _default(PelaksanaFields.isPengikut, 0),
@@ -204,6 +204,11 @@ export const PerjalananDinasReportPelaksanaSchema = extend(
 export const PerjalananDinasRegisterSchema = strictObject({
 	documentType: optional(enum_(['st', 'spd'])),
 	action: _default(enum_(['register', 'unregister']), 'register')
+});
+
+export const PerjalananDinasProposeSchema = strictObject({
+	documentType: optional(enum_(['st', 'spd'])),
+	action: _default(enum_(['propose', 'cancel', 'reject']), 'propose')
 });
 
 export const PerjalananDinasRegisterBookQuerySchema = strictObject({
