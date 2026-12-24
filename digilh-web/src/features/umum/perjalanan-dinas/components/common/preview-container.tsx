@@ -67,7 +67,7 @@ type PreviewContainerProps = {
 	data: PerjalananDinas;
 	canEdit?: boolean;
 	canPending?: boolean;
-	canDraft?: boolean;
+	canCancel?: boolean;
 };
 
 type MarginConfig = { top: number; bottom: number; left: number; right: number };
@@ -102,7 +102,7 @@ export const PreviewContainer = ({
 	data,
 	canEdit = true,
 	canPending = false,
-	canDraft = false
+	canCancel = false
 }: PreviewContainerProps) => {
 	const [paperSize, setPaperSize] = useState<PaperSizeKey>('a4');
 	const [autoFitEnabled, setAutoFitEnabled] = useState(true);
@@ -391,15 +391,15 @@ export const PreviewContainer = ({
 							<span className='not-md:hidden'>Ajukan Registrasi</span>
 						</Button>
 					)}
-					{canDraft && (
+					{canCancel && (
 						<Button
 							nativeButton={false}
-							render={<Link href={`${PATHNAME}/${data.id}/confirm/draft`} prefetch={false} />}
+							render={<Link href={`${PATHNAME}/${data.id}/confirm/cancel`} prefetch={false} />}
 							size={isMobile ? 'icon' : 'default'}
 							variant='outline'
 						>
 							<RotateCcw className='size-4' />
-							<span className='not-md:hidden'>Draft</span>
+							<span className='not-md:hidden'>Batal Ajukan</span>
 						</Button>
 					)}
 					<Button onClick={() => setIsSheetOpen(true)} size={isMobile ? 'icon' : 'default'}>
@@ -557,8 +557,10 @@ export const PreviewContainer = ({
 										35 Tahun 2024.
 									</p>
 									<p className='bg-muted/60 text-foreground/90 rounded-md border px-3 py-2 text-xs leading-relaxed'>
-										Apabila terdapat peraturan yang sudah berubah atau tidak berlaku lagi, mohon segera
-										laporkan kepada Admin sistem agar format dokumen dapat diperbarui.
+										Apabila terdapat perubahan format dokumen berdasarkan peraturan terbaru yang mencabut
+										Peraturan Bupati Lembata Nomor 42 Tahun 2025 sehingga peraturan ini tidak berlaku lagi,
+										mohon kepada pegawai/pengguna untuk segera melaporkannya kepada Admin sistem/Pengembang
+										agar format dokumen dapat diperbarui.
 									</p>
 									<div className='flex flex-wrap gap-2 pt-1'>
 										<Button onClick={() => setTabActive('spt')} size='sm' type='button'>

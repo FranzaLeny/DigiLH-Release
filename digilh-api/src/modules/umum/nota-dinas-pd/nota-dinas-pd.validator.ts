@@ -64,6 +64,7 @@ export const NotaDinasPdOpsiPenomoranQuerySchema = strictObject({
 });
 
 const NotaDinasPdFields = {
+	perjalananDinasId: nullish(uuidv7()),
 	skpdId: uuidv7(),
 	namaSkpd: string().check(trim(), minLength(1), maxLength(255)),
 	tahun: optional(int32().check(positive())),
@@ -113,6 +114,7 @@ const NotaDinasPdFields = {
 
 export const NotaDinasPdCreateSchema = strictObject({
 	...NotaDinasPdFields,
+	perjalananDinasId: _default(NotaDinasPdFields.perjalananDinasId, null),
 	kopSuratId: _default(NotaDinasPdFields.kopSuratId, null),
 	tanggal: _default(NotaDinasPdFields.tanggal, null),
 	noTemplate: _default(NotaDinasPdFields.noTemplate, null),

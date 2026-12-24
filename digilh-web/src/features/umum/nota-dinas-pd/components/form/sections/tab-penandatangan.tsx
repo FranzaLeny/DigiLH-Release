@@ -16,7 +16,13 @@ type TabPenandatanganProps = {
 
 export const TabPenandatangan = ({ control, setValue }: TabPenandatanganProps) => {
 	const handlePegawaiTtdChange = (pegawai?: PegawaiListItem | null) => {
-		if (!pegawai) return;
+		if (!pegawai?.id) {
+			setValue('namaTtd', '', { shouldValidate: true, shouldDirty: true });
+			setValue('nipTtd', null, { shouldValidate: true, shouldDirty: true });
+			setValue('pangkatTtd', null, { shouldValidate: true, shouldDirty: true });
+			setValue('jabatanTtd', '', { shouldValidate: true, shouldDirty: true });
+			return;
+		}
 		setValue('namaTtd', pegawai.nama, { shouldValidate: true, shouldDirty: true });
 		setValue('nipTtd', pegawai.nip || null, { shouldValidate: true, shouldDirty: true });
 		setValue('pangkatTtd', pegawai.kodePangkatGolongan || null, {

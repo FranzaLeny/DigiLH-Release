@@ -19,7 +19,7 @@ import {
 } from 'zod/mini';
 
 import { WC_KODE, WC_SKPD } from '@/shared/constants/surat';
-import { zStatusEnum, zTahunEnum } from '@/shared/utils/validation/enum';
+import { zTahunEnum } from '@/shared/utils/validation/enum';
 import { messages } from '@/shared/utils/validation/messages';
 import { KATEGORI_PENOMORAN_VALUES } from './constants';
 
@@ -103,9 +103,9 @@ const JenisNaskahFields = {
 
 export const JenisNaskahCreateSchema = object(JenisNaskahFields);
 
-export const JenisNaskahUpdateSchema = partial(
-	object({ ...JenisNaskahFields, status: zStatusEnum() })
-).check(refine((data) => Object.keys(data).length > 0, 'Data tidak boleh kosong'));
+export const JenisNaskahUpdateSchema = partial(object(JenisNaskahFields)).check(
+	refine((data) => Object.keys(data).length > 0, 'Data tidak boleh kosong')
+);
 
 export const PenomoranCopySchema = object({
 	tahunSumber: zTahunEnum(),

@@ -5,6 +5,7 @@ import { type Control, type UseFormSetValue, useWatch } from 'react-hook-form';
 
 import { FormPermohonanField } from '@/features/layanan/lab-permohonan/components/common/field-permohonan';
 import type { LabPermohonanListItem } from '@/features/layanan/lab-permohonan/types';
+import { useSessionContext } from '@/features/sistem/auth/providers/session-provider';
 import { FormKlasifikasiField } from '@/features/umum/klasifikasi-surat/components/common/field-klasifikasi';
 import type { SuratKlasifikasiListItem } from '@/features/umum/klasifikasi-surat/types';
 import { FormKopSuratField } from '@/features/umum/kop-surat/components/common/field-kop-surat';
@@ -14,18 +15,10 @@ import type { PegawaiListItem } from '@/features/umum/pegawai/types';
 import { FormPenomoranField } from '@/features/umum/penomoran/components/common/field-penomoran';
 import type { PenomoranListItem } from '@/features/umum/penomoran/types';
 import { FormDateField } from '@/shared/components/field/date';
+import { ReadonlyField } from '@/shared/components/field/readonly';
 import { FormTextField } from '@/shared/components/field/text';
 import { TabsContent } from '@/shared/components/ui/tabs';
 import { STATUS } from '@/shared/constants/status';
-import {
-	WC_BULAN,
-	WC_KLASIFIKASI,
-	WC_KODE,
-	WC_NO,
-	WC_SIFAT,
-	WC_SKPD,
-	WC_TAHUN
-} from '@/shared/constants/surat';
 import { resolveNomorSuratPreview } from '@/shared/utils/format';
 import type { InputCreateSchema } from '../../../schema';
 import type { LabPengujianDetailData } from '../../../types';
@@ -43,6 +36,7 @@ export const TabPenomoranPenandatangan = ({
 	disabled = false,
 	defaultValues
 }: TabPenomoranPenandatanganProps) => {
+	const { pegawai } = useSessionContext();
 	const { formatPangkat } = usePangkatGolongan();
 	const [penomoran, setPenomoran] = useState<PenomoranListItem | null>(
 		(defaultValues?.penomoran as PenomoranListItem | undefined) ?? null
@@ -67,7 +61,7 @@ export const TabPenomoranPenandatangan = ({
 				kode: penomoran?.kode?.trim() || defaultValues?.penomoran?.kode?.trim(),
 				kodeSkpd: penomoran?.kodeSkpd?.trim() || defaultValues?.penomoran?.kodeSkpd?.trim(),
 				noUrut: defaultValues?.nomorUrut,
-				noPlaceholder: WC_NO
+				noPlaceholder: '000'
 			}),
 		[
 			nomorTemplate,
@@ -195,15 +189,7 @@ export const TabPenomoranPenandatangan = ({
 				placeholder='Pilih Klasifikasi Surat LHU...'
 			/>
 
-			<FormTextField
-				className='min-w-full'
-				control={control}
-				description={`Preview: ${previewNomor || '-'} (Wildcard: ${WC_SIFAT}, ${WC_KLASIFIKASI}, ${WC_KODE}, ${WC_SKPD}, ${WC_NO}, ${WC_BULAN}, ${WC_TAHUN})`}
-				disabled={disabled}
-				fieldName='nomorTemplate'
-				label='Template Format Nomor LHU (Opsional)'
-				placeholder={`R/${WC_KLASIFIKASI}/${WC_SKPD}/${WC_NO}/${WC_BULAN}/${WC_TAHUN}`}
-			/>
+			<ReadonlyField className='min-w-full' label='Preview Nomor LHU' value={previewNomor || '-'} />
 
 			<FormKopSuratField
 				className='min-w-full'
@@ -211,6 +197,11 @@ export const TabPenomoranPenandatangan = ({
 				disabled={disabled}
 				fieldName='kopSuratId'
 				label='Kop Surat Instansi / Laboratorium'
+				params={{
+					skpdId:
+						penomoran?.skpdId || defaultValues?.penomoran?.skpd?.id || pegawai?.skpdId || undefined,
+					status: STATUS.ACTIVE
+				}}
 				required
 				useDefault
 			/>

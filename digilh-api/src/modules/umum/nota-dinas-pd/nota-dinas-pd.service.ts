@@ -4,7 +4,10 @@ import type { SessionUser } from '@core/middlewares/auth';
 import { getCurrentYear } from '@core/utils/date';
 import { forbidden, resolveOrThrow, validateOrThrow } from '@core/utils/error';
 import { findPegawaiById } from '@modules/umum/pegawai/pegawai.repository';
-import { findPerjalananDinasById } from '@modules/umum/perjalanan-dinas/perjalanan-dinas.repository';
+import {
+	findPerjalananDinasById,
+	updatePerjalananDinas
+} from '@modules/umum/perjalanan-dinas/perjalanan-dinas.repository';
 import { formatPangkat } from '@modules/umum/perjalanan-dinas/perjalanan-dinas-laporan.service';
 import { findSkpdById } from '@modules/umum/skpd/skpd.repository';
 
@@ -26,6 +29,7 @@ import {
 	findManyNotaDinasPd,
 	findNotaDinasPdById,
 	findNotaDinasPdByIdForUpdate,
+	findPelaksanaByNotaDinasPdId,
 	findRkaSubGiatSummaryByAktifId,
 	insertManyNotaDinasPdPelaksana,
 	insertNotaDinasPd,
@@ -33,6 +37,7 @@ import {
 } from './nota-dinas-pd.repository';
 import { filterDasarNotaDinas, generateNotaDinasWithGemini } from './nota-dinas-pd-ai.service';
 import {
+	checkNotaDinasOverlap,
 	resolveAllowedPenomoranSkpdIds,
 	validatePenomoranNotaDinas
 } from './nota-dinas-pd-register.service';
@@ -171,6 +176,15 @@ export const createNotaDinasPd = async (data: NotaDinasPdInput, userId: string) 
 			client: tx
 		});
 
+		const pegawaiIds = pelaksana.map((p) => p.pegawaiId).filter((pid): pid is string => !!pid);
+		await checkNotaDinasOverlap({
+			pegawaiIds,
+			tanggalBerangkat: data.tanggalBerangkat,
+			tanggalPulang: data.tanggalPulang,
+			excludePerjalananDinasId: data.perjalananDinasId,
+			client: tx
+		});
+
 		const insertData: NotaDinasPdInsert = {
 			...rest,
 			tanggal,
@@ -187,6 +201,14 @@ export const createNotaDinasPd = async (data: NotaDinasPdInput, userId: string) 
 
 		const created = await insertNotaDinasPd({ data: insertData, client: tx });
 		await persistPelaksana({ notaDinasPdId: created.id, pelaksana, client: tx });
+
+		if (data.perjalananDinasId) {
+			await updatePerjalananDinas({
+				id: data.perjalananDinasId,
+				data: { notaDinasPdId: created.id, updatedBy: userId },
+				client: tx
+			});
+		}
 
 		return resolveOrThrow(() => findNotaDinasPdById({ id: created.id, client: tx }), {
 			id: created.id,
@@ -232,6 +254,20 @@ export const modifyNotaDinasPd = async (
 				client: tx
 			});
 		}
+
+		const nextTanggalBerangkat = rest.tanggalBerangkat ?? existing.tanggalBerangkat;
+		const nextTanggalPulang = rest.tanggalPulang ?? existing.tanggalPulang;
+		const targetPelaksana =
+			pelaksana ?? (await findPelaksanaByNotaDinasPdId({ notaDinasPdId: id, client: tx }));
+		const pegawaiIds = targetPelaksana.map((p) => p.pegawaiId).filter((pid): pid is string => !!pid);
+		await checkNotaDinasOverlap({
+			pegawaiIds,
+			tanggalBerangkat: nextTanggalBerangkat,
+			tanggalPulang: nextTanggalPulang,
+			excludeNotaDinasId: id,
+			excludePerjalananDinasId: rest.perjalananDinasId ?? existing.perjalananDinasId,
+			client: tx
+		});
 
 		const nextMaksudPd = rest.maksudPd ?? existing.maksudPd;
 		const nextTempatTujuan = rest.tempatTujuan ?? existing.tempatTujuan;
@@ -397,6 +433,7 @@ export const generateNotaDinasDariPd = async (
 	});
 
 	return {
+		perjalananDinasId: pd.id,
 		skpdId: pd.skpdId,
 		namaSkpd: targetSkpd.nama,
 		klasifikasiId: pd.klasifikasiId,

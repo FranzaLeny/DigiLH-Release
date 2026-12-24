@@ -4,6 +4,8 @@ import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
+import { QUERY_KEYS as PENOMORAN_QUERY_KEYS } from '@/features/umum/penomoran/constants';
+import { QUERY_KEYS as SURAT_KELUAR_QUERY_KEYS } from '@/features/umum/surat-keluar/constants';
 import { DateField } from '@/shared/components/field/date';
 import { LoadingOverlay } from '@/shared/components/ui/loading';
 import { Button } from '@/shared/components/ui/shadcn/button';
@@ -70,13 +72,9 @@ export const ConfirmForm = ({
 	const [tanggal, setTanggal] = useState<string>(data.tanggal ?? '');
 	const config = actionConfigs[action];
 
-	const handleClose = (redirectTo?: string) => {
-		if (redirectTo) {
-			router.push(redirectTo as never);
-			return;
-		}
+	const handleClose = () => {
 		if (onClose) return onClose();
-		router.push(PATHNAME);
+		router.back();
 	};
 
 	const handleConfirm = () =>
@@ -90,19 +88,28 @@ export const ConfirmForm = ({
 						return;
 					}
 					await registerNotaDinasPdApi(data.id, { tanggal: tanggal.trim() });
-					await invalidateQueries(QUERY_KEYS.all, { removeQuery: data.id });
 					toast.success('Berhasil', { description: config.successMessage });
-					handleClose(`${PATHNAME}/${data.id}/view`);
+					handleClose();
+					void Promise.all([
+						invalidateQueries(QUERY_KEYS.all),
+						invalidateQueries(SURAT_KELUAR_QUERY_KEYS.all),
+						invalidateQueries(PENOMORAN_QUERY_KEYS.all)
+					]);
 				} else if (action === 'revoke-register-number') {
 					await revokeNotaDinasPdApi(data.id);
-					await invalidateQueries(QUERY_KEYS.all, { removeQuery: data.id });
 					toast.success('Berhasil', { description: config.successMessage });
-					handleClose(`${PATHNAME}/${data.id}/view`);
+					handleClose();
+					void Promise.all([
+						invalidateQueries(QUERY_KEYS.all),
+						invalidateQueries(SURAT_KELUAR_QUERY_KEYS.all),
+						invalidateQueries(PENOMORAN_QUERY_KEYS.all)
+					]);
 				} else {
 					await deleteNotaDinasPdApi(data.id);
-					await invalidateQueries(QUERY_KEYS.all, { removeQuery: data.id });
 					toast.success('Berhasil', { description: config.successMessage });
-					handleClose(PATHNAME);
+					if (onClose) onClose();
+					else router.push(PATHNAME);
+					void invalidateQueries(QUERY_KEYS.all, { removeQuery: data.id });
 				}
 			} catch (e) {
 				const { description } = getResponseError(e);

@@ -4,6 +4,7 @@ import { zValidator } from '@core/middlewares/zod-validator';
 
 import {
 	createPerjalananDinas,
+	generatePerjalananDinasDariNotaDinas,
 	getManyPelaksana,
 	getPerjalananDinasById,
 	getPerjalananDinasCount,
@@ -16,6 +17,7 @@ import {
 import {
 	PerjalananDinasCountSchema,
 	PerjalananDinasCreateSchema,
+	PerjalananDinasFromNotaDinasSchema,
 	PerjalananDinasLaporanBodySchema,
 	PerjalananDinasOverlapSchema,
 	PerjalananDinasPaginationSchema,
@@ -168,6 +170,20 @@ export const getPerjalananDinasRegisterBookHandler = factory.createHandlers(
 	async (c) => {
 		const query = c.req.valid('query');
 		const result = await getPerjalananDinasRegister(query);
+		return c.json(result);
+	}
+);
+
+export const generatePerjalananDinasFromNotaDinasHandler = factory.createHandlers(
+	authMiddleware({ perjalanan_dinas: ['create'] }),
+	zValidator(
+		'json',
+		PerjalananDinasFromNotaDinasSchema,
+		'Mengisi Draf Perjalanan Dinas dari Nota Dinas'
+	),
+	async (c) => {
+		const body = c.req.valid('json');
+		const result = await generatePerjalananDinasDariNotaDinas(body);
 		return c.json(result);
 	}
 );

@@ -9,6 +9,7 @@ import {
 	type PerjalananDinasAction
 } from './constants';
 import type {
+	GeneratePerjalananDinasDariNotaDinasInput,
 	GetOnePerjalananDinasParams,
 	GetPerjalananDinasParams,
 	GetPerjalananDinasRekapParams,
@@ -17,6 +18,7 @@ import type {
 	PelaksanaAktif,
 	PerjalananDinas,
 	PerjalananDinasCreateInput,
+	PerjalananDinasDraftSuggestion,
 	PerjalananDinasLaporan,
 	PerjalananDinasListItem,
 	PerjalananDinasRegisterEntry,
@@ -59,6 +61,12 @@ export const getLaporanPerjalananDinas = async (
 	signal?: AbortSignal
 ) => {
 	return await apiPost<PerjalananDinasLaporan>(`${API_PATH}/${id}/laporan`, params, { signal });
+};
+
+export const generatePerjalananDinasDariNotaDinas = async (
+	data: GeneratePerjalananDinasDariNotaDinasInput
+) => {
+	return await apiPost<PerjalananDinasDraftSuggestion>(`${API_PATH}/from-nota-dinas`, data);
 };
 
 export const createPerjalananDinas = async (data: PerjalananDinasCreateInput) => {

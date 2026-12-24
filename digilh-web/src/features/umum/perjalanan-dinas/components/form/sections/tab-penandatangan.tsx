@@ -28,7 +28,7 @@ export const TabPenandatangan = ({ control, setValue }: TabPenandatanganProps) =
 	const spdJabatanTtd = useWatch({ control, name: 'spdJabatanTtd' });
 
 	const handlePegawaiTtdChange = (pegawai?: PegawaiListItem | null) => {
-		if (pegawai) {
+		if (pegawai?.id) {
 			setValue('namaTtd', pegawai.nama, { shouldValidate: true, shouldDirty: true });
 			setValue('nipTtd', pegawai.nip || null, { shouldValidate: true, shouldDirty: true });
 			setValue('pangkatTtd', pegawai.kodePangkatGolongan || null, {
@@ -49,10 +49,15 @@ export const TabPenandatangan = ({ control, setValue }: TabPenandatanganProps) =
 					shouldValidate: true,
 					shouldDirty: true
 				});
+		} else {
+			setValue('namaTtd', '', { shouldValidate: true, shouldDirty: true });
+			setValue('nipTtd', null, { shouldValidate: true, shouldDirty: true });
+			setValue('pangkatTtd', null, { shouldValidate: true, shouldDirty: true });
+			setValue('jabatanTtd', '', { shouldValidate: true, shouldDirty: true });
 		}
 	};
 	const handlePegawaiTtdSpdChange = (pegawai?: PegawaiListItem | null) => {
-		if (pegawai) {
+		if (pegawai?.id) {
 			setValue('spdNamaTtd', pegawai.nama, { shouldValidate: true, shouldDirty: true });
 			setValue('spdNipTtd', pegawai.nip || null, { shouldValidate: true, shouldDirty: true });
 			setValue('spdJabatanTtd', pegawai.jabatan || '', { shouldValidate: true, shouldDirty: true });
@@ -60,6 +65,11 @@ export const TabPenandatangan = ({ control, setValue }: TabPenandatanganProps) =
 				shouldValidate: true,
 				shouldDirty: true
 			});
+		} else {
+			setValue('spdNamaTtd', '', { shouldValidate: true, shouldDirty: true });
+			setValue('spdNipTtd', null, { shouldValidate: true, shouldDirty: true });
+			setValue('spdJabatanTtd', '', { shouldValidate: true, shouldDirty: true });
+			setValue('spdPangkatTtd', null, { shouldValidate: true, shouldDirty: true });
 		}
 	};
 

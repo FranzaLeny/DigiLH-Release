@@ -3,12 +3,12 @@ import { AppError } from '@core/utils/error';
 export const DEFAULT_GEMINI_MODELS = [
 	'gemini-helium',
 	'gemini-4-hydrogen',
+	'gemini-3.8-flash',
 	'gemini-3.6-flash',
-	'gemini-2.5-flash',
 	'gemini-3.5-flash-lite',
-	'gemini-1.5-flash',
 	'gemini-3.1-flash-lite',
-	'gemini-3-flash-preview'
+	'gemini-3-flash',
+	'gemini-2.5-flash-lite'
 ];
 
 export interface CallGeminiGenerateContentParams {
@@ -54,8 +54,13 @@ export const callGeminiGenerateContent = async ({
 		const res = await fetch(url, {
 			method: 'POST',
 			headers: { 'Content-Type': 'application/json' },
-			body: JSON.stringify(payload)
-		}).catch(() => null);
+			body: JSON.stringify(payload),
+			signal: AbortSignal.timeout(10000)
+		}).catch(() => {
+			console.info({ model });
+
+			return null;
+		});
 		if (res?.ok && process.env.NODE_ENV !== 'test') {
 			console.info('Gemini model selected:', model);
 			return res;

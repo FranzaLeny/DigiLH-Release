@@ -1,6 +1,7 @@
 import { iso } from 'zod';
 import {
 	_default,
+	enum as _enum,
 	array,
 	coerce,
 	extend,
@@ -21,14 +22,20 @@ import {
 	uuidv7
 } from 'zod/mini';
 
+import { KATEGORI_SURAT_KELUAR } from '@core/constants/surat';
 import { getCurrentYear } from '@core/utils/date';
 import { OffsetSchema, statusSchema } from '@/core/validators/zod';
 
 export const SuratKeluarParamSchema = strictObject({ id: uuidv7() });
 
+const kategoriSuratKeluarSchema = _enum(KATEGORI_SURAT_KELUAR);
+
 const SuratKeluarQuerySchema = strictObject({
 	skpdId: optional(union([uuidv7(), array(uuidv7()).check(minLength(2))])),
 	penomoranId: optional(union([uuidv7(), array(uuidv7()).check(minLength(2))])),
+	kategori: optional(
+		union([kategoriSuratKeluarSchema, array(kategoriSuratKeluarSchema).check(minLength(2))])
+	),
 	status: optional(
 		union([
 			coerce.number().check(statusSchema),
@@ -44,6 +51,7 @@ export const SuratKeluarCountSchema = pick(PaginationSchema, {
 	search: true,
 	skpdId: true,
 	penomoranId: true,
+	kategori: true,
 	status: true,
 	tahun: true
 });
@@ -51,13 +59,15 @@ export const SuratKeluarCountSchema = pick(PaginationSchema, {
 export const SuratKeluarAgendaQuerySchema = strictObject({
 	skpdId: uuidv7(),
 	tahun: _default(coerce.number().check(int32(), positive()), getCurrentYear),
-	penomoranId: optional(union([uuidv7(), array(uuidv7()).check(minLength(1))]))
+	penomoranId: optional(union([uuidv7(), array(uuidv7()).check(minLength(1))])),
+	kategori: optional(kategoriSuratKeluarSchema)
 });
 
 const SuratKeluarFields = {
 	skpdId: uuidv7(),
 	penomoranId: uuidv7(),
 	klasifikasiId: uuidv7(),
+	kategori: kategoriSuratKeluarSchema,
 	namaSkpd: string().check(trim(), minLength(1), maxLength(255)),
 	tanggal: iso.date(),
 	noTemplate: nullish(string().check(trim(), minLength(1), maxLength(127))),
@@ -72,6 +82,7 @@ const SuratKeluarFields = {
 
 export const SuratKeluarCreateSchema = strictObject({
 	...SuratKeluarFields,
+	kategori: _default(SuratKeluarFields.kategori, 'SURAT-KELUAR'),
 	noTemplate: _default(SuratKeluarFields.noTemplate, null),
 	tahun: _default(SuratKeluarFields.tahun, getCurrentYear),
 	keterangan: _default(SuratKeluarFields.keterangan, null)

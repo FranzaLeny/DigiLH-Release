@@ -29,7 +29,7 @@ export const PerjalananDinasViewPage = ({ isModal: _isModal }: { isModal?: boole
 
 	return (
 		<PreviewContainer
-			canDraft={actions.has('cancel')}
+			canCancel={actions.has('cancel')}
 			canEdit={actions.has('edit')}
 			canPending={actions.has('pending')}
 			data={data}

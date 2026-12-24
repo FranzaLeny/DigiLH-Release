@@ -8,6 +8,7 @@ import {
 	getSkpdCount,
 	getSkpdDefault,
 	getSkpdList,
+	getSkpdPrerequisites,
 	modifySkpd,
 	removeSkpd
 } from './skpd.service';
@@ -17,6 +18,7 @@ import {
 	SkpdCreateSchema,
 	SkpdFindOneQuerySchema,
 	SkpdParamSchema,
+	SkpdPrerequisitesQuerySchema,
 	SkpdUpdateSchema
 } from './skpd.validator';
 
@@ -45,6 +47,18 @@ export const getSkpdDefaultHandler = factory.createHandlers(
 	async (c) => {
 		const result = await getSkpdDefault();
 		return c.json(result || null);
+	}
+);
+
+export const getSkpdPrerequisitesHandler = factory.createHandlers(
+	authMiddleware({ skpd: ['get'] }),
+	zValidator('param', SkpdParamSchema, 'Mendapatkan prasyarat SKPD'),
+	zValidator('query', SkpdPrerequisitesQuerySchema, 'Mendapatkan prasyarat SKPD'),
+	async (c) => {
+		const { id } = c.req.valid('param');
+		const { tahun } = c.req.valid('query');
+		const result = await getSkpdPrerequisites(id, tahun);
+		return c.json(result);
 	}
 );
 

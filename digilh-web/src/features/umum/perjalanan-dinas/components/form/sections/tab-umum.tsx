@@ -9,6 +9,7 @@ import {
 	useWatch
 } from 'react-hook-form';
 
+import { AlertSkpdPrerequisites } from '@/features/umum/skpd/components/common/alert-skpd-prerequisites';
 import { FormSkpdField } from '@/features/umum/skpd/components/common/field-skpd';
 import { FormBooleanField } from '@/shared/components/field/boolean';
 import { DateRangeField } from '@/shared/components/field/date-range';
@@ -38,6 +39,9 @@ const getValueDate = (value?: string | null) => {
 export const TabUmum = ({ control, setValue }: TabUmumProps) => {
 	const { defaultValues, errors } = useFormState({ control });
 	const jumlahHari = useWatch({ control, name: 'jumlahHari' });
+	const skpdId = useWatch({ control, name: 'skpdId' });
+	const tahun = useWatch({ control, name: 'tahun' });
+	const withSpd = useWatch({ control, name: 'withSpd' });
 
 	const [isModalDasarOpen, setIsModalDasarOpen] = useState(false);
 	const [editDasarIndex, setEditDasarIndex] = useState<number | null>(null);
@@ -153,6 +157,16 @@ export const TabUmum = ({ control, setValue }: TabUmumProps) => {
 					label='SKPD'
 					params={{ status: STATUS.ACTIVE, isSubUnit: 0 }}
 					required
+				/>
+				<AlertSkpdPrerequisites
+					className='min-w-full!'
+					requireKopSurat
+					requirePegawai
+					requirePenomoranSpd={!!withSpd}
+					requirePenomoranSt
+					requireSubKegiatan={!!withSpd}
+					skpdId={skpdId}
+					tahun={tahun}
 				/>
 
 				<FormTextField

@@ -20,3 +20,5 @@ export const KATEGORI_SURAT = [
 	'SURAT-KEPUTUSAN',
 	'LHU'
 ] as const;
+
+export const KATEGORI_SURAT_KELUAR = ['SURAT-KELUAR', 'SURAT-KEPUTUSAN', 'LHU'] as const;

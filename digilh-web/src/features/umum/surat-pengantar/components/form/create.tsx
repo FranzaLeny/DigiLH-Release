@@ -12,6 +12,7 @@ import { usePangkatGolongan } from '@/features/umum/pangkat-golongan/hooks';
 import { FormPegawaiField } from '@/features/umum/pegawai/components/common/field-pegawai';
 import { FormPenomoranField } from '@/features/umum/penomoran/components/common/field-penomoran';
 import type { PenomoranListItem } from '@/features/umum/penomoran/types';
+import { AlertSkpdPrerequisites } from '@/features/umum/skpd/components/common/alert-skpd-prerequisites';
 import { FormSkpdField } from '@/features/umum/skpd/components/common/field-skpd';
 import { QUERY_KEYS as SURAT_KELUAR_QUERY_KEYS } from '@/features/umum/surat-keluar/constants';
 import { FormDateField } from '@/shared/components/field/date';
@@ -23,15 +24,6 @@ import { FormTextareaField } from '@/shared/components/field/textarea';
 import { LoadingOverlay } from '@/shared/components/ui/loading';
 import { Button } from '@/shared/components/ui/shadcn/button';
 import { STATUS } from '@/shared/constants/status';
-import {
-	WC_BULAN,
-	WC_KLASIFIKASI,
-	WC_KODE,
-	WC_NO,
-	WC_SIFAT,
-	WC_SKPD,
-	WC_TAHUN
-} from '@/shared/constants/surat';
 import { useReactQuery } from '@/shared/hooks/use-react-query';
 import { getFieldErrors } from '@/shared/lib/api-client';
 import { resetFormEmpty } from '@/shared/utils/form';
@@ -100,7 +92,7 @@ export const CreateForm = ({ onClose, defaultValues }: CreateFormProps) => {
 				klasifikasiKode: selectedKlasifikasi?.kode,
 				kode: selectedPenomoran?.kode,
 				kodeSkpd: selectedPenomoran?.kodeSkpd,
-				noPlaceholder: WC_NO
+				noPlaceholder: '000'
 			}),
 		[
 			watchedNoTemplate,
@@ -193,6 +185,13 @@ export const CreateForm = ({ onClose, defaultValues }: CreateFormProps) => {
 					params={{ status: STATUS.ACTIVE }}
 					required
 				/>
+				<AlertSkpdPrerequisites
+					className='min-w-full!'
+					requireKopSurat
+					requirePenomoranSk
+					skpdId={watchedSkpdId}
+					tahun={tahun ? Number(tahun) : undefined}
+				/>
 
 				{isStep1Valid && (
 					<>
@@ -243,16 +242,10 @@ export const CreateForm = ({ onClose, defaultValues }: CreateFormProps) => {
 
 				{isStep2Valid && (
 					<>
-						<FormTextField
+						<ReadonlyField
 							className='@lg:min-w-3xs'
-							control={control}
-							description={`Preview: ${previewNomor || '-'} (Wildcard: ${WC_SIFAT}, ${WC_KLASIFIKASI}, ${WC_KODE}, ${WC_SKPD}, ${WC_NO}, ${WC_BULAN}, ${WC_TAHUN})`}
-							fieldName='noTemplate'
-							label='Nomor Template (Opsional)'
-							placeholder={
-								selectedPenomoran?.template ||
-								`${WC_SIFAT}/${WC_KLASIFIKASI}/${WC_SKPD}/${WC_NO}/${WC_BULAN}/${WC_TAHUN}`
-							}
+							label='Preview Nomor Surat'
+							value={previewNomor || '-'}
 						/>
 						<ReadonlyField className='@lg:min-w-3xs' label='Nama SKPD' value={watch('namaSkpd')} />
 						<FormTextField
@@ -305,7 +298,7 @@ export const CreateForm = ({ onClose, defaultValues }: CreateFormProps) => {
 							fieldName='pegawaiTtdId'
 							label='Penandatangan'
 							onValueChange={(pg) => {
-								if (pg && !Array.isArray(pg)) {
+								if (pg && !Array.isArray(pg) && pg.id) {
 									setValue('namaTtd', pg.nama, { shouldDirty: true, shouldValidate: true });
 									setValue('jabatanTtd', pg.jabatan ?? null, { shouldDirty: true });
 									setValue(
@@ -314,6 +307,11 @@ export const CreateForm = ({ onClose, defaultValues }: CreateFormProps) => {
 										{ shouldDirty: true }
 									);
 									setValue('nipTtd', pg.nip ?? null, { shouldDirty: true });
+								} else {
+									setValue('namaTtd', '', { shouldDirty: true, shouldValidate: true });
+									setValue('jabatanTtd', null, { shouldDirty: true, shouldValidate: true });
+									setValue('pangkatTtd', null, { shouldDirty: true, shouldValidate: true });
+									setValue('nipTtd', null, { shouldDirty: true, shouldValidate: true });
 								}
 							}}
 							params={{ status: STATUS.ACTIVE, isTtd: 1 }}

@@ -125,6 +125,7 @@ export const findManyPerjalananDinas = async (params: FindManyPerjalananDinasPar
 	return client
 		.select({
 			id: perjalananDinas.id,
+			notaDinasPdId: perjalananDinas.notaDinasPdId,
 			status: perjalananDinas.status,
 			withSpd: perjalananDinas.withSpd,
 			tanggal: perjalananDinas.tanggal,
@@ -375,6 +376,7 @@ export const insertPerjalananDinas = async (params: InsertPerjalananDinasParams)
 		.values(data)
 		.returning({
 			id: perjalananDinas.id,
+			notaDinasPdId: perjalananDinas.notaDinasPdId,
 			status: perjalananDinas.status,
 			withSpd: perjalananDinas.withSpd,
 			tanggal: perjalananDinas.tanggal,
@@ -536,6 +538,7 @@ export const deletePerjalananDinas = async (params: DeletePerjalananDinasParams)
 		.where(whereClause)
 		.returning({
 			id: perjalananDinas.id,
+			notaDinasPdId: perjalananDinas.notaDinasPdId,
 			status: perjalananDinas.status,
 			withSpd: perjalananDinas.withSpd,
 			tanggal: perjalananDinas.tanggal,

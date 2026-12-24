@@ -1,8 +1,10 @@
 import { STATUS } from '@core/constants/status';
+import { KATEGORI_SURAT_KELUAR } from '@core/constants/surat';
 import db, { type DbTransaction } from '@core/lib/db';
-import { resolveOrThrow, unprocessableEntity } from '@core/utils/error';
+import { AppError, resolveOrThrow, unprocessableEntity } from '@core/utils/error';
 import {
 	decrementPenomoranNomorUrut,
+	findPenomoranById,
 	findPenomoranByIdForUpdate,
 	incrementPenomoranNomorUrut
 } from '@modules/umum/penomoran/penomoran.repository';
@@ -97,10 +99,42 @@ export const getSuratKeluarById = async (id: string) => {
 	return resolveOrThrow(() => findSuratKeluarById({ id }), { id, dataName: 'Surat Keluar' });
 };
 
+const validatePenomoranSuratKeluar = (params: {
+	penomoranKategori: string;
+	suratKeluarKategori: string;
+}) => {
+	const { penomoranKategori, suratKeluarKategori } = params;
+	if (!(KATEGORI_SURAT_KELUAR as readonly string[]).includes(penomoranKategori)) {
+		throw new AppError({
+			errorCode: 'INVALID_PENOMORAN_KATEGORI',
+			message:
+				'Penomoran Surat Keluar hanya dapat menggunakan penomoran berkategori Surat Keluar, Surat Keputusan, atau LHU.',
+			statusCode: 422
+		});
+	}
+	if (penomoranKategori !== suratKeluarKategori) {
+		throw new AppError({
+			errorCode: 'INVALID_PENOMORAN_KATEGORI',
+			message: 'Kategori penomoran tidak sesuai dengan kategori Surat Keluar yang dipilih.',
+			statusCode: 422
+		});
+	}
+};
+
 export const createSuratKeluar = async (data: SuratKeluarInput, userId: string) => {
+	const penomoranRow = await resolveOrThrow(() => findPenomoranById({ id: data.penomoranId }), {
+		id: data.penomoranId,
+		dataName: 'Penomoran Surat Keluar'
+	});
+	validatePenomoranSuratKeluar({
+		penomoranKategori: penomoranRow.kategori,
+		suratKeluarKategori: data.kategori ?? 'SURAT-KELUAR'
+	});
+
 	const tahun = parseInt(data.tanggal.split('-')[0], 10);
 	const insertData: SuratKeluarInsert = {
 		...data,
+		kategori: data.kategori ?? 'SURAT-KELUAR',
 		tahun,
 		status: STATUS.DRAFT,
 		createdBy: userId,
@@ -114,13 +148,27 @@ export const modifySuratKeluar = async (
 	data: SuratKeluarUpdateInput,
 	userId: string
 ) => {
+	const isStatusUpdate =
+		Object.keys(data).length > 0 && Object.keys(data).every((key) => key === 'status');
+
+	if (!isStatusUpdate && (data.penomoranId !== undefined || data.kategori !== undefined)) {
+		const existing = await throwSuratKeluarGuardError({ id, verb: 'ubah', pastVerb: 'diubah' });
+		const targetPenomoranId = data.penomoranId ?? existing.penomoranId;
+		const targetKategori = data.kategori ?? existing.kategori;
+		const penomoranRow = await resolveOrThrow(() => findPenomoranById({ id: targetPenomoranId }), {
+			id: targetPenomoranId,
+			dataName: 'Penomoran Surat Keluar'
+		});
+		validatePenomoranSuratKeluar({
+			penomoranKategori: penomoranRow.kategori,
+			suratKeluarKategori: targetKategori
+		});
+	}
+
 	const updateData: Partial<SuratKeluarInsert> = { ...data, updatedBy: userId };
 	if (data.tanggal) {
 		updateData.tahun = parseInt(data.tanggal.split('-')[0], 10);
 	}
-
-	const isStatusUpdate =
-		Object.keys(data).length > 0 && Object.keys(data).every((key) => key === 'status');
 
 	const result = await updateSuratKeluar({
 		id,
@@ -155,6 +203,11 @@ export const assignSuratKeluarRegisterNumber = async (id: string, userId: string
 			() => findPenomoranByIdForUpdate({ id: current.penomoranId, client: tx }),
 			{ id: current.penomoranId, dataName: 'Penomoran Surat Keluar' }
 		);
+
+		validatePenomoranSuratKeluar({
+			penomoranKategori: penomoran.kategori,
+			suratKeluarKategori: current.kategori
+		});
 
 		const registerDate = current.tanggal;
 

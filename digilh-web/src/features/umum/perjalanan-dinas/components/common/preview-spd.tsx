@@ -38,8 +38,7 @@ export const PreviewSpd = (props: PreviewSpdProps) => {
 		spdJabatanTtd,
 		spdTempatTtd,
 		spdTanggal,
-		spdKopSurat,
-		spdNoUrut
+		spdKopSurat
 	} = data;
 
 	const effectiveKopSurat = spdKopSurat || defaultKopSurat;
@@ -86,9 +85,8 @@ export const PreviewSpd = (props: PreviewSpdProps) => {
 									klasifikasiKode: data.spdKlasifikasi?.kode || data.klasifikasi?.kode,
 									kode: data.spdPenomoran?.kode || data.penomoran?.kode,
 									kodeSkpd: data.spdPenomoran?.kodeSkpd || data.penomoran?.kodeSkpd,
-									noUrut: spdNoUrut,
-									noPlaceholder: '... ...'
-								}) || (spdNoUrut ? String(spdNoUrut) : '... ...')}
+									noPlaceholder: '.... .....'
+								}) || '.... .....'}
 							</td>
 						</tr>
 					</tbody>

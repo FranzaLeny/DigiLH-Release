@@ -19,6 +19,7 @@ import { UUID_GENERATOR } from '@core/constants/uuid';
 import { user } from '@modules/sistem/auth/auth.schema';
 import { suratKlasifikasi } from '@modules/umum/klasifikasi-surat/klasifikasi-surat.schema';
 import { kopSurat } from '@modules/umum/kop-surat/kop-surat.schema';
+import { notaDinasPd } from '@modules/umum/nota-dinas-pd/nota-dinas-pd.schema';
 import { pangkatGolongan } from '@modules/umum/pangkat-golongan/pangkat-golongan.schema';
 import { jenisPegawaiEnum, pegawai } from '@modules/umum/pegawai/pegawai.schema';
 import { penomoran } from '@modules/umum/penomoran/penomoran.schema';
@@ -81,6 +82,7 @@ export const perjalananDinas = pgTable(
 		spdNoUrut: integer('spd_no_urut').default(0),
 		spdPenomoranId: uuid('spd_penomoran_id'),
 		spdStatus: smallint('spd_status').default(STATUS.DRAFT),
+		notaDinasPdId: uuid('nota_dinas_pd_id'),
 
 		createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
 		updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().$onUpdate(now).notNull(),
@@ -88,6 +90,14 @@ export const perjalananDinas = pgTable(
 		updatedBy: uuid('updated_by').notNull()
 	},
 	(table) => [
+		uniqueIndex('uq_umum_pd_nota_dinas_pd_id').on(table.notaDinasPdId),
+		foreignKey({
+			name: 'fk_umum_surat_perjalanan_dinas_nota_dinas_pd_id',
+			columns: [table.notaDinasPdId],
+			foreignColumns: [notaDinasPd.id]
+		})
+			.onDelete('set null')
+			.onUpdate('cascade'),
 		foreignKey({
 			name: 'fk_umum_surat_perjalanan_dinas_kop_surat_id',
 			columns: [table.kopSuratId],

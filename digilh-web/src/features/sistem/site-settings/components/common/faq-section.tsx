@@ -21,7 +21,11 @@ const populateData = (data: { items: FaqRow[] }): FaqItem[] | null => {
 	if (!data?.items?.length) {
 		return null;
 	}
-	return data.items?.map((item) => ({ question: item.pertanyaan, answer: item.jawaban }));
+	return data.items?.map((item) => ({
+		question: item.pertanyaan,
+		answer: item.jawaban,
+		id: item.id
+	}));
 };
 
 export const FaqSection = async ({

@@ -7,6 +7,7 @@ import { kopSurat } from '@modules/umum/kop-surat/kop-surat.schema';
 import { pangkatGolongan } from '@modules/umum/pangkat-golongan/pangkat-golongan.schema';
 import { pegawai } from '@modules/umum/pegawai/pegawai.schema';
 import { penomoran } from '@modules/umum/penomoran/penomoran.schema';
+import { perjalananDinas } from '@modules/umum/perjalanan-dinas/perjalanan-dinas.schema';
 import { skpd } from '@modules/umum/skpd/skpd.schema';
 import { suratKeluar } from '@modules/umum/surat-keluar/surat-keluar.schema';
 
@@ -17,6 +18,11 @@ export const notaDinasPdRelations = relations(notaDinasPd, ({ one, many }) => ({
 		fields: [notaDinasPd.suratKeluarId],
 		references: [suratKeluar.id],
 		relationName: 'surat_keluar_nota_dinas_pd'
+	}),
+	perjalananDinas: one(perjalananDinas, {
+		fields: [notaDinasPd.perjalananDinasId],
+		references: [perjalananDinas.id],
+		relationName: 'nota_dinas_pd_perjalanan_dinas'
 	}),
 	skpd: one(skpd, {
 		fields: [notaDinasPd.skpdId],

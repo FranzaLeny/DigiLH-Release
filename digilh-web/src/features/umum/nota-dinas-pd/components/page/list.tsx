@@ -1,9 +1,21 @@
 'use client';
 
-import { EyeIcon, HashIcon, type LucideIcon, PenSquareIcon, TrashIcon, XIcon } from 'lucide-react';
+import {
+	EyeIcon,
+	FilePlus2Icon,
+	HashIcon,
+	type LucideIcon,
+	PenSquareIcon,
+	TrashIcon,
+	XIcon
+} from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
 
 import { useSessionContext } from '@/features/sistem/auth/providers/session-provider';
 import { PelaksanaList } from '@/features/umum/perjalanan-dinas/components/common/pelaksana-list';
+import { PATHNAME as PERJALANAN_DINAS_PATHNAME } from '@/features/umum/perjalanan-dinas/constants';
+import { getPerjalananDinasActions } from '@/features/umum/perjalanan-dinas/service';
 import { SkpdSearchParam } from '@/features/umum/skpd/components/common/field-skpd';
 import { useGetSkpdDetail } from '@/features/umum/skpd/hooks';
 import { Loading } from '@/shared/components/ui/loading';
@@ -32,6 +44,7 @@ import {
 } from '../../constants';
 import { getNotaDinasPdActions } from '../../service';
 import type { NotaDinasPdListItem } from '../../types';
+import { PilihModeGenerateDialog } from '../common/pilih-mode-generate-dialog';
 
 const ACTION_ICONS: { key: NotaDinasPdAction; Icon: LucideIcon; isConfirm?: boolean }[] = [
 	{ key: 'view', Icon: EyeIcon },
@@ -44,22 +57,56 @@ const ACTION_ICONS: { key: NotaDinasPdAction; Icon: LucideIcon; isConfirm?: bool
 const PARAMS = { limit: 10 };
 
 const getActionItems = (
-	props: { userRole?: string | null; userId?: string | null } & NotaDinasPdListItem
+	props: {
+		userRole?: string | null;
+		userId?: string | null;
+		canCreatePerjalananDinas?: boolean;
+		onCreatePerjalananDinas?: (id: string) => void;
+	} & NotaDinasPdListItem
 ) => {
-	const { status, id, userRole, userId, createdBy } = props;
+	const {
+		status,
+		id,
+		userRole,
+		userId,
+		createdBy,
+		perjalananDinasId,
+		canCreatePerjalananDinas,
+		onCreatePerjalananDinas
+	} = props;
 	const actions = getNotaDinasPdActions({ status, userRole, userId, createdBy });
 
-	if (actions.size === 0) return null;
-	return ACTION_ICONS.filter(({ key }) => actions.has(key)).map(({ key, Icon, isConfirm }) => ({
+	const items: Array<{
+		key: string;
+		title: string;
+		icon: LucideIcon;
+		href?: string;
+		onClick?: () => void;
+	}> = ACTION_ICONS.filter(({ key }) => actions.has(key)).map(({ key, Icon, isConfirm }) => ({
 		key,
 		title: TITLES[key],
 		icon: Icon,
 		href: isConfirm ? `${PATHNAME}/${id}/confirm/${key}` : `${PATHNAME}/${id}/${key}`
 	}));
+
+	if (!perjalananDinasId && canCreatePerjalananDinas && onCreatePerjalananDinas) {
+		items.push({
+			key: 'create-perjalanan-dinas',
+			title: 'Buat Perjalanan Dinas',
+			icon: FilePlus2Icon,
+			onClick: () => onCreatePerjalananDinas(id)
+		});
+	}
+
+	if (items.length === 0) return null;
+	return items;
 };
 
 export const NotaDinasPdListPage = () => {
+	const router = useRouter();
 	const { user, pegawai } = useSessionContext();
+	const [selectedNotaId, setSelectedNotaId] = useState<string | null>(null);
+	const canCreatePerjalananDinas = getPerjalananDinasActions({ userRole: user?.role }).has('create');
 	const { tahun } = useTahun();
 	const { data: skpdDefault } = useGetSkpdDetail('default', { enabled: !pegawai?.skpdId });
 	const skpdId = pegawai?.skpdId || skpdDefault?.id || '';
@@ -112,7 +159,12 @@ export const NotaDinasPdListPage = () => {
 					getMenu={getActionItems}
 					isLoading={isLoading}
 					maxNumber={maxNumber}
-					menuArgs={{ userRole: user?.role, userId: user?.id }}
+					menuArgs={{
+						userRole: user?.role,
+						userId: user?.id,
+						canCreatePerjalananDinas,
+						onCreatePerjalananDinas: (id: string) => setSelectedNotaId(id)
+					}}
 					skeletonRows={meta.limit}
 					startNumber={meta.startNumber}
 				>
@@ -147,6 +199,22 @@ export const NotaDinasPdListPage = () => {
 				</TableBodyData>
 			</TableSection>
 			<TablePaginationSection {...meta} />
+			<PilihModeGenerateDialog
+				description='Pilih apakah isian Perjalanan Dinas akan disusun menggunakan AI atau diisi langsung dari data Nota Dinas PD.'
+				onOpenChange={(open) => {
+					if (!open) setSelectedNotaId(null);
+				}}
+				onSelect={(gunakanAi) => {
+					if (!selectedNotaId) return;
+					const targetId = selectedNotaId;
+					setSelectedNotaId(null);
+					router.push(
+						`${PERJALANAN_DINAS_PATHNAME}/create?notaDinasPdId=${targetId}&ai=${gunakanAi}` as never
+					);
+				}}
+				open={Boolean(selectedNotaId)}
+				title='Buat Perjalanan Dinas'
+			/>
 		</>
 	);
 };

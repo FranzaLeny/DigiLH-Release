@@ -8,6 +8,7 @@ import {
 	incrementPenomoranNomorUrut
 } from '@modules/umum/penomoran/penomoran.repository';
 import { resolveTemplatePenomoran } from '@modules/umum/penomoran/penomoran.service';
+import { findManyPelaksana } from '@modules/umum/perjalanan-dinas/perjalanan-dinas.repository';
 import { findSkpdById } from '@modules/umum/skpd/skpd.repository';
 import type { SuratKeluarInsert } from '@modules/umum/surat-keluar/surat-keluar.model';
 import {
@@ -21,8 +22,60 @@ import {
 	findChildSkpdIds,
 	findNotaDinasPdById,
 	findNotaDinasPdByIdForUpdate,
+	findOverlappingNotaDinasPelaksana,
+	findPelaksanaByNotaDinasPdId,
 	updateNotaDinasPd
 } from './nota-dinas-pd.repository';
+
+export const checkNotaDinasOverlap = async (params: {
+	pegawaiIds: string[];
+	tanggalBerangkat: string;
+	tanggalPulang: string;
+	excludeNotaDinasId?: string;
+	excludePerjalananDinasId?: string | null;
+	client: DbTransaction;
+}) => {
+	const {
+		pegawaiIds,
+		tanggalBerangkat,
+		tanggalPulang,
+		excludeNotaDinasId,
+		excludePerjalananDinasId,
+		client
+	} = params;
+	if (pegawaiIds.length === 0) return;
+
+	const ndOverlaps = await findOverlappingNotaDinasPelaksana({
+		pegawaiIds,
+		tanggalBerangkat,
+		tanggalPulang,
+		excludeId: excludeNotaDinasId,
+		client
+	});
+	if (ndOverlaps.length > 0) {
+		const first = ndOverlaps[0];
+		return unprocessableEntity(
+			`Pegawai ${first.nama} memiliki Nota Dinas PD lain yang bersinggungan (${first.maksudPd}: ${first.tanggalBerangkat} s/d ${first.tanggalPulang}).`,
+			'OVERLAP_NOTA_DINAS'
+		);
+	}
+
+	const pdOverlaps = await findManyPelaksana({
+		pegawaiIds,
+		tanggalBerangkat,
+		tanggalPulang,
+		excludeId: excludePerjalananDinasId ?? undefined,
+		client,
+		or: { status: STATUS.REGISTERED, spdStatus: STATUS.REGISTERED }
+	});
+	if (pdOverlaps.length > 0) {
+		const first = pdOverlaps[0];
+		return unprocessableEntity(
+			`Pegawai ${first.nama} memiliki perjalanan dinas lain yang bersinggungan (${first.maksudPd}: ${first.tanggalBerangkat} s/d ${first.tanggalPulang}).`,
+			'OVERLAP_PERJALANAN_DINAS'
+		);
+	}
+};
 
 export const isSubOpdRecord = (unit: { skpdId: string | null; isSubUnit: number }): boolean =>
 	unit.skpdId !== null || unit.isSubUnit === 1;
@@ -125,6 +178,17 @@ export const assignNotaDinasPdRegisterNumber = async (
 		}
 		const effectiveTahun = parseInt(effectiveTanggal.split('-')[0], 10);
 
+		const currentPelaksana = await findPelaksanaByNotaDinasPdId({ notaDinasPdId: id, client: tx });
+		const pegawaiIds = currentPelaksana.map((p) => p.pegawaiId).filter((pid): pid is string => !!pid);
+		await checkNotaDinasOverlap({
+			pegawaiIds,
+			tanggalBerangkat: current.tanggalBerangkat,
+			tanggalPulang: current.tanggalPulang,
+			excludeNotaDinasId: id,
+			excludePerjalananDinasId: current.perjalananDinasId,
+			client: tx
+		});
+
 		await validatePenomoranNotaDinas({
 			penomoranId: current.penomoranId,
 			skpdId: current.skpdId,
@@ -165,6 +229,7 @@ export const assignNotaDinasPdRegisterNumber = async (
 		const suratKeluarData: SuratKeluarInsert = {
 			skpdId: penomoranRow.skpdId,
 			penomoranId: current.penomoranId,
+			kategori: 'SURAT-KELUAR',
 			klasifikasiId: current.klasifikasiId,
 			namaSkpd: current.namaSkpd,
 			tanggal: effectiveTanggal,

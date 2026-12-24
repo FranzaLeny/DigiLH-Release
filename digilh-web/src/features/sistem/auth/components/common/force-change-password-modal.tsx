@@ -16,10 +16,11 @@ import { UpdatePasswordForm } from '../form/update-password';
 
 export const ForceChangePasswordModal = () => {
 	const { refresh } = useRouter();
-	const { user, refetch } = useSessionContext();
+	const { session, user, refetch } = useSessionContext();
 	const [isClosedAfterSuccess, setIsClosedAfterSuccess] = useState(false);
 
-	const mustChangePassword = Boolean(user?.mustChangePassword);
+	const isImpersonating = Boolean(session?.impersonatedBy);
+	const mustChangePassword = Boolean(user?.mustChangePassword) && !isImpersonating;
 
 	useEffect(() => {
 		if (!mustChangePassword) {

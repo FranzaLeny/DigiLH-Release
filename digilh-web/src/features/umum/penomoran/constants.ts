@@ -39,10 +39,61 @@ export const DISABLED_ACTIONS: Partial<Record<number, PenomoranAction[]>> = {
 	[STATUS.INACTIVE]: ['deactivate'],
 	[STATUS.ACTIVE]: ['activate', 'edit', 'delete'],
 	[STATUS.ARCHIVED]: ['archive', 'edit', 'delete'],
-	[STATUS.LOCKED]: ['delete', 'edit', 'deactivate', 'lock', 'draft', 'archive', 'activate']
+	[STATUS.LOCKED]: ['delete', 'edit', 'deactivate', 'lock', 'draft', 'archive']
 };
 
 export const ACCESS = 'penomoran';
+
+export const JENIS_NASKAH_ACCESS = 'jenis_naskah';
+
+export const JENIS_NASKAH_ACTIONS = [
+	'edit',
+	'delete',
+	'view',
+	'activate',
+	'deactivate',
+	'create',
+	'list'
+] as const;
+
+export type JenisNaskahAction = (typeof JENIS_NASKAH_ACTIONS)[number];
+
+export type JenisNaskahAccessPermission = Statement<typeof JENIS_NASKAH_ACCESS>;
+
+export const JENIS_NASKAH_ACTIONS_PERMISSION: Record<
+	JenisNaskahAction,
+	JenisNaskahAccessPermission
+> = {
+	delete: 'delete',
+	edit: 'update',
+	view: 'get',
+	create: 'create',
+	list: 'list',
+	activate: 'update',
+	deactivate: 'update'
+};
+
+export const JENIS_NASKAH_DISABLED_ACTIONS: Partial<Record<number, JenisNaskahAction[]>> = {
+	[STATUS.ACTIVE]: ['activate', 'delete'],
+	[STATUS.INACTIVE]: ['deactivate']
+};
+
+export const STATUS_JENIS_NASKAH = [STATUS.ACTIVE, STATUS.INACTIVE];
+
+export const JENIS_NASKAH_TITLES: Record<JenisNaskahAction | 'confirm', string> = {
+	delete: 'Hapus Jenis Naskah',
+	edit: 'Ubah Jenis Naskah',
+	deactivate: 'Nonaktifkan Jenis Naskah',
+	activate: 'Aktifkan Jenis Naskah',
+	view: 'Detail Jenis Naskah',
+	create: 'Tambah Jenis Naskah',
+	list: 'Jenis Naskah',
+	confirm: 'Konfirmasi Jenis Naskah'
+};
+
+export const JENIS_NASKAH_PATHNAME: Route = '/umum/penomoran/jenis-naskah';
+
+export const JENIS_NASKAH_API_PATH = '/umum/penomoran/jenis-naskah';
 
 export const KATEGORI_PENOMORAN_VALUES = [
 	'SURAT-KELUAR',
@@ -59,8 +110,8 @@ export const KATEGORI_PENOMORAN_OPTIONS: {
 }[] = [
 	{ label: 'Surat Keluar', value: 'SURAT-KELUAR' },
 	{ label: 'Surat Masuk', value: 'SURAT-MASUK' },
-	{ label: 'Surat Perintah Tugas', value: 'SPT' },
-	{ label: 'Surat Perjalanan Dinas', value: 'SPD' },
+	{ label: 'Surat Tugas / Perintah Tugas (ST)', value: 'SPT' },
+	{ label: 'Surat Perjalanan Dinas (SPD)', value: 'SPD' },
 	{ label: 'Surat Keputusan', value: 'SURAT-KEPUTUSAN' },
 	{ label: 'Laporan Hasil Uji (LHU)', value: 'LHU' }
 ];

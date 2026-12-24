@@ -21,9 +21,11 @@ type RekapPerjalananDinasTableProps = {
 const renderTanggalDuaBaris = (tanggalBerangkat: string, tanggalPulang: string) => (
 	<div className='leading-tight'>
 		<div>{formatDate(tanggalBerangkat, 'd MMM yyyy')}</div>
-		<div className='text-muted-foreground print:text-black'>
-			s/d {formatDate(tanggalPulang, 'd MMM yyyy')}
-		</div>
+		{tanggalPulang && tanggalPulang !== tanggalBerangkat ? (
+			<div className='text-muted-foreground print:text-black'>
+				s/d {formatDate(tanggalPulang, 'd MMM yyyy')}
+			</div>
+		) : null}
 	</div>
 );
 
@@ -153,10 +155,10 @@ export const RekapPerjalananDinasTable = ({
 											<tbody>
 												{item.perjalanan.map((p) => (
 													<tr className='break-inside-avoid' key={`${rowKey}-${p.id}`}>
-														<td className='border px-2 py-1.5 wrap-break-word print:border-black print:px-1.5 print:py-1'>
+														<td className='max-w-40 border px-2 py-1.5 break-all print:border-black print:px-1.5 print:py-1'>
 															{p.nomorSt || '-'}
 														</td>
-														<td className='border px-2 py-1.5 wrap-break-word print:border-black print:px-1.5 print:py-1'>
+														<td className='max-w-40 border px-2 py-1.5 break-all print:border-black print:px-1.5 print:py-1'>
 															{p.nomorSpd || '-'}
 														</td>
 														<td className='border px-2 py-1.5 text-center whitespace-nowrap print:border-black print:px-1.5 print:py-1'>

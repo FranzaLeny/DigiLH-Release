@@ -1,12 +1,16 @@
+import type { KATEGORI_SURAT_KELUAR } from '@/shared/constants/surat';
 import type { SuratKlasifikasiListItem } from '../klasifikasi-surat/types';
 import type { PenomoranListItem } from '../penomoran/types';
 import type { SkpdListItem } from '../skpd/types';
+
+export type KategoriSuratKeluar = (typeof KATEGORI_SURAT_KELUAR)[number];
 
 export type SuratKeluarRow = {
 	id: string;
 	skpdId: string;
 	klasifikasiId: string;
 	penomoranId: string;
+	kategori: KategoriSuratKeluar;
 	namaSkpd: string;
 	tanggal: string;
 	noTemplate: string | null;
@@ -29,6 +33,7 @@ export type SuratKeluarCreateInput = CreateInput<
 	| 'skpdId'
 	| 'penomoranId'
 	| 'klasifikasiId'
+	| 'kategori'
 	| 'namaSkpd'
 	| 'tanggal'
 	| 'tujuan'
@@ -47,6 +52,8 @@ export type SuratKeluarListItem = Pick<
 	| 'tanggal'
 	| 'noUrut'
 	| 'perihal'
+	| 'isiRingkas'
+	| 'kategori'
 	| 'sifat'
 	| 'status'
 	| 'createdBy'
@@ -86,6 +93,7 @@ export type GetSuratKeluarParams = {
 	tahun?: number;
 	skpdId?: string;
 	penomoranId?: string | string[];
+	kategori?: KategoriSuratKeluar | KategoriSuratKeluar[];
 };
 
 export type GetOneSuratKeluarParams = { status?: number };

@@ -3,7 +3,7 @@
 import { ChevronDownIcon } from 'lucide-react';
 import { useState } from 'react';
 
-export type FaqItem = { question: string; answer: string };
+export type FaqItem = { question: string; answer: string; id: string };
 
 export const FaqAccordion = ({ items }: { items: FaqItem[] }) => {
 	const [openIndex, setOpenIndex] = useState<number | null>(0);
@@ -20,7 +20,7 @@ export const FaqAccordion = ({ items }: { items: FaqItem[] }) => {
 				return (
 					<div
 						className='border-border/70 bg-card overflow-hidden rounded-xl border transition-all duration-200'
-						key={item.question}
+						key={item.id || item.question}
 					>
 						<button
 							aria-controls={`faq-answer-${index}`}

@@ -1,4 +1,8 @@
+import type { KATEGORI_SURAT_KELUAR } from '@core/constants/surat';
+
 import type { suratKeluar } from './surat-keluar.schema';
+
+export type KategoriSuratKeluar = (typeof KATEGORI_SURAT_KELUAR)[number];
 
 export type SuratKeluarRow = typeof suratKeluar.$inferSelect;
 export type SuratKeluarColumnKey = keyof SuratKeluarRow;
@@ -14,6 +18,7 @@ export type SuratKeluarUpdateInput = Partial<
 		| 'skpdId'
 		| 'penomoranId'
 		| 'klasifikasiId'
+		| 'kategori'
 		| 'namaSkpd'
 		| 'tanggal'
 		| 'noTemplate'
@@ -47,4 +52,5 @@ export interface SuratKeluarAgendaQuery {
 	skpdId: string;
 	tahun: number;
 	penomoranId?: string | string[];
+	kategori?: KategoriSuratKeluar;
 }

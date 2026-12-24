@@ -14,6 +14,7 @@ const _user = {
 	kop_surat: ['list'] as const,
 	surat_klasifikasi: ['list'] as const,
 	penomoran: ['list'] as const,
+	jenis_naskah: ['list'] as const,
 	surat_keluar: ['list'] as const,
 	surat_masuk: ['list'] as const,
 	surat_pengantar: ['list'] as const,
@@ -68,6 +69,7 @@ const _pegawai = {
 	kop_surat: ['list', 'get'] as const,
 	surat_klasifikasi: ['list', 'get'] as const,
 	penomoran: ['list', 'get'] as const,
+	jenis_naskah: ['list', 'get'] as const,
 	surat_keluar: ['list', 'get', 'create'] as const,
 	surat_masuk: ['list', 'get', 'create'] as const,
 	surat_pengantar: ['list', 'get', 'create'] as const,
@@ -119,6 +121,7 @@ const _pegawai = {
 const _adminPegawai = {
 	storage: [..._pegawai.storage, 'delete'] as const,
 	penomoran: [..._pegawai.penomoran, 'create', 'update', 'delete'] as const,
+	jenis_naskah: [..._pegawai.jenis_naskah, 'create', 'update', 'delete'] as const,
 	kop_surat: [..._pegawai.kop_surat, 'create', 'update', 'delete'] as const,
 	pegawai: [..._pegawai.pegawai, 'create', 'update', 'delete'] as const,
 	pangkat_golongan: [..._pegawai.pangkat_golongan, 'create', 'update', 'delete'] as const,
@@ -162,6 +165,7 @@ const _adminPerencanaan = {
 
 const _adminLab = {
 	penomoran: _adminPegawai.penomoran,
+	jenis_naskah: _adminPegawai.jenis_naskah,
 	kop_surat: _adminPegawai.kop_surat,
 	lab_parameter: [..._pegawai.lab_parameter, 'create', 'update', 'delete'] as const,
 	lab_titik_pantau: [..._pegawai.lab_titik_pantau, 'create', 'update', 'delete'] as const,
@@ -171,6 +175,7 @@ const _adminLab = {
 
 const _adminPengaduan = {
 	penomoran: _adminPegawai.penomoran,
+	jenis_naskah: _adminPegawai.jenis_naskah,
 	kop_surat: _adminPegawai.kop_surat,
 	lab_parameter: [..._pegawai.lab_parameter, 'create', 'update', 'delete'] as const,
 	pengaduan: [..._pegawai.pengaduan, 'get', 'create', 'update', 'delete'] as const

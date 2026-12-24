@@ -186,7 +186,6 @@ export const SelectPegawai = <Multiple extends boolean | undefined = false>(
 			items={isAsyncSearch ? undefined : mergedItems}
 			itemToStringLabel={(item) => item.nama}
 			itemToStringValue={(item) => item.nama}
-			limit={isAsyncSearch ? undefined : 10}
 			modal={true}
 			onInputValueChange={isAsyncSearch ? handleInputValueChange : rest.onInputValueChange}
 			onOpenChange={isAsyncSearch ? handleOpenChange : rest.onOpenChange}

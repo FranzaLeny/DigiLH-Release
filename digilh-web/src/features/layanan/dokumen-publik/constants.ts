@@ -39,15 +39,15 @@ export const ACTIONS_PERMISSION: Record<DokumenPublikAction, AccessPermission> =
 	list: 'list',
 	publish: 'publish',
 	archive: 'publish',
-	draft: 'update'
+	draft: 'publish'
 };
 
 export const STATUS_DOKUMEN_PUBLIK = [STATUS.DRAFT, STATUS.PUBLISHED, STATUS.ARCHIVED];
 
 export const DISABLED_ACTIONS: Partial<Record<number, DokumenPublikAction[]>> = {
 	[STATUS.DRAFT]: ['draft'],
-	[STATUS.PUBLISHED]: ['publish'],
-	[STATUS.ARCHIVED]: ['archive']
+	[STATUS.PUBLISHED]: ['publish', 'edit', 'delete'],
+	[STATUS.ARCHIVED]: ['archive', 'edit', 'delete']
 };
 
 export const TITLE = 'Dokumen Publik';
@@ -74,8 +74,8 @@ export const INITIAL_DEFAULT_VALUES: OutputCreateSchema = {
 	tahun: new Date().getFullYear().toString(),
 	deskripsi: '',
 	fileUrl: '',
-	fileTipe: 'pdf',
-	fileUkuran: '0 KB',
+	fileTipe: '',
+	fileUkuran: '',
 	fileSizeBytes: null,
 	apakahUnggulan: false
 };

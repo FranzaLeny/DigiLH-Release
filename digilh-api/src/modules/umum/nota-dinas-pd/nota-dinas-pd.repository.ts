@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gte, inArray, isNull, lt, lte, type SQL, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, inArray, isNull, lt, lte, ne, type SQL, sql } from 'drizzle-orm';
 
 import { STATUS } from '@core/constants/status';
 import db, { type DbTransaction } from '@core/lib/db';
@@ -105,6 +105,7 @@ export const findManyNotaDinasPd = async (params: {
 	return client
 		.select({
 			id: notaDinasPd.id,
+			perjalananDinasId: notaDinasPd.perjalananDinasId,
 			suratKeluarId: notaDinasPd.suratKeluarId,
 			skpdId: notaDinasPd.skpdId,
 			namaSkpd: notaDinasPd.namaSkpd,
@@ -393,4 +394,48 @@ export const findRkaSubGiatSummaryByAktifId = async (params: {
 		pembebananKegiatan: `${subGiat.kodeSubGiat} - ${subGiat.namaSubGiat}`,
 		sumberDana: sumberDanaNames.length > 0 ? sumberDanaNames.join(', ') : null
 	};
+};
+
+export const findPelaksanaByNotaDinasPdId = async (params: {
+	notaDinasPdId: string;
+	client?: typeof db | DbTransaction;
+}) => {
+	const { notaDinasPdId, client = db } = params;
+	return client
+		.select()
+		.from(notaDinasPdPelaksana)
+		.where(eq(notaDinasPdPelaksana.notaDinasPdId, notaDinasPdId));
+};
+
+export const findOverlappingNotaDinasPelaksana = async (params: {
+	pegawaiIds: string[];
+	tanggalBerangkat: string;
+	tanggalPulang: string;
+	excludeId?: string;
+	client?: typeof db | DbTransaction;
+}) => {
+	const { pegawaiIds, tanggalBerangkat, tanggalPulang, excludeId, client = db } = params;
+	if (pegawaiIds.length === 0) return [];
+
+	const conditions: SQL[] = [
+		inArray(notaDinasPdPelaksana.pegawaiId, pegawaiIds),
+		lte(notaDinasPd.tanggalBerangkat, tanggalPulang),
+		gte(notaDinasPd.tanggalPulang, tanggalBerangkat)
+	];
+	if (excludeId) {
+		conditions.push(ne(notaDinasPd.id, excludeId));
+	}
+
+	return client
+		.select({
+			pegawaiId: notaDinasPdPelaksana.pegawaiId,
+			nama: notaDinasPdPelaksana.nama,
+			maksudPd: notaDinasPd.maksudPd,
+			tanggalBerangkat: notaDinasPd.tanggalBerangkat,
+			tanggalPulang: notaDinasPd.tanggalPulang,
+			notaDinasPdId: notaDinasPd.id
+		})
+		.from(notaDinasPdPelaksana)
+		.innerJoin(notaDinasPd, eq(notaDinasPdPelaksana.notaDinasPdId, notaDinasPd.id))
+		.where(and(...conditions));
 };

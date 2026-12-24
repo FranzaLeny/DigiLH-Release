@@ -51,7 +51,11 @@ export const ViewForm = ({ onClose, data }: ViewFormProps) => {
 					className='@md:min-w-0'
 					icon={FileTextIcon}
 					label='Tipe & Ukuran File'
-					value={`${data.fileTipe.toUpperCase()} (${data.fileUkuran})`}
+					value={
+						[data.fileTipe?.toUpperCase(), data.fileUkuran ? `(${data.fileUkuran})` : null]
+							.filter(Boolean)
+							.join(' ') || '-'
+					}
 				/>
 				<ReadonlyField
 					className='@md:min-w-0'

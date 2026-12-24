@@ -53,7 +53,7 @@ export const CreateForm = ({ onClose }: CreateFormProps) => {
 	};
 
 	const onSubmit = async (data: OutputCreateSchema) => {
-		await createDokumenPublik(data)
+		await createDokumenPublik({ ...data, tahun: String(data.tahun) })
 			.then(async () => {
 				resetFormEmpty(reset);
 				await invalidateQueries(queryKey);
@@ -76,17 +76,22 @@ export const CreateForm = ({ onClose }: CreateFormProps) => {
 	return (
 		<>
 			<LoadingOverlay isLoading={isSubmitting} />
-			<form className='form-content' id='formCreateDokumenPublik' onSubmit={handleSubmit(onSubmit)}>
+			<form
+				className='@container grid grow grid-cols-1 gap-4 overflow-y-auto px-3 py-2 md:px-6 @md:grid-cols-2'
+				id='formCreateDokumenPublik'
+				onSubmit={handleSubmit(onSubmit)}
+			>
 				<FormKategoriDokumenField
+					className='col-span-full'
 					control={control}
 					fieldName='kategoriId'
 					label='Kategori Dokumen'
 					name='kategoriId'
 					required
 				/>
-				<FormTextField
+				<FormTextareaField
 					autoFocus
-					className='@lg:min-w-3xs'
+					className='col-span-full'
 					control={control}
 					fieldName='judul'
 					label='Judul Dokumen'
@@ -94,7 +99,6 @@ export const CreateForm = ({ onClose }: CreateFormProps) => {
 					required
 				/>
 				<FormTextField
-					className='@lg:min-w-3xs'
 					control={control}
 					fieldName='nomorDokumen'
 					label='Nomor Dokumen'
@@ -102,7 +106,6 @@ export const CreateForm = ({ onClose }: CreateFormProps) => {
 					placeholder='Contoh: Perda No. 4 Tahun 2021'
 				/>
 				<FormTahunField
-					className='@lg:min-w-3xs'
 					control={control}
 					fieldName='tahun'
 					label='Tahun Dokumen'
@@ -110,7 +113,7 @@ export const CreateForm = ({ onClose }: CreateFormProps) => {
 					required
 				/>
 				<FormTextField
-					className='@lg:min-w-3xs'
+					className='col-span-full'
 					control={control}
 					fieldName='fileUrl'
 					label='URL Berkas / Dokumen'
@@ -118,30 +121,29 @@ export const CreateForm = ({ onClose }: CreateFormProps) => {
 					placeholder='https://...'
 					required
 				/>
-				<div className='grid grid-cols-1 gap-4 @md:grid-cols-2'>
-					<FormTextField
-						control={control}
-						fieldName='fileTipe'
-						label='Tipe File'
-						name='fileTipe'
-						placeholder='pdf'
-					/>
-					<FormTextField
-						control={control}
-						fieldName='fileUkuran'
-						label='Ukuran File'
-						name='fileUkuran'
-						placeholder='Contoh: 1.8 MB'
-						required
-					/>
-				</div>
+				<FormTextField
+					control={control}
+					fieldName='fileTipe'
+					label='Tipe File (Opsional)'
+					name='fileTipe'
+					placeholder='Kosongkan jika link eksternal (mis. pdf)'
+				/>
+				<FormTextField
+					control={control}
+					fieldName='fileUkuran'
+					label='Ukuran File (Opsional)'
+					name='fileUkuran'
+					placeholder='Kosongkan jika tidak diketahui (mis. 1.8 MB)'
+				/>
 				<FormTextareaField
+					className='col-span-full'
 					control={control}
 					fieldName='deskripsi'
 					label='Deskripsi Dokumen'
 					name='deskripsi'
 				/>
 				<FormBooleanField
+					className='col-span-full'
 					control={control}
 					fieldName='apakahUnggulan'
 					label='Dokumen Unggulan'

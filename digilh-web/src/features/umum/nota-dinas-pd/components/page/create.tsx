@@ -1,6 +1,6 @@
 'use client';
 
-import { notFound } from 'next/navigation';
+import { notFound, useSearchParams } from 'next/navigation';
 import { useRef } from 'react';
 
 import { useSessionContext } from '@/features/sistem/auth/providers/session-provider';
@@ -13,6 +13,7 @@ import { UpsertForm } from '../form/upsert';
 export const NotaDinasPdCreatePage = ({ isModal: _isModal }: { isModal?: boolean } = {}) => {
 	const { user, pegawai, isFetchingPegawai, isPending } = useSessionContext();
 	const { tahun } = useTahun();
+	const searchParams = useSearchParams();
 	const topRef = useRef<HTMLDivElement>(null);
 	const { data: skpdDefault, isLoading: isLoadingDefault } = useGetSkpdDetail('default', {
 		enabled: !pegawai?.skpdId && !isFetchingPegawai
@@ -25,10 +26,17 @@ export const NotaDinasPdCreatePage = ({ isModal: _isModal }: { isModal?: boolean
 
 	const skpdId = pegawai?.skpdId || skpdDefault?.id || '';
 	const namaSkpd = skpdDefault?.nama || 'Dinas Lingkungan Hidup';
+	const initialPerjalananDinasId = searchParams.get('perjalananDinasId');
+	const initialUseAi = searchParams.get('ai') === 'true';
 
 	return (
 		<section className='mx-auto h-fit w-full max-w-6xl space-y-2' ref={topRef}>
-			<UpsertForm fallback={{ skpdId, namaSkpd, tahun }} topRef={topRef} />
+			<UpsertForm
+				fallback={{ skpdId, namaSkpd, tahun }}
+				initialPerjalananDinasId={initialPerjalananDinasId}
+				initialUseAi={initialUseAi}
+				topRef={topRef}
+			/>
 		</section>
 	);
 };

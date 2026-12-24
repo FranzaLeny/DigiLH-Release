@@ -1,6 +1,6 @@
 'use client';
 
-import { notFound } from 'next/navigation';
+import { notFound, useSearchParams } from 'next/navigation';
 import { useRef } from 'react';
 
 import { useSessionContext } from '@/features/sistem/auth/providers/session-provider';
@@ -10,6 +10,7 @@ import { UpsertForm } from '../form/upsert';
 
 export const PerjalananDinasCreatePage = ({ isModal: _isModal }: { isModal?: boolean } = {}) => {
 	const { user, pegawai, isPending, isFetchingPegawai } = useSessionContext();
+	const searchParams = useSearchParams();
 	const topRef = useRef<HTMLDivElement>(null);
 	if (isPending || isFetchingPegawai) return <PageLoading />;
 
@@ -18,9 +19,17 @@ export const PerjalananDinasCreatePage = ({ isModal: _isModal }: { isModal?: boo
 
 	if (!hasAccess) return notFound();
 
+	const initialNotaDinasPdId = searchParams.get('notaDinasPdId');
+	const initialUseAi = searchParams.get('ai') === 'true';
+
 	return (
 		<section className='mx-auto h-fit w-full max-w-6xl space-y-2' ref={topRef}>
-			<UpsertForm defaultValues={{ skpdId: pegawai?.skpdId }} topRef={topRef} />
+			<UpsertForm
+				defaultValues={{ skpdId: pegawai?.skpdId }}
+				initialNotaDinasPdId={initialNotaDinasPdId}
+				initialUseAi={initialUseAi}
+				topRef={topRef}
+			/>
 		</section>
 	);
 };

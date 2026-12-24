@@ -24,8 +24,8 @@ export interface DokumenPublikInput {
 	tahun: string;
 	deskripsi?: string | null;
 	fileUrl: string;
-	fileTipe?: string;
-	fileUkuran: string;
+	fileTipe?: string | null;
+	fileUkuran?: string | null;
 	fileSizeBytes?: number | null;
 	apakahUnggulan?: boolean;
 	publishedAt?: string | Date;

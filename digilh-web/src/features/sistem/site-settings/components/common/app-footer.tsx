@@ -1,7 +1,7 @@
 'use client';
 
 import { Separator } from '@/shared/components/ui/shadcn/separator';
-import { APP_CONFIG } from '@/shared/config/app-config';
+import { APP_CONFIG, APP_VERSION } from '@/shared/config/app-config';
 
 const DEFAULT_APP_FOOTER = {
 	organization: { name: APP_CONFIG.name },
@@ -22,7 +22,8 @@ export const AppFooter = () => {
 			<div className='text-card-foreground/80 flex flex-col items-center justify-between gap-2 px-4 py-2 text-center text-sm md:h-13 md:flex-row md:text-left'>
 				<p>
 					© {copyright.year === currYear ? copyright.year : `${copyright.year} - ${currYear}`}{' '}
-					{organization.name} |{' '}
+					{organization.name}
+					{APP_VERSION ? ` | v${APP_VERSION}` : ''} |{' '}
 					<a
 						className='text-primary font-medium hover:underline dark:text-emerald-400'
 						href={copyright.licenseUrl || '/LICENSE.txt'}

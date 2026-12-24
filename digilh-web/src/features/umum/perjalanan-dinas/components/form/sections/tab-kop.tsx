@@ -4,12 +4,14 @@ import { type Control, useWatch } from 'react-hook-form';
 
 import { FormKopSuratField } from '@/features/umum/kop-surat/components/common/field-kop-surat';
 import { TabsContent } from '@/shared/components/ui/shadcn/tabs';
+import { STATUS } from '@/shared/constants/status';
 import type { InputCreateSchema, OutputCreateSchema } from '../../../schema';
 
 type TabKopProps = { control: Control<InputCreateSchema, unknown, OutputCreateSchema> };
 
 export const TabKop = ({ control }: TabKopProps) => {
 	const withSpd = useWatch({ control, name: 'withSpd' });
+	const skpdId = useWatch({ control, name: 'skpdId' });
 
 	return (
 		<TabsContent className='card @container m-0' value='kop'>
@@ -19,6 +21,7 @@ export const TabKop = ({ control }: TabKopProps) => {
 					control={control}
 					fieldName='kopSuratId'
 					label='Kop Surat (ST)'
+					params={{ skpdId: skpdId || undefined, status: STATUS.ACTIVE }}
 					required
 					useDefault
 				/>
@@ -29,6 +32,7 @@ export const TabKop = ({ control }: TabKopProps) => {
 						control={control}
 						fieldName='spdKopSuratId'
 						label='Kop Surat (SPD)'
+						params={{ skpdId: skpdId || undefined, status: STATUS.ACTIVE }}
 						required
 						useDefault
 					/>

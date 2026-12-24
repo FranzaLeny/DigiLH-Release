@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { toast } from 'sonner';
 
@@ -9,9 +9,11 @@ import { FormKlasifikasiField } from '@/features/umum/klasifikasi-surat/componen
 import type { SuratKlasifikasiListItem } from '@/features/umum/klasifikasi-surat/types';
 import { FormPenomoranField } from '@/features/umum/penomoran/components/common/field-penomoran';
 import type { PenomoranListItem } from '@/features/umum/penomoran/types';
+import { AlertSkpdPrerequisites } from '@/features/umum/skpd/components/common/alert-skpd-prerequisites';
 import { FormSkpdField } from '@/features/umum/skpd/components/common/field-skpd';
 import { PATHNAME as SURAT_PENGANTAR_PATHNAME } from '@/features/umum/surat-pengantar/constants';
 import { FormDateField } from '@/shared/components/field/date';
+import { FormRadioGroupField } from '@/shared/components/field/radio-group';
 import { ReadonlyField } from '@/shared/components/field/readonly';
 import { FormSelectField } from '@/shared/components/field/select';
 import { FormSortableCardListField } from '@/shared/components/field/sortable-card-list';
@@ -21,21 +23,17 @@ import { Link } from '@/shared/components/ui/link';
 import { LoadingOverlay } from '@/shared/components/ui/loading';
 import { Button } from '@/shared/components/ui/shadcn/button';
 import { STATUS } from '@/shared/constants/status';
-import {
-	WC_BULAN,
-	WC_KLASIFIKASI,
-	WC_KODE,
-	WC_NO,
-	WC_SIFAT,
-	WC_SKPD,
-	WC_TAHUN
-} from '@/shared/constants/surat';
 import { useReactQuery } from '@/shared/hooks/use-react-query';
 import { getFieldErrors } from '@/shared/lib/api-client';
 import { resetFormEmpty } from '@/shared/utils/form';
 import { resolveNomorSuratPreview } from '@/shared/utils/format';
 import { zodResolver } from '@/shared/utils/zod';
-import { QUERY_KEYS, SIFAT_SURAT } from '../../constants';
+import {
+	getKategoriSuratKeluarLabel,
+	KATEGORI_SURAT_KELUAR_OPTIONS,
+	QUERY_KEYS,
+	SIFAT_SURAT
+} from '../../constants';
 import {
 	type InputUpdateSchema,
 	type OutputUpdateSchema,
@@ -58,14 +56,16 @@ export const EditForm = ({ onClose, data }: EditFormProps) => {
 		setValue,
 		watch,
 		reset,
+		trigger,
 		formState: { isSubmitting, isDirty, isValid }
 	} = useForm<InputUpdateSchema, unknown, OutputUpdateSchema>({
 		resolver: zodResolver(SuratKeluarUpdateSchema),
-		mode: 'onTouched',
+		mode: 'onChange',
 		defaultValues: {
 			skpdId: data.skpdId,
 			penomoranId: data.penomoranId,
 			klasifikasiId: data.klasifikasiId,
+			kategori: data.kategori || 'SURAT-KELUAR',
 			namaSkpd: data.namaSkpd,
 			tanggal: data.tanggal,
 			noTemplate: data.noTemplate ?? null,
@@ -95,10 +95,40 @@ export const EditForm = ({ onClose, data }: EditFormProps) => {
 		else back();
 	};
 
+	const watchedKategori = useWatch({ control, name: 'kategori' }) || 'SURAT-KELUAR';
 	const watchedTanggal = useWatch({ control, name: 'tanggal' });
 	const watchedSkpdId = useWatch({ control, name: 'skpdId' });
 	const watchedSifat = useWatch({ control, name: 'sifat' });
 	const watchedNoTemplate = useWatch({ control, name: 'noTemplate' });
+
+	const isSk = watchedKategori === 'SURAT-KEPUTUSAN';
+	const isLhu = watchedKategori === 'LHU';
+	const hidePerihal = isSk || isLhu;
+	const prevKategoriRef = useRef(watchedKategori);
+
+	useEffect(() => {
+		if (prevKategoriRef.current === watchedKategori) return;
+		prevKategoriRef.current = watchedKategori;
+
+		setSelectedPenomoran(null);
+		setValue('penomoranId', '', { shouldValidate: true, shouldDirty: true });
+		setValue('noTemplate', null, { shouldValidate: false });
+
+		if (watchedKategori === 'SURAT-KEPUTUSAN') {
+			setValue('perihal', getKategoriSuratKeluarLabel('SURAT-KEPUTUSAN'), {
+				shouldValidate: true,
+				shouldDirty: true
+			});
+			setValue('tujuan', [], { shouldValidate: true, shouldDirty: true });
+			setValue('tembusan', [], { shouldValidate: true, shouldDirty: true });
+		} else if (watchedKategori === 'LHU') {
+			setValue('perihal', getKategoriSuratKeluarLabel('LHU'), {
+				shouldValidate: true,
+				shouldDirty: true
+			});
+		}
+		void trigger();
+	}, [watchedKategori, setValue, trigger]);
 
 	const tahun = useMemo(() => {
 		if (!watchedTanggal) return undefined;
@@ -116,7 +146,7 @@ export const EditForm = ({ onClose, data }: EditFormProps) => {
 				kode: selectedPenomoran?.kode,
 				kodeSkpd: selectedPenomoran?.kodeSkpd,
 				noUrut: data.noUrut,
-				noPlaceholder: WC_NO
+				noPlaceholder: '000'
 			}),
 		[
 			watchedNoTemplate,
@@ -131,16 +161,21 @@ export const EditForm = ({ onClose, data }: EditFormProps) => {
 	);
 
 	const onSubmit = async (input: OutputUpdateSchema) => {
+		const effectiveKategori = input.kategori || 'SURAT-KELUAR';
+		const isSkSubmit = effectiveKategori === 'SURAT-KEPUTUSAN';
+		const isLhuSubmit = effectiveKategori === 'LHU';
 		const payload: OutputUpdateSchema = {
 			skpdId: input.skpdId,
 			penomoranId: input.penomoranId,
 			klasifikasiId: input.klasifikasiId,
+			kategori: effectiveKategori,
 			namaSkpd: input.namaSkpd,
 			tanggal: input.tanggal,
 			noTemplate: input.noTemplate?.trim() ? input.noTemplate.trim() : null,
-			tujuan: input.tujuan,
-			tembusan: input.tembusan,
-			perihal: input.perihal,
+			tujuan: isSkSubmit ? [] : input.tujuan,
+			tembusan: isSkSubmit ? [] : input.tembusan,
+			perihal:
+				isSkSubmit || isLhuSubmit ? getKategoriSuratKeluarLabel(effectiveKategori) : input.perihal,
 			isiRingkas: input.isiRingkas,
 			sifat: input.sifat,
 			keterangan: input.keterangan ?? null
@@ -192,6 +227,14 @@ export const EditForm = ({ onClose, data }: EditFormProps) => {
 		<>
 			<LoadingOverlay isLoading={isSubmitting}>Menyimpan...</LoadingOverlay>
 			<form className='form-content' id='formEditSuratKeluar' onSubmit={handleSubmit(onSubmit)}>
+				<FormRadioGroupField
+					className='min-w-full!'
+					control={control}
+					fieldName='kategori'
+					items={KATEGORI_SURAT_KELUAR_OPTIONS}
+					label='Kategori Surat'
+					required
+				/>
 				<FormDateField
 					className='@lg:min-w-3xs'
 					control={control}
@@ -207,10 +250,16 @@ export const EditForm = ({ onClose, data }: EditFormProps) => {
 					label='SKPD'
 					onValueChange={(skpd) => {
 						if (skpd) {
-							setValue('namaSkpd', skpd.nama);
+							setValue('namaSkpd', skpd.nama, { shouldValidate: true });
 						}
 					}}
 					required
+				/>
+				<AlertSkpdPrerequisites
+					className='min-w-full!'
+					requirePenomoranSk={watchedKategori === 'SURAT-KELUAR'}
+					skpdId={watchedSkpdId}
+					tahun={tahun ? Number(tahun) : undefined}
 				/>
 
 				<FormSelectField
@@ -239,7 +288,8 @@ export const EditForm = ({ onClose, data }: EditFormProps) => {
 					params={{
 						skpdId: watchedSkpdId,
 						tahun: tahun ? Number(tahun) : undefined,
-						status: STATUS.ACTIVE
+						status: STATUS.ACTIVE,
+						kategori: watchedKategori
 					}}
 					required
 				/>
@@ -256,52 +306,68 @@ export const EditForm = ({ onClose, data }: EditFormProps) => {
 					required
 				/>
 
-				<FormTextField
+				<ReadonlyField
 					className='@lg:min-w-3xs'
-					control={control}
-					description={`Preview: ${previewNomor || '-'} (Wildcard: ${WC_SIFAT}, ${WC_KLASIFIKASI}, ${WC_KODE}, ${WC_SKPD}, ${WC_NO}, ${WC_BULAN}, ${WC_TAHUN})`}
-					fieldName='noTemplate'
-					label='Nomor Template (Opsional)'
-					placeholder={
-						selectedPenomoran?.template ||
-						`${WC_SIFAT}/${WC_KLASIFIKASI}/${WC_SKPD}/${WC_NO}/${WC_BULAN}/${WC_TAHUN}`
-					}
+					label='Preview Nomor Surat'
+					value={previewNomor || '-'}
 				/>
 				<ReadonlyField className='@lg:min-w-3xs' label='Nama SKPD' value={watch('namaSkpd')} />
 
-				<FormSortableCardListField
-					addButtonText='Tambah Tujuan Surat'
-					className='min-w-full'
-					control={control}
-					description='Daftar pihak/instansi tujuan surat. Seret (drag) item untuk mengatur urutan.'
-					emptyMessage='Belum ada tujuan surat'
-					fieldName='tujuan'
-					itemTitle='Pihak / Instansi Tujuan'
-					label='Tujuan Surat'
-					placeholder='Contoh: Kepala Badan Perencanaan Pembangunan, Riset dan Inovasi Daerah...'
-					required
-				/>
-				<FormSortableCardListField
-					addButtonText='Tambah Tembusan'
-					className='min-w-full'
-					control={control}
-					description='Daftar tembusan surat dinas. Seret (drag) item untuk menyesuaikan urutan hierarki.'
-					emptyMessage='Belum ada tembusan surat'
-					fieldName='tembusan'
-					itemTitle='Pihak Tembusan'
-					label='Tembusan Surat'
-					placeholder='Contoh: Bupati Lembata (sebagai laporan)...'
-				/>
+				{!isSk && (
+					<>
+						<FormSortableCardListField
+							addButtonText='Tambah Tujuan Surat'
+							className='min-w-full'
+							control={control}
+							description='Daftar pihak/instansi tujuan surat. Seret (drag) item untuk mengatur urutan.'
+							emptyMessage='Belum ada tujuan surat'
+							fieldName='tujuan'
+							itemTitle='Pihak / Instansi Tujuan'
+							label='Tujuan Surat'
+							placeholder='Contoh: Kepala Badan Perencanaan Pembangunan, Riset dan Inovasi Daerah...'
+							required
+						/>
+						<FormSortableCardListField
+							addButtonText='Tambah Tembusan'
+							className='min-w-full'
+							control={control}
+							description='Daftar tembusan surat dinas. Seret (drag) item untuk menyesuaikan urutan hierarki.'
+							emptyMessage='Belum ada tembusan surat'
+							fieldName='tembusan'
+							itemTitle='Pihak Tembusan'
+							label='Tembusan Surat'
+							placeholder='Contoh: Bupati Lembata (sebagai laporan)...'
+						/>
+					</>
+				)}
 
-				<FormTextField
+				{!hidePerihal && (
+					<FormTextField
+						className='min-w-full!'
+						control={control}
+						fieldName='perihal'
+						label='Perihal'
+						required
+					/>
+				)}
+
+				<FormTextareaField
 					className='min-w-full!'
 					control={control}
-					fieldName='perihal'
-					label='Perihal'
+					description={
+						isSk
+							? 'Wajib diawali "Surat Keputusan [Jabatan yang mengeluarkan] tentang [Judul Keputusan]"'
+							: undefined
+					}
+					fieldName='isiRingkas'
+					label='Isi Ringkas'
+					placeholder={
+						isSk
+							? 'Contoh: Surat Keputusan Kepala Dinas Lingkungan Hidup tentang Penetapan Tim...'
+							: undefined
+					}
 					required
 				/>
-
-				<FormTextareaField control={control} fieldName='isiRingkas' label='Isi Ringkas' required />
 				<FormTextareaField
 					control={control}
 					fieldName='keterangan'

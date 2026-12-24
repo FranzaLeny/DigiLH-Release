@@ -1,0 +1,2 @@
+CREATE TYPE "public"."surat_keluar_kategori_enum" AS ENUM('SURAT-KELUAR', 'SURAT-KEPUTUSAN', 'LHU');--> statement-breakpoint
+ALTER TABLE "dt_umum_surat_keluar" ADD COLUMN "kategori" "surat_keluar_kategori_enum" DEFAULT 'SURAT-KELUAR' NOT NULL;

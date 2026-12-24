@@ -3455,7 +3455,7 @@
 											"type": "boolean"
 										},
 										"token": {
-											"description": "Session token if autoSignInAfterVerification is enabled, otherwise null",
+											"description": "Session token if autoSignInAfterVerification is enabled and the email was not already verified, otherwise null",
 											"nullable": true,
 											"type": "string"
 										},

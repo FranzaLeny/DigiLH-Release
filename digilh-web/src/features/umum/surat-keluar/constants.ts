@@ -2,6 +2,7 @@ import type { Route } from 'next';
 
 import type { Statement } from '@/features/sistem/auth/auth-access';
 import { STATUS } from '@/shared/constants/status';
+import type { KATEGORI_SURAT_KELUAR } from '@/shared/constants/surat';
 
 export const ACCESS = 'surat_keluar';
 
@@ -30,6 +31,19 @@ export const ACTIONS_PERMISSION: Record<SuratKeluarAction, AccessPermission> = {
 };
 
 export const STATUS_SURAT_KELUAR = [STATUS.DRAFT, STATUS.REGISTERED];
+
+export type KategoriSuratKeluar = (typeof KATEGORI_SURAT_KELUAR)[number];
+
+export const KATEGORI_SURAT_KELUAR_OPTIONS: { label: string; value: KategoriSuratKeluar }[] = [
+	{ label: 'Surat Keluar', value: 'SURAT-KELUAR' },
+	{ label: 'Surat Keputusan', value: 'SURAT-KEPUTUSAN' },
+	{ label: 'Laporan Hasil Uji (LHU)', value: 'LHU' }
+];
+
+export const getKategoriSuratKeluarLabel = (kategori?: KategoriSuratKeluar | null) =>
+	KATEGORI_SURAT_KELUAR_OPTIONS.find((item) => item.value === kategori)?.label ||
+	kategori ||
+	'Surat Keluar';
 
 export const SIFAT_SURAT = [
 	{ label: 'Biasa', value: 'B', code: 'B' },
@@ -66,9 +80,13 @@ export const QUERY_KEYS = {
 } as const;
 
 export const INITIAL_DEFAULT_VALUES = {
+	kategori: 'SURAT-KELUAR' as KategoriSuratKeluar,
+	namaSkpd: '',
 	tanggal: new Date().toISOString().slice(0, 10),
 	tujuan: [],
 	tembusan: [],
+	perihal: '',
+	isiRingkas: '',
 	sifat: SIFAT_SURAT[0].value,
 	keterangan: null,
 	penomoranId: '',

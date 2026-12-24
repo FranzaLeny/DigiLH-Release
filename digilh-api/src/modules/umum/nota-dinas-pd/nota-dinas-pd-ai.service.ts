@@ -195,3 +195,71 @@ export const generateNotaDinasWithGemini = async (params: {
 		hasilDiharapkan: hasil
 	};
 };
+
+export interface PerjalananDinasAiContent {
+	maksudPd: string;
+	dasar: string[];
+	tujuan: string[];
+}
+
+export const generatePerjalananDinasWithGemini = async (params: {
+	namaSkpd: string;
+	perihal: string;
+	dasar: string[];
+	hasilDiharapkan: string[];
+	tanggalBerangkat: string;
+	tanggalPulang: string;
+	jumlahHari: number;
+	tempatTujuan: string;
+	maksudPd: string;
+	pelaksana: Array<{ nama: string; jabatan: string }>;
+}): Promise<PerjalananDinasAiContent> => {
+	const pelaksanaStr = params.pelaksana.map((p) => `${p.nama} (${p.jabatan})`).join(', ');
+	const prompt = [
+		`SKPD/OPD: ${params.namaSkpd}`,
+		`Perihal Nota Dinas: ${params.perihal}`,
+		`Dasar Nota Dinas: ${params.dasar.join('; ')}`,
+		`Hasil yang Diharapkan: ${params.hasilDiharapkan.join('; ')}`,
+		`Pelaksana: ${pelaksanaStr}`,
+		`Waktu: ${formatDate(params.tanggalBerangkat)} s/d ${formatDate(params.tanggalPulang)} (${params.jumlahHari} hari)`,
+		`Tempat Tujuan: ${params.tempatTujuan}`,
+		`Maksud Awal: ${params.maksudPd}`
+	].join('\n');
+
+	const systemInstruction = [
+		'Anda staf administrasi pemerintah daerah Kabupaten Lembata.',
+		'Susun draf Surat Perintah Tugas (SPT) Perjalanan Dinas yang ringkas, baku, dan resmi berdasarkan Nota Dinas PD.',
+		'Keluarkan JSON valid sesuai schema: maksudPd (1 kalimat padat tanpa awalan kata kerja berlebihan), dasar (array 1-3 poin dasar hukum/penugasan), dan tujuan (array 1-3 poin tujuan pelaksanaan).'
+	].join(' ');
+
+	const responseSchema = {
+		type: 'OBJECT',
+		properties: {
+			maksudPd: { type: 'STRING' },
+			dasar: { type: 'ARRAY', items: { type: 'STRING' } },
+			tujuan: { type: 'ARRAY', items: { type: 'STRING' } }
+		},
+		required: ['maksudPd', 'dasar', 'tujuan']
+	};
+
+	const res = await callGeminiGenerateContent({ prompt, systemInstruction, responseSchema });
+	if (!res.ok) {
+		throw new AppError({
+			message: `Gagal memanggil layanan Gemini AI: ${res.statusText || res.status}`,
+			errorCode: 'AI_SERVICE_ERROR',
+			statusCode: 500
+		});
+	}
+
+	const resJson = (await res.json()) as {
+		candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+	};
+	const parsed = parseGeminiJson<PerjalananDinasAiContent>(
+		resJson?.candidates?.[0]?.content?.parts?.[0]?.text
+	);
+	return {
+		maksudPd: parsed.maksudPd?.trim() || params.maksudPd,
+		dasar: parsed.dasar?.filter((d) => d.trim().length > 0) || params.dasar,
+		tujuan: parsed.tujuan?.filter((t) => t.trim().length > 0) || params.hasilDiharapkan
+	};
+};

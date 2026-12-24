@@ -44,6 +44,7 @@ export const skpd = pgTable(
 			'gin',
 			sql`(coalesce(${table.nama}, '') || ' ' || coalesce(${table.kode}, '')) gin_trgm_ops`
 		),
+		index('idx_umum_skpd_skpd_id').on(table.skpdId),
 		index('idx_umum_skpd_is_default').on(table.isDefault).where(sql`${table.isDefault} = 1`),
 		foreignKey({ name: 'fk_umum_skpd_skpd_id', columns: [table.skpdId], foreignColumns: [table.id] })
 			.onDelete('no action')

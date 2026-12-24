@@ -11,6 +11,7 @@ import {
 
 import { DasarTujuanModal } from '@/features/umum/perjalanan-dinas/components/form/modals';
 import { SortableTable } from '@/features/umum/perjalanan-dinas/components/form/sortable';
+import { AlertSkpdPrerequisites } from '@/features/umum/skpd/components/common/alert-skpd-prerequisites';
 import { FormSkpdField } from '@/features/umum/skpd/components/common/field-skpd';
 import type { SkpdListItem } from '@/features/umum/skpd/types';
 import { DateRangeField } from '@/shared/components/field/date-range';
@@ -34,6 +35,8 @@ const getValueDate = (value?: string | null) => (value ? parsePlainDate(value) :
 export const TabUmum = ({ control, setValue }: TabUmumProps) => {
 	const { defaultValues, errors } = useFormState({ control });
 	const jumlahHari = useWatch({ control, name: 'jumlahHari' });
+	const skpdId = useWatch({ control, name: 'skpdId' });
+	const tahun = useWatch({ control, name: 'tahun' });
 
 	const [isModalOpen, setIsModalOpen] = useState(false);
 	const [editIndex, setEditIndex] = useState<number | null>(null);
@@ -80,6 +83,14 @@ export const TabUmum = ({ control, setValue }: TabUmumProps) => {
 					onValueChange={handleSkpdChange}
 					params={{ status: STATUS.ACTIVE }}
 					required
+				/>
+				<AlertSkpdPrerequisites
+					className='min-w-full!'
+					requireKopSurat
+					requirePegawai
+					requirePenomoranSk
+					skpdId={skpdId}
+					tahun={tahun}
 				/>
 				<FormTextField
 					className='@lg:min-w-[calc(50%-var(--spacing)*4)]'

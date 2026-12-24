@@ -3,6 +3,7 @@ import { relations } from 'drizzle-orm';
 import { user } from '@modules/sistem/auth/auth.schema';
 import { suratKlasifikasi } from '@modules/umum/klasifikasi-surat/klasifikasi-surat.schema';
 import { kopSurat } from '@modules/umum/kop-surat/kop-surat.schema';
+import { notaDinasPd } from '@modules/umum/nota-dinas-pd/nota-dinas-pd.schema';
 import { pangkatGolongan } from '@modules/umum/pangkat-golongan/pangkat-golongan.schema';
 import { pegawai } from '@modules/umum/pegawai/pegawai.schema';
 import { penomoran } from '@modules/umum/penomoran/penomoran.schema';
@@ -20,6 +21,11 @@ export const perjalananDinasRelations = relations(perjalananDinas, ({ one, many 
 		fields: [perjalananDinas.id],
 		references: [perjalananDinasLaporan.perjalananDinasId],
 		relationName: 'perjalanan_dinas_laporan'
+	}),
+	notaDinasPd: one(notaDinasPd, {
+		fields: [perjalananDinas.notaDinasPdId],
+		references: [notaDinasPd.id],
+		relationName: 'perjalanan_dinas_nota_dinas_pd'
 	}),
 	pelaksana: many(perjalananDinasPelaksana),
 	dasar: many(perjalananDinasDasar),

@@ -2,6 +2,29 @@
 
 Seluruh perubahan penting pada ekosistem DigiLH dicatat di dokumen ini mengikuti format [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan [Semantic Versioning](https://semver.org/lang/id/).
 
+## [v0.2.3] - 2026-12-24
+
+Pembaruan v0.2.3 menghadirkan integrasi relasi Nota Dinas dengan Perjalanan Dinas, kategori surat keluar, RBAC jenis naskah dan dokumen publik, dukungan kop surat induk dan global, validasi prasyarat SKPD, serta berbagai perbaikan antarmuka pengguna pada digilh-api dan digilh-web.
+
+### Ditambahkan
+- Menambahkan relasi dua arah antara Nota Dinas Perjalanan Dinas dan Surat Perjalanan Dinas beserta integrasi agenda surat keluar.
+- Menambahkan kolom kategori pada surat keluar beserta validasi penomoran dan RBAC jenis naskah.
+- Menambahkan endpoint prasyarat SKPD dan dukungan filter kop surat untuk SKPD induk dan global.
+- Menambahkan halaman terpisah dan intercept route untuk Jenis Naskah serta preview cetak tanpa nomor.
+
+### Diubah
+- Menyesuaikan kolom file tipe dan file ukuran pada layanan dokumen publik serta sinkronisasi RBAC.
+- Memperbarui dummy staging data dan script seed agar sesuai dengan skema database terbaru.
+- Memindahkan posisi nomor versi ke footer pada route yang dilindungi.
+
+### Diperbaiki
+- Memperbaiki validasi penghapusan jenis naskah aktif dan pengaktifan ulang penomoran yang terkunci.
+- Memperbaiki tombol pembatalan pengajuan, redaksi catatan dasar peraturan, modal impersonate, dan reset field pegawai.
+- Memperbaiki perlindungan flag default SKPD dan daftar model Gemini.
+
+### Pemeliharaan
+- Menyertakan migrasi database Drizzle dari 0005 hingga 0008.
+
 ## [v0.2.2] - 2026-12-23
 
 Rilis ini memperkenalkan fitur filter SKPD berdasarkan relasi data (usedBy) di berbagai modul, memperketat validasi status Perjalanan Dinas, serta melakukan perbaikan UI/UX pada modul Nota Dinas PD dan laporan terkait.

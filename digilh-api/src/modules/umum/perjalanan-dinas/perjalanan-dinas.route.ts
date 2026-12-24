@@ -3,6 +3,7 @@ import factory from '@core/lib/hono/factory';
 
 import {
 	createPerjalananDinasHandler,
+	generatePerjalananDinasFromNotaDinasHandler,
 	getLaporanPerjalananDinasHandler,
 	getManyPelaksanaHandler,
 	getPerjalananDinasByIdHandler,
@@ -22,6 +23,7 @@ const route = factory.createApp();
 route.get('/', ...getPerjalananDinasListHandler);
 route.get('/count', ...getPerjalananDinasCountHandler);
 route.post('/', ...createPerjalananDinasHandler);
+route.post('/from-nota-dinas', ...generatePerjalananDinasFromNotaDinasHandler);
 route.get('/report/pelaksana', ...getPerjalananDinasReportHandler);
 route.get('/pelaksana', ...getManyPelaksanaHandler);
 route.get('/registered', ...getPerjalananDinasRegisterBookHandler);

@@ -446,6 +446,7 @@ export const assignSuratPengantarRegisterNumber = async (id: string, userId: str
 		const suratKeluarData: SuratKeluarInsert = {
 			skpdId: current.skpdId,
 			penomoranId: current.penomoranId,
+			kategori: 'SURAT-KELUAR',
 			klasifikasiId: current.klasifikasiId,
 			namaSkpd: current.namaSkpd,
 			tanggal: current.tanggal,

@@ -27,6 +27,7 @@ export type PelaksanaRow = {
 
 export type PerjalananDinasRow = {
 	id: string;
+	notaDinasPdId?: string | null;
 	isLanjutan: number;
 	withSpd: number;
 	tingkatPd: string | null;
@@ -80,6 +81,7 @@ type PelaksanaList = PelaksanaRow;
 export type PerjalananDinasListItem = Pick<
 	PerjalananDinasRow,
 	| 'id'
+	| 'notaDinasPdId'
 	| 'maksudPd'
 	| 'status'
 	| 'tanggal'
@@ -258,3 +260,37 @@ export type PerjalananDinasLaporan = {
 };
 
 export type GenerateLaporanParams = { regenerate?: boolean };
+
+export type GeneratePerjalananDinasDariNotaDinasInput = {
+	notaDinasPdId: string;
+	gunakanAi?: boolean;
+};
+
+export type PerjalananDinasDraftSuggestion = {
+	notaDinasPdId: string;
+	skpdId: string;
+	klasifikasiId: string;
+	kopSuratId: string | null;
+	tanggal: string;
+	tahun: number;
+	dasar: string[];
+	tujuan: string[];
+	tempatBerangkat: string;
+	tempatTujuan: string;
+	maksudPd: string;
+	tanggalBerangkat: string;
+	tanggalPulang: string;
+	jumlahHari: number;
+	tingkatPd: string | null;
+	alatAngkut: string;
+	subBlId: string | null;
+	akunId: string | null;
+	kodeRekening: string | null;
+	tempatTtd: string;
+	pegawaiTtdId: string | null;
+	namaTtd: string;
+	jabatanTtd: string | null;
+	pangkatTtd: string | null;
+	nipTtd: string | null;
+	pelaksana: PerjalananDinasPelaksanaInput[];
+};

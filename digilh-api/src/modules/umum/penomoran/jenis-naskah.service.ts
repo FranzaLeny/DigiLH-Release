@@ -109,7 +109,7 @@ export const modifyJenisNaskah = async (id: string, data: JenisNaskahUpdateInput
 
 export const removeJenisNaskah = async (id: string) => {
 	return db.transaction(async (tx) => {
-		await resolveOrThrow(() => findJenisNaskahById({ id, client: tx }), {
+		const current = await resolveOrThrow(() => findJenisNaskahById({ id, client: tx }), {
 			id,
 			dataName: 'Jenis Naskah',
 			notFoundErrorCode: 'NOT_FOUND'
@@ -121,6 +121,14 @@ export const removeJenisNaskah = async (id: string) => {
 				message: 'Jenis Naskah masih digunakan oleh data penomoran atau dokumen.',
 				errorCode: 'DATA_IN_USE',
 				statusCode: 409
+			});
+		}
+
+		if (current.status === STATUS.ACTIVE) {
+			throw new AppError({
+				message: 'Jenis Naskah berstatus aktif tidak dapat dihapus. Nonaktifkan terlebih dahulu.',
+				errorCode: 'DATA_LOCKED',
+				statusCode: 422
 			});
 		}
 

@@ -11,6 +11,7 @@ import {
 	findDefaultSkpd,
 	findManySkpd,
 	findSkpdById,
+	findSkpdPrerequisites,
 	insertSkpd,
 	updateSkpd,
 	updateSkpdResetDefault
@@ -51,6 +52,10 @@ export const getSkpdCount = async (options: CountSkpdOptions) => {
 
 export const getSkpdById = async (id: string, include?: 'subSkpd'[]) => {
 	return resolveOrThrow(() => findSkpdById({ id, relations: include }), { id, dataName: 'SKPD' });
+};
+
+export const getSkpdPrerequisites = async (id: string, tahun: number) => {
+	return resolveOrThrow(() => findSkpdPrerequisites({ id, tahun }), { id, dataName: 'SKPD' });
 };
 
 export const createSkpd = async (data: SkpdInput, userId: string) => {

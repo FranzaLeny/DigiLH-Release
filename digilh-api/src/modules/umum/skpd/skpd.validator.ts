@@ -20,6 +20,7 @@ import {
 	uuidv7
 } from 'zod/mini';
 
+import { getCurrentYear } from '@core/utils/date';
 import { OffsetSchema, statusSchema } from '@/core/validators/zod';
 
 export const SkpdParamSchema = strictObject({ id: uuidv7() });
@@ -48,6 +49,7 @@ export const PaginationSchema = partial(
 		skpdId: uuidv7(),
 		isDefault: coerce.number().check(int32()),
 		usedBy: union([enumUsedBy, array(enumUsedBy).check(minLength(1))]),
+		usedByMode: enum_(['any', 'all']),
 		status: union([
 			coerce.number().check(statusSchema),
 			array(coerce.number().check(statusSchema)).check(minLength(2))
@@ -62,7 +64,12 @@ export const SkpdCountSchema = pick(PaginationSchema, {
 	skpdId: true,
 	isSubUnit: true,
 	isDefault: true,
-	usedBy: true
+	usedBy: true,
+	usedByMode: true
+});
+
+export const SkpdPrerequisitesQuerySchema = strictObject({
+	tahun: _default(coerce.number().check(int32(), nonnegative()), getCurrentYear)
 });
 
 const enumRelation = enum_(['subSkpd']);

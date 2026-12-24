@@ -66,6 +66,12 @@ export const kopSurat = pgTable(
 
 	(table) => [
 		index('idx_umum_kop_surat_search').using('gin', table.nama.op('gin_trgm_ops')),
+		index('idx_umum_kop_surat_skpd_status').on(table.skpdId, table.status),
+		index('idx_umum_kop_surat_status_default_created').on(
+			table.status,
+			table.isDefault,
+			table.createdAt
+		),
 		index('idx_umum_kop_surat_is_default_skpd')
 			.on(table.isDefault, table.skpdId)
 			.where(sql`${table.isDefault} = 1`),

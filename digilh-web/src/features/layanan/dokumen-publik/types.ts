@@ -20,8 +20,8 @@ export type DokumenPublikRow = {
 	tahun: string;
 	deskripsi: string | null;
 	fileUrl: string;
-	fileTipe: string;
-	fileUkuran: string;
+	fileTipe: string | null;
+	fileUkuran: string | null;
 	fileSizeBytes: number | null;
 	downloadCount: number;
 	apakahUnggulan: boolean;
@@ -53,8 +53,8 @@ export type DokumenPublikCreateInput = {
 	tahun: string;
 	deskripsi?: string | null;
 	fileUrl: string;
-	fileTipe?: string;
-	fileUkuran: string;
+	fileTipe?: string | null;
+	fileUkuran?: string | null;
 	fileSizeBytes?: number | null;
 	apakahUnggulan?: boolean;
 };

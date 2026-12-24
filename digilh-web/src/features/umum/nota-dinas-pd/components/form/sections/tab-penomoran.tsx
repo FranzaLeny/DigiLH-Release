@@ -8,18 +8,9 @@ import type { SuratKlasifikasiListItem } from '@/features/umum/klasifikasi-surat
 import { FormPenomoranField } from '@/features/umum/penomoran/components/common/field-penomoran';
 import type { PenomoranListItem } from '@/features/umum/penomoran/types';
 import { FormDateField } from '@/shared/components/field/date';
-import { FormTextField } from '@/shared/components/field/text';
+import { ReadonlyField } from '@/shared/components/field/readonly';
 import { TabsContent } from '@/shared/components/ui/shadcn/tabs';
 import { STATUS } from '@/shared/constants/status';
-import {
-	WC_BULAN,
-	WC_KLASIFIKASI,
-	WC_KODE,
-	WC_NO,
-	WC_SIFAT,
-	WC_SKPD,
-	WC_TAHUN
-} from '@/shared/constants/surat';
 import { resolveNomorSuratPreview } from '@/shared/utils/format';
 import { useGetOpsiPenomoranNotaDinas } from '../../../hooks';
 import type { InputNotaDinasSchema, OutputNotaDinasSchema } from '../../../schema';
@@ -50,15 +41,23 @@ export const TabPenomoran = ({ control, setValue, defaultValues }: TabPenomoranP
 		() => opsiPenomoran?.items.find((item) => item.id === penomoranId) ?? null,
 		[opsiPenomoran?.items, penomoranId]
 	);
+	const matchedDefault = useMemo(
+		() =>
+			opsiPenomoran?.items.find(
+				(item) => item.id === opsiPenomoran.defaultPenomoranId && item.skpdId === skpdId
+			) ?? null,
+		[opsiPenomoran?.items, opsiPenomoran?.defaultPenomoranId, skpdId]
+	);
 
 	useEffect(() => {
-		if (!penomoranId && opsiPenomoran?.defaultPenomoranId) {
-			setValue('penomoranId', opsiPenomoran.defaultPenomoranId, {
-				shouldValidate: true,
-				shouldDirty: true
-			});
+		if (!penomoranId) setPenomoran(null);
+	}, [penomoranId]);
+
+	useEffect(() => {
+		if (!penomoranId && matchedDefault?.id) {
+			setValue('penomoranId', matchedDefault.id, { shouldValidate: true, shouldDirty: true });
 		}
-	}, [penomoranId, opsiPenomoran?.defaultPenomoranId, setValue]);
+	}, [penomoranId, matchedDefault?.id, setValue]);
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: isi wildcard default sekali saat auto-pilih penomoran pada draft baru
 	useEffect(() => {
@@ -78,7 +77,7 @@ export const TabPenomoran = ({ control, setValue, defaultValues }: TabPenomoranP
 				kode: effectivePenomoran?.kode?.trim(),
 				kodeSkpd: effectivePenomoran?.kodeSkpd?.trim(),
 				noUrut: defaultValues?.noUrut,
-				noPlaceholder: WC_NO
+				noPlaceholder: '000'
 			}),
 		[
 			noTemplate,
@@ -104,6 +103,7 @@ export const TabPenomoran = ({ control, setValue, defaultValues }: TabPenomoranP
 				<FormPenomoranField
 					className='@lg:min-w-[calc(50%-var(--spacing)*4)]'
 					control={control}
+					defaultValue={defaultValues?.penomoran}
 					disabled={!skpdId || !tahun}
 					fieldName='penomoranId'
 					label='Buku Register Surat Keluar'
@@ -116,7 +116,7 @@ export const TabPenomoran = ({ control, setValue, defaultValues }: TabPenomoranP
 							});
 						}
 					}}
-					params={{ kategori: 'SURAT-KELUAR', tahun, status: STATUS.ACTIVE }}
+					params={{ skpdId, kategori: 'SURAT-KELUAR', tahun, status: STATUS.ACTIVE }}
 					required
 				/>
 				<FormKlasifikasiField
@@ -128,13 +128,10 @@ export const TabPenomoran = ({ control, setValue, defaultValues }: TabPenomoranP
 					onValueChange={(item) => setKlasifikasi(item ?? null)}
 					required
 				/>
-				<FormTextField
+				<ReadonlyField
 					className='@lg:min-w-[calc(50%-var(--spacing)*4)]'
-					control={control}
-					description={`Preview: ${previewNomor || '-'} (Wildcard: ${WC_SIFAT}, ${WC_KLASIFIKASI}, ${WC_KODE}, ${WC_SKPD}, ${WC_NO}, ${WC_BULAN}, ${WC_TAHUN})`}
-					fieldName='noTemplate'
-					label='Format Template Nomor Surat'
-					placeholder={`${WC_SIFAT}/${WC_KLASIFIKASI}/${WC_SKPD}/${WC_NO}/${WC_BULAN}/${WC_TAHUN}`}
+					label='Preview Nomor Nota Dinas'
+					value={previewNomor || '-'}
 				/>
 			</div>
 		</TabsContent>

@@ -3,6 +3,7 @@ import {
 	foreignKey,
 	index,
 	integer,
+	pgEnum,
 	pgTable,
 	smallint,
 	timestamp,
@@ -11,11 +12,14 @@ import {
 } from 'drizzle-orm/pg-core';
 
 import { STATUS } from '@core/constants/status';
+import { KATEGORI_SURAT_KELUAR } from '@core/constants/surat';
 import { UUID_GENERATOR } from '@core/constants/uuid';
 import { user } from '@modules/sistem/auth/auth.schema';
 import { suratKlasifikasi } from '@modules/umum/klasifikasi-surat/klasifikasi-surat.schema';
 import { penomoran } from '@modules/umum/penomoran/penomoran.schema';
 import { skpd } from '@modules/umum/skpd/skpd.schema';
+
+export const suratKeluarKategoriEnum = pgEnum('surat_keluar_kategori_enum', KATEGORI_SURAT_KELUAR);
 
 export const suratKeluar = pgTable(
 	'dt_umum_surat_keluar',
@@ -23,6 +27,7 @@ export const suratKeluar = pgTable(
 		id: uuid('id').default(UUID_GENERATOR).primaryKey(),
 		skpdId: uuid('skpd_id').notNull(),
 		penomoranId: uuid('penomoran_id').notNull(),
+		kategori: suratKeluarKategoriEnum('kategori').notNull().default('SURAT-KELUAR'),
 
 		klasifikasiId: uuid('klasifikasi_id').notNull(),
 		namaSkpd: varchar('nama_skpd', { length: 255 }).notNull(),

@@ -103,7 +103,9 @@ export const DocumentsSection = async ({
 							</div>
 
 							<div className='border-border/60 flex items-center justify-between gap-4 border-t pt-3 sm:border-t-0 sm:pt-0'>
-								<span className='text-muted-foreground font-mono text-xs'>{doc.fileSize}</span>
+								{doc.fileSize ? (
+									<span className='text-muted-foreground font-mono text-xs'>{doc.fileSize}</span>
+								) : null}
 								{doc.downloadUrl ? (
 									<Button
 										aria-label={`Unduh File: ${doc.title}`}

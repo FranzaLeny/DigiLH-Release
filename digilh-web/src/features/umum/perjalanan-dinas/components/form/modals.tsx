@@ -138,7 +138,7 @@ export const PelaksanaModal = (props: PelaksanaModalProps) => {
 		setError,
 		setValue,
 		watch,
-		formState: { isValid, isDirty, errors },
+		formState: { isValid, isDirty },
 		trigger
 	} = useForm<PelaksanaFormInput, unknown, PelaksanaFormOutput>({
 		resolver: zodResolver(pelaksanaSchema),
@@ -168,7 +168,7 @@ export const PelaksanaModal = (props: PelaksanaModalProps) => {
 	};
 
 	const handlePegawaiChange = (pegawai?: PegawaiListItem | null) => {
-		if (pegawai) {
+		if (pegawai?.id) {
 			const no = defaultValues?.value?.nomorUrut ?? (excludedPegawaiIds?.length || 0) + 1;
 			setValue('nomorUrut', no, { shouldValidate: true });
 			setValue('nama', pegawai.nama, { shouldValidate: true });
@@ -182,8 +182,19 @@ export const PelaksanaModal = (props: PelaksanaModalProps) => {
 			setValue('tanggalLahir', pegawai.tanggalLahir || null, { shouldValidate: true });
 			setValue('pegawaiId', pegawai.id || null, { shouldValidate: true });
 			setValue('pangkatGol', pegawai.kodePangkatGolongan || null, { shouldValidate: true });
-			validateAll();
+		} else {
+			setValue('pegawaiId', null, { shouldValidate: true });
+			setValue('nama', '', { shouldValidate: true });
+			setValue('nip', null, { shouldValidate: true });
+			setValue('jabatan', '', { shouldValidate: true });
+			setValue('jenisPegawai', 'PNS', { shouldValidate: true });
+			setValue('unitKerja', '', { shouldValidate: true });
+			setValue('tanggalLahir', null, { shouldValidate: true });
+			setValue('pangkatGol', null, { shouldValidate: true });
+			setValue('eselon', 6, { shouldValidate: true });
+			setValue('keterangan', 'Non Eselon', { shouldValidate: true });
 		}
+		validateAll();
 	};
 
 	const onSubmit = (data: PelaksanaInput) => {
@@ -264,7 +275,6 @@ export const PelaksanaModal = (props: PelaksanaModalProps) => {
 					</DialogTitle>
 				</DialogHeader>
 				<div className='flex max-h-full max-w-full grow flex-wrap gap-4 overflow-auto overscroll-contain p-3 *:min-w-2xs *:flex-1 *:first:min-w-full'>
-					{JSON.stringify(errors)}
 					<FormPegawaiField
 						control={control}
 						fieldName='pegawaiId'

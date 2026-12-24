@@ -249,7 +249,9 @@ export const GuestDocumentsPage = () => {
 								</div>
 
 								<div className='border-border/60 flex flex-col-reverse items-center justify-between gap-1 border-t pt-3 sm:border-t-0 sm:pt-0'>
-									<span className='text-muted-foreground font-mono text-xs'>{doc.fileUkuran}</span>
+									{doc.fileUkuran ? (
+										<span className='text-muted-foreground font-mono text-xs'>{doc.fileUkuran}</span>
+									) : null}
 									<Button
 										aria-label={`Unduh ${doc.judul}`}
 										className='bg-emerald-800 text-white hover:bg-emerald-900 dark:bg-emerald-700'

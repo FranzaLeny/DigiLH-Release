@@ -2,6 +2,7 @@
 
 import { BadgeCheck, LogOut } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import { toast } from 'sonner';
 
 import { useSessionContext } from '@/features/sistem/auth/providers/session-provider';
 import { signOut, stopImpersonating } from '@/features/sistem/auth/service';
@@ -21,13 +22,22 @@ export const UserDropdown = () => {
 	const { session, user, refetch } = useSessionContext();
 	const router = useRouter();
 	const handleSignOut = async () => {
-		await signOut();
-		await refetch();
-		router.replace('/');
+		try {
+			await signOut();
+		} catch {
+			toast.error('Gagal keluar dari server, mengarahkan ke halaman awal...');
+		} finally {
+			await refetch().catch(() => {});
+			router.replace('/');
+		}
 	};
 	const handleStopImpersonating = async () => {
-		await stopImpersonating();
-		return await refetch();
+		try {
+			await stopImpersonating();
+			await refetch();
+		} catch {
+			toast.error('Gagal menghentikan sesi impersonate');
+		}
 	};
 	const canStopImpersonating = !!session?.impersonatedBy;
 	return (

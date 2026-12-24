@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 
 import { useSessionContext } from '@/features/sistem/auth/providers/session-provider';
+import { getPermissions } from '@/features/sistem/auth/service';
 import { Loading } from '@/shared/components/ui/loading';
 import { StatusBadge } from '@/shared/components/ui/status';
 import {
@@ -65,6 +66,7 @@ export const DokumenPublikListPage = () => {
 	const { user } = useSessionContext();
 	const actions = getDokumenPublikActions({ userRole: user?.role });
 	const canCreate = actions.has('create');
+	const canCreateKategori = getPermissions('kategori_dokumen', user?.role).has('create');
 
 	const { data, meta, isLoading, isRefetching, refetch } = usePaginationQuery<DokumenPublikListItem>(
 		{ endpoint: API_PATH, queryKey: QUERY_KEYS.list(), pathname: PATHNAME, params: PARAMS }
@@ -76,7 +78,7 @@ export const DokumenPublikListPage = () => {
 			{isRefetching && <Loading className='absolute z-20' />}
 			<TableActionSection
 				extraActions={
-					canCreate ? (
+					canCreateKategori ? (
 						<CreateButton disabled={isRefetching} href={`${PATHNAME}/create/kategori`} variant='outline'>
 							Tambah Kategori
 						</CreateButton>
@@ -119,10 +121,10 @@ export const DokumenPublikListPage = () => {
 					{(item) => (
 						<>
 							<TableCell className='text-xs font-medium'>{item.kategori?.nama || '-'}</TableCell>
-							<TableCell className='max-w-xs truncate font-medium'>{item.judul}</TableCell>
+							<TableCell className='min-w-64 font-medium whitespace-normal'>{item.judul}</TableCell>
 							<TableCell className='font-mono text-xs'>{item.nomorDokumen || '-'}</TableCell>
 							<TableCell className='text-xs'>{item.tahun}</TableCell>
-							<TableCell className='text-xs'>{item.fileUkuran}</TableCell>
+							<TableCell className='text-xs'>{item.fileUkuran || '-'}</TableCell>
 							<TableCell className='font-mono text-xs'>{item.downloadCount}</TableCell>
 							<TableCell className='text-center'>
 								<StatusBadge status={item.status} />

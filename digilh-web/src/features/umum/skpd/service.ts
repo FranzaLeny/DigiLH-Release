@@ -15,6 +15,7 @@ import type {
 	Skpd,
 	SkpdCreateInput,
 	SkpdListItem,
+	SkpdPrerequisites,
 	SkpdRow,
 	SkpdUpdateInput
 } from './types';
@@ -28,6 +29,14 @@ export const getSkpdDetail = async (
 	signal?: AbortSignal
 ) => {
 	return await apiGet<Skpd>(`${API_PATH}/${id}`, { signal, params });
+};
+
+export const getSkpdPrerequisites = async (
+	id: string,
+	params?: { tahun?: number },
+	signal?: AbortSignal
+) => {
+	return await apiGet<SkpdPrerequisites>(`${API_PATH}/${id}/prerequisites`, { signal, params });
 };
 
 export const createSkpd = async (data: SkpdCreateInput) => {

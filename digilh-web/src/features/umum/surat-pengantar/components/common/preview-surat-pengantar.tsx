@@ -40,9 +40,8 @@ export const PreviewSuratPengantar = ({
 			klasifikasiKode: data.klasifikasi?.kode,
 			kode: data.penomoran?.kode,
 			kodeSkpd: data.penomoran?.kodeSkpd,
-			noUrut: data.noUrut,
-			noPlaceholder: '...'
-		}) || (data.noUrut ? String(data.noUrut) : '....................');
+			noPlaceholder: '.... .....'
+		}) || '.... .....';
 
 	const sortedItems = [...(data.items ?? [])].sort((a, b) => a.nomorUrut - b.nomorUrut);
 	const hasMultipleTujuan = data.tujuan.length > 1;

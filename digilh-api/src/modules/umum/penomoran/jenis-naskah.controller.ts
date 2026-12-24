@@ -17,7 +17,7 @@ import {
 } from './jenis-naskah.validator';
 
 export const getJenisNaskahListHandler = factory.createHandlers(
-	authMiddleware({ penomoran: ['list'] }),
+	authMiddleware({ jenis_naskah: ['list'] }),
 	zValidator('query', JenisNaskahFindSchema, 'Mendapatkan Daftar Jenis Naskah'),
 	async (c) => {
 		const query = c.req.valid('query');
@@ -27,7 +27,7 @@ export const getJenisNaskahListHandler = factory.createHandlers(
 );
 
 export const getJenisNaskahByIdHandler = factory.createHandlers(
-	authMiddleware({ penomoran: ['get'] }),
+	authMiddleware({ jenis_naskah: ['get'] }),
 	zValidator('param', JenisNaskahParamSchema, 'Mendapatkan Detail Jenis Naskah'),
 	async (c) => {
 		const { id } = c.req.valid('param');
@@ -37,7 +37,7 @@ export const getJenisNaskahByIdHandler = factory.createHandlers(
 );
 
 export const createJenisNaskahHandler = factory.createHandlers(
-	authMiddleware({ penomoran: ['create'] }),
+	authMiddleware({ jenis_naskah: ['create'] }),
 	zValidator('json', JenisNaskahCreateSchema, 'Membuat Jenis Naskah'),
 	async (c) => {
 		const data = c.req.valid('json');
@@ -47,7 +47,7 @@ export const createJenisNaskahHandler = factory.createHandlers(
 );
 
 export const updateJenisNaskahHandler = factory.createHandlers(
-	authMiddleware({ penomoran: ['update'] }),
+	authMiddleware({ jenis_naskah: ['update'] }),
 	zValidator('param', JenisNaskahParamSchema, 'ID Jenis Naskah'),
 	zValidator('json', JenisNaskahUpdateSchema, 'Memperbarui Jenis Naskah'),
 	async (c) => {
@@ -59,7 +59,7 @@ export const updateJenisNaskahHandler = factory.createHandlers(
 );
 
 export const deleteJenisNaskahHandler = factory.createHandlers(
-	authMiddleware({ penomoran: ['delete'] }),
+	authMiddleware({ jenis_naskah: ['delete'] }),
 	zValidator('param', JenisNaskahParamSchema, 'Menghapus Jenis Naskah'),
 	async (c) => {
 		const { id } = c.req.valid('param');

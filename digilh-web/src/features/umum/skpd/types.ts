@@ -58,6 +58,17 @@ export type SkpdUsedBy =
 	| 'presensi'
 	| 'kop-surat';
 
+export type SkpdPrerequisites = {
+	skpdId: string;
+	tahun: number;
+	hasKopSurat: boolean;
+	hasPegawai: boolean;
+	hasSubKegiatan: boolean;
+	hasPenomoranSt: boolean;
+	hasPenomoranSpd: boolean;
+	hasPenomoranSk: boolean;
+};
+
 export type GetSkpdParams = {
 	search?: string;
 	limit?: number;

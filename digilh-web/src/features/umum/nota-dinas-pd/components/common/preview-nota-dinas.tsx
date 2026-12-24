@@ -34,9 +34,8 @@ export const PreviewNotaDinas = ({
 			klasifikasiKode: data.klasifikasi?.kode,
 			kode: data.penomoran?.kode,
 			kodeSkpd: data.penomoran?.kodeSkpd,
-			noUrut: data.noUrut,
-			noPlaceholder: '... ...'
-		}) || (data.noUrut ? String(data.noUrut) : '... ...');
+			noPlaceholder: '.... .....'
+		}) || '.... .....';
 
 	const effectiveKop = data.kopSurat || defaultKopSurat;
 	const refFooter = useRef<HTMLDivElement>(null);

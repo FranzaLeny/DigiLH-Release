@@ -220,8 +220,10 @@ export const CreateForm = ({ onClose, defaultValues }: CreateFormProps) => {
 							label='Pegawai Penerima'
 							onValueChange={(pg) => {
 								setSelectedPegawai(pg ?? null);
-								if (pg) {
+								if (pg?.id) {
 									setValue('namaPenerima', pg.nama, { shouldDirty: true, shouldValidate: true });
+								} else {
+									setValue('namaPenerima', '', { shouldDirty: true, shouldValidate: true });
 								}
 							}}
 							params={{ status: STATUS.ACTIVE, skpdId: watchedSkpdId || undefined }}

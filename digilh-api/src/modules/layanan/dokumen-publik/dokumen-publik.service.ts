@@ -1,5 +1,7 @@
 import { STATUS, STATUS_LABEL } from '@core/constants/status';
-import { AppError, validateOrThrow } from '@core/utils/error';
+import { getRoleAccess } from '@core/lib/auth-access';
+import type { SessionUser } from '@core/middlewares/auth';
+import { AppError, forbidden, validateOrThrow } from '@core/utils/error';
 
 import type {
 	DokumenPublikDetail,
@@ -201,8 +203,8 @@ export const createDokumenPublik = async (params: {
 			tahun: params.data.tahun,
 			deskripsi: params.data.deskripsi,
 			fileUrl: params.data.fileUrl,
-			fileTipe: params.data.fileTipe ?? 'pdf',
-			fileUkuran: params.data.fileUkuran,
+			fileTipe: params.data.fileTipe || null,
+			fileUkuran: params.data.fileUkuran || null,
 			fileSizeBytes: params.data.fileSizeBytes,
 			apakahUnggulan: params.data.apakahUnggulan ?? false,
 			status: STATUS.DRAFT,
@@ -216,9 +218,16 @@ export const createDokumenPublik = async (params: {
 export const modifyDokumenPublik = async (params: {
 	id: string;
 	data: DokumenPublikUpdateInput;
-	userId?: string;
+	session: SessionUser;
 }): Promise<DokumenPublikRow> => {
 	const isStatusUpdate = Object.keys(params.data).length === 1 && 'status' in params.data;
+
+	if (params.data.status !== undefined) {
+		const { hasPermission } = getRoleAccess(params.session.role, { dokumen_publik: ['publish'] });
+		if (!hasPermission) {
+			return forbidden();
+		}
+	}
 
 	if (params.data.kategoriId) {
 		await getKategoriDokumenById(params.data.kategoriId);
@@ -233,7 +242,7 @@ export const modifyDokumenPublik = async (params: {
 			...dataWithoutPublishedAt,
 			...(slug ? { slug } : {}),
 			...(publishedAt ? { publishedAt: new Date(publishedAt) } : {}),
-			updatedBy: params.userId
+			updatedBy: params.session.userId
 		},
 		query: isStatusUpdate ? undefined : { eq: { status: STATUS.DRAFT } }
 	});

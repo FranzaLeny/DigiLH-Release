@@ -41,6 +41,7 @@ export type ReferensiRkaNotaDinas = {
 };
 
 export type NotaDinasPdInput = {
+	perjalananDinasId?: string | null;
 	skpdId: string;
 	namaSkpd: string;
 	tahun?: number;
@@ -84,6 +85,7 @@ export type NotaDinasPdInput = {
 
 export type NotaDinasPdListItem = {
 	id: string;
+	perjalananDinasId?: string | null;
 	suratKeluarId: string | null;
 	skpdId: string;
 	namaSkpd: string;
@@ -155,6 +157,7 @@ export type NotaDinasPdDetail = Omit<NotaDinasPdListItem, 'namaPelaksana'> & {
 };
 
 export type NotaDinasPdDraftSuggestion = {
+	perjalananDinasId?: string | null;
 	skpdId: string;
 	namaSkpd: string;
 	klasifikasiId: string;

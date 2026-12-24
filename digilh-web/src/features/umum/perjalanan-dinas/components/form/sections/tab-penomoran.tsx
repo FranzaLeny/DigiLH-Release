@@ -13,18 +13,9 @@ import type {
 } from '@/features/umum/perjalanan-dinas/schema';
 import type { PerjalananDinas } from '@/features/umum/perjalanan-dinas/types';
 import { FormDateField } from '@/shared/components/field/date';
-import { FormTextField } from '@/shared/components/field/text';
+import { ReadonlyField } from '@/shared/components/field/readonly';
 import { TabsContent } from '@/shared/components/ui/shadcn/tabs';
 import { STATUS } from '@/shared/constants/status';
-import {
-	WC_BULAN,
-	WC_KLASIFIKASI,
-	WC_KODE,
-	WC_NO,
-	WC_SIFAT,
-	WC_SKPD,
-	WC_TAHUN
-} from '@/shared/constants/surat';
 import { resolveNomorSuratPreview } from '@/shared/utils/format';
 
 type TabPenomoranProps = {
@@ -86,7 +77,7 @@ export const TabPenomoran = ({ control, setValue, defaultValues }: TabPenomoranP
 				kode: penomoran?.kode?.trim(),
 				kodeSkpd: penomoran?.kodeSkpd?.trim(),
 				noUrut: defaultValues?.noUrut,
-				noPlaceholder: WC_NO
+				noPlaceholder: '000'
 			}),
 		[
 			noTemplate,
@@ -112,7 +103,7 @@ export const TabPenomoran = ({ control, setValue, defaultValues }: TabPenomoranP
 				kode: effectiveSpdPenomoran?.kode?.trim(),
 				kodeSkpd: effectiveSpdPenomoran?.kodeSkpd?.trim(),
 				noUrut: defaultValues?.spdNoUrut,
-				noPlaceholder: WC_NO
+				noPlaceholder: '000'
 			}),
 		[
 			spdNoTemplate,
@@ -174,16 +165,7 @@ export const TabPenomoran = ({ control, setValue, defaultValues }: TabPenomoranP
 						required
 					/>
 
-					<FormTextField
-						control={control}
-						description={`Preview: ${previewNoSt || '-'} (Wildcard: ${WC_SIFAT}, ${WC_KLASIFIKASI}, ${WC_KODE}, ${WC_SKPD}, ${WC_NO}, ${WC_BULAN}, ${WC_TAHUN})`}
-						fieldName='noTemplate'
-						label='Template Nomor ST (Opsional)'
-						placeholder={
-							penomoran?.template ||
-							`${WC_SIFAT}/${WC_KLASIFIKASI}/${WC_SKPD}/${WC_NO}/${WC_BULAN}/${WC_TAHUN}`
-						}
-					/>
+					<ReadonlyField label='Preview Nomor ST' value={previewNoSt || '-'} />
 				</div>
 				<div className='form-content card bg-card/90 @lg:max-w-[calc(50%-var(--spacing)*1)]'>
 					<h5 className='font-bold'>Data Penomoran SPD</h5>
@@ -228,17 +210,7 @@ export const TabPenomoran = ({ control, setValue, defaultValues }: TabPenomoranP
 						params={{ kategori: 'SPD' }}
 					/>
 
-					<FormTextField
-						control={control}
-						description={`Preview: ${previewNoSpd || '-'} (Wildcard: ${WC_SIFAT}, ${WC_KLASIFIKASI}, ${WC_KODE}, ${WC_SKPD}, ${WC_NO}, ${WC_BULAN}, ${WC_TAHUN})`}
-						disabled={!withSpd}
-						fieldName='spdNoTemplate'
-						label='Template Nomor SPD (Opsional)'
-						placeholder={
-							effectiveSpdPenomoran?.template ||
-							`${WC_SIFAT}/${WC_KLASIFIKASI}/${WC_SKPD}/${WC_NO}/${WC_BULAN}/${WC_TAHUN}`
-						}
-					/>
+					<ReadonlyField label='Preview Nomor SPD' value={previewNoSpd || '-'} />
 				</div>
 			</div>
 		</TabsContent>

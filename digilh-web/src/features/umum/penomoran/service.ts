@@ -7,6 +7,12 @@ import {
 	ACTIONS_PERMISSION,
 	API_PATH,
 	DISABLED_ACTIONS,
+	JENIS_NASKAH_ACCESS,
+	JENIS_NASKAH_ACTIONS,
+	JENIS_NASKAH_ACTIONS_PERMISSION,
+	JENIS_NASKAH_API_PATH,
+	JENIS_NASKAH_DISABLED_ACTIONS,
+	type JenisNaskahAction,
 	type PenomoranAction
 } from './constants';
 import type {
@@ -31,26 +37,32 @@ export const getPenomoranList = async (params?: GetPenomoranParams, signal?: Abo
 };
 
 export const getJenisNaskahList = async (params?: GetJenisNaskahParams, signal?: AbortSignal) => {
-	return await apiGet<ResApiWithPagination<JenisNaskahListItem>>(`${API_PATH}/jenis-naskah`, {
+	return await apiGet<ResApiWithPagination<JenisNaskahListItem>>(JENIS_NASKAH_API_PATH, {
 		signal,
 		params
 	});
 };
 
 export const getJenisNaskahDetail = async (id: string, signal?: AbortSignal) => {
-	return await apiGet<JenisNaskah>(`${API_PATH}/jenis-naskah/${id}`, { signal });
+	return await apiGet<JenisNaskah>(`${JENIS_NASKAH_API_PATH}/${id}`, { signal });
 };
 
 export const createJenisNaskah = async (data: JenisNaskahCreateInput) => {
-	return await apiPost<JenisNaskahRow>(`${API_PATH}/jenis-naskah`, data);
+	return await apiPost<JenisNaskahRow>(JENIS_NASKAH_API_PATH, data);
 };
 
 export const updateJenisNaskah = async (id: string, data: JenisNaskahUpdateInput) => {
-	return await apiPatch<JenisNaskahRow>(`${API_PATH}/jenis-naskah/${id}`, data);
+	return await apiPatch<JenisNaskahRow>(`${JENIS_NASKAH_API_PATH}/${id}`, data);
 };
 
+export const activateJenisNaskah = async (id: string) =>
+	updateJenisNaskah(id, { status: STATUS.ACTIVE });
+
+export const deactivateJenisNaskah = async (id: string) =>
+	updateJenisNaskah(id, { status: STATUS.INACTIVE });
+
 export const deleteJenisNaskah = async (id: string) => {
-	return await apiDelete<{ deleted: boolean }>(`${API_PATH}/jenis-naskah/${id}`);
+	return await apiDelete<{ deleted: boolean }>(`${JENIS_NASKAH_API_PATH}/${id}`);
 };
 
 export const copyPenomoranToNextYear = async (data: PenomoranCopyInput) => {
@@ -111,6 +123,33 @@ export const getPenomoranActions = (args: {
 	for (const [action, permission] of Object.entries(ACTIONS_PERMISSION)) {
 		if (!permissions.has(permission)) {
 			actions.delete(action as PenomoranAction);
+		}
+	}
+
+	return actions;
+};
+
+export const getJenisNaskahActions = (args: {
+	status?: number | null;
+	userRole?: string | null;
+}): Set<JenisNaskahAction> => {
+	const { status, userRole } = args;
+	if (!userRole) return new Set([]);
+
+	const permissions = getPermissions(JENIS_NASKAH_ACCESS, userRole);
+	const actions = new Set(JENIS_NASKAH_ACTIONS);
+
+	const disabled =
+		typeof status === 'number'
+			? (JENIS_NASKAH_DISABLED_ACTIONS[status] ?? [])
+			: Object.values(JENIS_NASKAH_DISABLED_ACTIONS).flat();
+	for (const action of disabled) {
+		if (action) actions.delete(action);
+	}
+
+	for (const [action, permission] of Object.entries(JENIS_NASKAH_ACTIONS_PERMISSION)) {
+		if (!permissions.has(permission)) {
+			actions.delete(action as JenisNaskahAction);
 		}
 	}
 

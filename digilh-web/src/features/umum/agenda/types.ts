@@ -20,6 +20,7 @@ export type GetSuratKeluarAgendaParams = {
 	skpdId: string;
 	tahun: number;
 	penomoranId?: string | string[];
+	kategori?: 'SURAT-KELUAR' | 'SURAT-KEPUTUSAN' | 'LHU';
 };
 
 export type SuratMasukAgendaItem = {

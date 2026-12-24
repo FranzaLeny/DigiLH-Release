@@ -381,7 +381,7 @@ const UMUM_MENU: NavItem[] = [
 			{
 				title: 'Jenis Naskah',
 				url: '/umum/penomoran/jenis-naskah',
-				access: ['penomoran', ['list']],
+				access: ['jenis_naskah', ['list']],
 				description:
 					'Master jenis naskah dinas beserta kode dan pengaturan penomoran terpusat untuk penomoran surat.',
 				keywords: ['jenis naskah', 'naskah dinas', 'master naskah', 'penomoran surat', 'penomoran']

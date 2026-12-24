@@ -109,6 +109,7 @@ export const PelaksanaSchema = strictObject({
 });
 
 const PerjalananDinasFields = {
+	notaDinasPdId: nullish(uuidv7()),
 	isLanjutan: int32().check(nonnegative()),
 	withSpd: int32().check(nonnegative()),
 	tingkatPd: string().check(trim(), minLength(1), maxLength(63)),
@@ -156,6 +157,7 @@ const PerjalananDinasFields = {
 
 export const PerjalananDinasCreateSchema = strictObject({
 	...PerjalananDinasFields,
+	notaDinasPdId: _default(PerjalananDinasFields.notaDinasPdId, null),
 	nipTtd: _default(PerjalananDinasFields.nipTtd, null),
 	pangkatTtd: _default(PerjalananDinasFields.pangkatTtd, null),
 	isLanjutan: _default(PerjalananDinasFields.isLanjutan, 0),
@@ -221,6 +223,11 @@ export const PerjalananDinasRegisterSchema = strictObject({
 export const PerjalananDinasProposeSchema = strictObject({
 	documentType: optional(enum_(['st', 'spd'])),
 	action: _default(enum_(['propose', 'cancel', 'reject']), 'propose')
+});
+
+export const PerjalananDinasFromNotaDinasSchema = strictObject({
+	notaDinasPdId: uuidv7(),
+	gunakanAi: _default(optional(boolean()), false)
 });
 
 export const PerjalananDinasRegisterBookQuerySchema = strictObject({

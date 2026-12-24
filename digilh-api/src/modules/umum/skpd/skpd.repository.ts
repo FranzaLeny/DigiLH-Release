@@ -1,9 +1,24 @@
-import { and, asc, desc, eq, exists, inArray, lt, or, type SQL, sql } from 'drizzle-orm';
+import {
+	and,
+	asc,
+	desc,
+	eq,
+	exists,
+	inArray,
+	isNull,
+	lt,
+	ne,
+	or,
+	type SQL,
+	sql
+} from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 
+import { STATUS } from '@core/constants/status';
 import db, { type DbTransaction } from '@core/lib/db';
 import { rak } from '@modules/keuangan/rak/rak.schema';
 import { spj } from '@modules/keuangan/spj/spj.schema';
+import { rkaJadwal } from '@modules/perencanaan/rka-jadwal/rka-jadwal.schema';
 import { rkaSubGiat } from '@modules/perencanaan/rka-sub-kegiatan/rka-sub-kegiatan.schema';
 import { kopSurat } from '@modules/umum/kop-surat/kop-surat.schema';
 import { notaDinasPd } from '@modules/umum/nota-dinas-pd/nota-dinas-pd.schema';
@@ -31,6 +46,7 @@ export interface FindManySkpdOptions {
 	skpdId?: string;
 	isDefault?: number;
 	usedBy?: SkpdUsedBy | SkpdUsedBy[];
+	usedByMode?: 'any' | 'all';
 	sort?: string | string[];
 }
 
@@ -44,10 +60,12 @@ export interface CountSkpdOptions {
 	isSubUnit?: number;
 	isDefault?: number;
 	usedBy?: SkpdUsedBy | SkpdUsedBy[];
+	usedByMode?: 'any' | 'all';
 }
 
 const buildUsedByCondition = (
 	usedBy: SkpdUsedBy | SkpdUsedBy[],
+	usedByMode: 'any' | 'all' = 'any',
 	client: typeof db | DbTransaction
 ): SQL | undefined => {
 	const targets = Array.isArray(usedBy) ? usedBy : [usedBy];
@@ -67,11 +85,25 @@ const buildUsedByCondition = (
 	} as const;
 
 	const existsConditions = targets.map((key) => {
+		if (key === 'kop-surat') {
+			return exists(
+				client
+					.select({ _: sql`1` })
+					.from(kopSurat)
+					.where(
+						and(
+							eq(kopSurat.status, STATUS.ACTIVE),
+							or(eq(kopSurat.skpdId, skpd.id), and(ne(skpd.isSkpd, 1), eq(kopSurat.skpdId, skpd.skpdId)))
+						)
+					)
+			);
+		}
 		const { table, column } = tableMap[key];
 		return exists(client.select({ _: sql`1` }).from(table).where(eq(column, skpd.id)));
 	});
 
-	return existsConditions.length > 1 ? or(...existsConditions) : existsConditions[0];
+	if (existsConditions.length <= 1) return existsConditions[0];
+	return usedByMode === 'all' ? and(...existsConditions) : or(...existsConditions);
 };
 
 const buildSkpdFilterConditions = (
@@ -95,7 +127,7 @@ const buildSkpdFilterConditions = (
 	if (options?.skpdId !== undefined) conditions.push(eq(skpd.skpdId, options.skpdId));
 	if (options?.isDefault !== undefined) conditions.push(eq(skpd.isDefault, options.isDefault));
 	if (options?.usedBy !== undefined) {
-		const usedByCondition = buildUsedByCondition(options.usedBy, client);
+		const usedByCondition = buildUsedByCondition(options.usedBy, options.usedByMode, client);
 		if (usedByCondition) conditions.push(usedByCondition);
 	}
 	return conditions;
@@ -307,6 +339,102 @@ export const deleteSkpd = async (params: DeleteSkpdParams) => {
 interface UnsetSkpdDefaultParams {
 	client?: typeof db | DbTransaction;
 }
+
+export const findSkpdPrerequisites = async (params: {
+	id: string;
+	tahun: number;
+	client?: typeof db | DbTransaction;
+}) => {
+	const { id, tahun, client = db } = params;
+	const penomoranSkpdScope = or(
+		eq(penomoran.skpdId, skpd.id),
+		and(ne(skpd.isSkpd, 1), eq(penomoran.skpdId, skpd.skpdId))
+	);
+
+	const rows = await client
+		.select({
+			skpdId: skpd.id,
+			hasKopSurat: exists(
+				client
+					.select({ _: sql`1` })
+					.from(kopSurat)
+					.where(
+						and(
+							eq(kopSurat.status, STATUS.ACTIVE),
+							or(
+								isNull(kopSurat.skpdId),
+								eq(kopSurat.skpdId, skpd.id),
+								and(ne(skpd.isSkpd, 1), eq(kopSurat.skpdId, skpd.skpdId))
+							)
+						)
+					)
+			),
+			hasPegawai: exists(
+				client
+					.select({ _: sql`1` })
+					.from(pegawai)
+					.where(and(eq(pegawai.status, STATUS.ACTIVE), eq(pegawai.skpdId, skpd.id)))
+			),
+			hasSubKegiatan: exists(
+				client
+					.select({ _: sql`1` })
+					.from(rkaSubGiat)
+					.innerJoin(rkaJadwal, eq(rkaSubGiat.jadwalId, rkaJadwal.id))
+					.where(
+						and(
+							eq(rkaJadwal.tahun, tahun),
+							or(eq(rkaSubGiat.skpdId, skpd.id), eq(rkaSubGiat.subSkpdId, skpd.id))
+						)
+					)
+			),
+			hasPenomoranSt: exists(
+				client
+					.select({ _: sql`1` })
+					.from(penomoran)
+					.where(
+						and(
+							eq(penomoran.status, STATUS.ACTIVE),
+							eq(penomoran.tahun, tahun),
+							eq(penomoran.kategori, 'SPT'),
+							penomoranSkpdScope
+						)
+					)
+			),
+			hasPenomoranSpd: exists(
+				client
+					.select({ _: sql`1` })
+					.from(penomoran)
+					.where(
+						and(
+							eq(penomoran.status, STATUS.ACTIVE),
+							eq(penomoran.tahun, tahun),
+							eq(penomoran.kategori, 'SPD'),
+							penomoranSkpdScope
+						)
+					)
+			),
+			hasPenomoranSk: exists(
+				client
+					.select({ _: sql`1` })
+					.from(penomoran)
+					.where(
+						and(
+							eq(penomoran.status, STATUS.ACTIVE),
+							eq(penomoran.tahun, tahun),
+							eq(penomoran.kategori, 'SURAT-KELUAR'),
+							penomoranSkpdScope
+						)
+					)
+			)
+		})
+		.from(skpd)
+		.where(eq(skpd.id, id))
+		.limit(1);
+
+	const row = rows[0];
+	if (!row) return undefined;
+	return { ...row, tahun };
+};
 
 export const updateSkpdResetDefault = async (params: UnsetSkpdDefaultParams) => {
 	const { client = db } = params;

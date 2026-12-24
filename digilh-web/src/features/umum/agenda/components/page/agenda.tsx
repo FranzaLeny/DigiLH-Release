@@ -8,13 +8,12 @@ import {
 	PrinterIcon
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
 import { usePengujianList } from '@/features/layanan/lab-pengujian/hooks';
 import { useSessionContext } from '@/features/sistem/auth/providers/session-provider';
 import { SelectPenomoran } from '@/features/umum/penomoran/components/common/field-penomoran';
-import { useGetPenomoranList } from '@/features/umum/penomoran/hooks';
 import { useGetRegisteredPerjalananDinas } from '@/features/umum/perjalanan-dinas/hooks';
 import { SelectSkpd } from '@/features/umum/skpd/components/common/field-skpd';
 import { useGetSkpdDetail } from '@/features/umum/skpd/hooks';
@@ -99,37 +98,6 @@ export const AgendaReportPage = () => {
 	const isPerjadinTab = activeTab === 'PERJALANAN-DINAS';
 	const isLhuTab = activeTab === 'LHU';
 	const hasPenomoranMulti = isSuratTab || isSuratMasukTab;
-
-	const autoSelectKey = `${activeTab}:${isLhuTab ? '' : selectedSkpdId || ''}:${selectedTahun}`;
-	const lastAutoSelectedKeyRef = useRef<string>('');
-
-	const { data: penomoranOptionsData } = useGetPenomoranList(
-		{
-			limit: 500,
-			skpdId: isLhuTab ? undefined : selectedSkpdId || undefined,
-			tahun: selectedTahun,
-			status: STATUS.ACTIVE,
-			kategori: isLhuTab ? 'LHU' : hasPenomoranMulti ? activeTab : undefined
-		},
-		{
-			enabled: Boolean(selectedTahun) && (isLhuTab || (hasPenomoranMulti && Boolean(selectedSkpdId)))
-		}
-	);
-
-	useEffect(() => {
-		if (lastAutoSelectedKeyRef.current === autoSelectKey) return;
-		if (!penomoranOptionsData?.items) return;
-
-		lastAutoSelectedKeyRef.current = autoSelectKey;
-		const firstId = penomoranOptionsData.items[0]?.id;
-		if (!firstId) return;
-
-		if (hasPenomoranMulti) {
-			setSelectedPenomoranIds([firstId]);
-		} else if (isLhuTab) {
-			setSelectedLhuPenomoranId(firstId);
-		}
-	}, [autoSelectKey, penomoranOptionsData?.items, hasPenomoranMulti, isLhuTab]);
 
 	const appliedSuratParams =
 		appliedConfig?.kategori === 'SURAT-KELUAR' || appliedConfig?.kategori === 'SURAT-KEPUTUSAN'
@@ -317,7 +285,8 @@ export const AgendaReportPage = () => {
 		const nextParams: GetSuratKeluarAgendaParams = {
 			skpdId: selectedSkpdId as string,
 			tahun: selectedTahun,
-			penomoranId: nextPenomoranId
+			penomoranId: nextPenomoranId,
+			kategori: activeTab
 		};
 
 		const isSamePenomoran =
@@ -331,6 +300,7 @@ export const AgendaReportPage = () => {
 			appliedConfig?.kategori === activeTab &&
 			appliedSuratParams?.skpdId === nextParams.skpdId &&
 			appliedSuratParams?.tahun === nextParams.tahun &&
+			appliedSuratParams?.kategori === nextParams.kategori &&
 			isSamePenomoran;
 
 		if (isSameParams) {

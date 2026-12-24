@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, inArray, isNull, lt, or, type SQL, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNull, lt, ne, or, type SQL, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 
 import db, { type DbTransaction } from '@core/lib/db';
@@ -32,10 +32,19 @@ interface FindManyKopSuratParams {
 	client?: typeof db | DbTransaction;
 }
 
+const targetSkpd = alias(skpd, 'target_skpd');
+
+const buildKopSuratSkpdFilter = () =>
+	or(
+		isNull(kopSurat.skpdId),
+		eq(kopSurat.skpdId, targetSkpd.id),
+		and(ne(targetSkpd.isSkpd, 1), eq(kopSurat.skpdId, targetSkpd.skpdId))
+	);
+
 export const findManyKopSurat = async (params: FindManyKopSuratParams) => {
 	const { options, client = db } = params;
 	const { limit = 10, offset = 0, search, skpdId, isDefault, status, sort } = options;
-	const conditions = [];
+	const conditions: (SQL | undefined)[] = [];
 	const orderBy: SQL[] = [];
 
 	if (search) {
@@ -57,7 +66,7 @@ export const findManyKopSurat = async (params: FindManyKopSuratParams) => {
 		}
 	}
 
-	if (skpdId) conditions.push(eq(kopSurat.skpdId, skpdId));
+	if (skpdId) conditions.push(buildKopSuratSkpdFilter());
 	if (options.jenis) conditions.push(eq(kopSurat.jenis, options.jenis));
 	if (isDefault !== undefined) conditions.push(eq(kopSurat.isDefault, isDefault));
 	if (status !== undefined) {
@@ -69,8 +78,7 @@ export const findManyKopSurat = async (params: FindManyKopSuratParams) => {
 	}
 
 	const whereClause = conditions.length > 1 ? and(...conditions) : conditions[0];
-
-	return client
+	const baseSelect = client
 		.select({
 			id: kopSurat.id,
 			nama: kopSurat.nama,
@@ -79,7 +87,11 @@ export const findManyKopSurat = async (params: FindManyKopSuratParams) => {
 			isDefault: kopSurat.isDefault,
 			updatedBy: kopSurat.updatedBy
 		})
-		.from(kopSurat)
+		.from(kopSurat);
+
+	const query = skpdId ? baseSelect.leftJoin(targetSkpd, eq(targetSkpd.id, skpdId)) : baseSelect;
+
+	return query
 		.where(whereClause)
 		.limit(limit)
 		.offset(offset)
@@ -93,11 +105,11 @@ interface CountKopSuratParams {
 
 export const countKopSurat = async (params: CountKopSuratParams) => {
 	const { options, client = db } = params;
-	const conditions = [];
-	const { isDefault, status } = options;
+	const conditions: (SQL | undefined)[] = [];
+	const { isDefault, status, skpdId } = options;
 
 	if (options.search) conditions.push(sql`${kopSurat.nama} ILIKE ${`%${options.search}%`}`);
-	if (options.skpdId) conditions.push(eq(kopSurat.skpdId, options.skpdId));
+	if (skpdId) conditions.push(buildKopSuratSkpdFilter());
 	if (options.jenis) conditions.push(eq(kopSurat.jenis, options.jenis));
 	if (isDefault !== undefined) conditions.push(eq(kopSurat.isDefault, isDefault));
 	if (status !== undefined) {
@@ -108,10 +120,10 @@ export const countKopSurat = async (params: CountKopSuratParams) => {
 		}
 	}
 	const whereClause = conditions.length > 1 ? and(...conditions) : conditions[0];
-	const result = await client
-		.select({ count: sql<string>`count(*)` })
-		.from(kopSurat)
-		.where(whereClause);
+	const baseSelect = client.select({ count: sql<string>`count(*)` }).from(kopSurat);
+	const query = skpdId ? baseSelect.leftJoin(targetSkpd, eq(targetSkpd.id, skpdId)) : baseSelect;
+
+	const result = await query.where(whereClause);
 	return Number(result[0].count);
 };
 
@@ -142,7 +154,7 @@ export const findDefaultKopSurat = async (params?: FindDefaultKopSuratParams) =>
 	const creator = alias(user, 'creator');
 	const updater = alias(user, 'updater');
 
-	const rows = await client
+	const baseQuery = client
 		.select({
 			kopSurat: kopSurat,
 			creatorName: creator.name,
@@ -153,16 +165,21 @@ export const findDefaultKopSurat = async (params?: FindDefaultKopSuratParams) =>
 		.from(kopSurat)
 		.leftJoin(skpd, eq(skpd.id, kopSurat.skpdId))
 		.leftJoin(creator, eq(kopSurat.createdBy, creator.id))
-		.leftJoin(updater, eq(kopSurat.updatedBy, updater.id))
+		.leftJoin(updater, eq(kopSurat.updatedBy, updater.id));
+
+	const joinedQuery = skpdId ? baseQuery.leftJoin(targetSkpd, eq(targetSkpd.id, skpdId)) : baseQuery;
+
+	const rows = await joinedQuery
 		.where(
 			and(
 				eq(kopSurat.isDefault, 1),
-				skpdId
-					? or(eq(kopSurat.skpdId, skpdId), isNull(kopSurat.skpdId))
-					: or(eq(skpd.isDefault, 1), isNull(kopSurat.skpdId))
+				skpdId ? buildKopSuratSkpdFilter() : or(eq(skpd.isDefault, 1), isNull(kopSurat.skpdId))
 			)
 		)
-		.orderBy(asc(sql`${kopSurat.skpdId} is null`))
+		.orderBy(
+			asc(sql`${kopSurat.skpdId} is null`),
+			...(skpdId ? [desc(sql`${kopSurat.skpdId} = ${skpdId}`)] : [])
+		)
 		.limit(1);
 
 	const row = rows[0];

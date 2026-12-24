@@ -4544,7 +4544,7 @@
 										"token": {
 											"type": "string",
 											"nullable": true,
-											"description": "Session token if autoSignInAfterVerification is enabled, otherwise null"
+											"description": "Session token if autoSignInAfterVerification is enabled and the email was not already verified, otherwise null"
 										},
 										"user": { "$ref": "#/components/schemas/User" }
 									},
@@ -20525,8 +20525,8 @@
 					"apakahUnggulan": { "type": "boolean" },
 					"deskripsi": { "type": ["string", "null"] },
 					"fileSizeBytes": { "type": ["integer", "null"] },
-					"fileTipe": { "type": "string" },
-					"fileUkuran": { "type": "string" },
+					"fileTipe": { "type": ["string", "null"] },
+					"fileUkuran": { "type": ["string", "null"] },
 					"fileUrl": { "type": "string" },
 					"judul": { "type": "string" },
 					"kategoriId": { "format": "uuid", "type": "string" },
@@ -20534,7 +20534,7 @@
 					"publishedAt": { "format": "date-time", "type": "string" },
 					"tahun": { "type": "string" }
 				},
-				"required": ["kategoriId", "judul", "tahun", "fileUrl", "fileUkuran"],
+				"required": ["kategoriId", "judul", "tahun", "fileUrl"],
 				"type": "object"
 			},
 			"DokumenPublikRow": {
@@ -20544,8 +20544,8 @@
 					"createdBy": { "format": "uuid", "type": ["string", "null"] },
 					"deskripsi": { "type": ["string", "null"] },
 					"fileSizeBytes": { "type": ["integer", "null"] },
-					"fileTipe": { "type": "string" },
-					"fileUkuran": { "type": "string" },
+					"fileTipe": { "type": ["string", "null"] },
+					"fileUkuran": { "type": ["string", "null"] },
 					"fileUrl": { "type": "string" },
 					"id": { "format": "uuid", "type": "string" },
 					"judul": { "type": "string" },
@@ -20565,8 +20565,6 @@
 					"slug",
 					"tahun",
 					"fileUrl",
-					"fileTipe",
-					"fileUkuran",
 					"apakahUnggulan",
 					"status",
 					"publishedAt",

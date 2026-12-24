@@ -9,7 +9,7 @@ import { Link } from '@/shared/components/ui/link';
 import { Button } from '@/shared/components/ui/shadcn/button';
 import { formatLongDate } from '@/shared/utils/date';
 import { joinArrayString, resolveNomorSuratPreview } from '@/shared/utils/format';
-import { SIFAT_SURAT } from '../../constants';
+import { getKategoriSuratKeluarLabel, SIFAT_SURAT } from '../../constants';
 import type { SuratKeluar } from '../../types';
 
 type ViewFormProps = { onClose?: () => void; data: SuratKeluar };
@@ -45,6 +45,11 @@ export const ViewForm = ({ onClose, data }: ViewFormProps) => {
 				<ReadonlyField className='min-w-2xs!' label='Nomor Surat / Template' value={displayNoSurat} />
 				<ReadonlyField className='min-w-2xs!' label='Sifat Surat' value={sifatLabel} />
 				<ReadonlyField className='min-w-2xs!' isStatus label='Status' value={data.status} />
+				<ReadonlyField
+					className='min-w-2xs!'
+					label='Kategori'
+					value={getKategoriSuratKeluarLabel(data.kategori)}
+				/>
 				<ReadonlyField label='SKPD' value={data.namaSkpd} />
 
 				<ReadonlyField
@@ -57,8 +62,12 @@ export const ViewForm = ({ onClose, data }: ViewFormProps) => {
 				/>
 				<ReadonlyField label='Penomoran Surat' value={data.penomoran?.nama || 'Belum diregister'} />
 
-				<ReadonlyField format={joinArrayString} label='Tujuan' value={data.tujuan} />
-				<ReadonlyField format={joinArrayString} label='Tembusan' value={data.tembusan} />
+				{data.kategori !== 'SURAT-KEPUTUSAN' && (
+					<>
+						<ReadonlyField format={joinArrayString} label='Tujuan' value={data.tujuan} />
+						<ReadonlyField format={joinArrayString} label='Tembusan' value={data.tembusan} />
+					</>
+				)}
 
 				<ReadonlyField label='Perihal' value={data.perihal} />
 				<ReadonlyField label='Isi Ringkas' value={data.isiRingkas} />

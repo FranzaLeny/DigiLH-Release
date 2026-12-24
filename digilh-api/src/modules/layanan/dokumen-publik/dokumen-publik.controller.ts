@@ -134,7 +134,7 @@ export const updateDokumenPublikHandler = factory.createHandlers(
 		const { id } = c.req.valid('param');
 		const body = c.req.valid('json');
 		const session = c.get('session');
-		const result = await modifyDokumenPublik({ id, data: body, userId: session?.userId });
+		const result = await modifyDokumenPublik({ id, data: body, session });
 		return c.json(result);
 	}
 );

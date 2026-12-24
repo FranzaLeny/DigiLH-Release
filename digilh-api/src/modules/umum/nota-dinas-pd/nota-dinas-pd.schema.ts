@@ -31,6 +31,7 @@ export const notaDinasPd = pgTable(
 	{
 		id: uuid('id').default(UUID_GENERATOR).primaryKey(),
 		suratKeluarId: uuid('surat_keluar_id'),
+		perjalananDinasId: uuid('perjalanan_dinas_id'),
 		skpdId: uuid('skpd_id').notNull(),
 		penomoranId: uuid('penomoran_id').notNull(),
 		klasifikasiId: uuid('klasifikasi_id').notNull(),
@@ -84,6 +85,7 @@ export const notaDinasPd = pgTable(
 	},
 	(table) => [
 		uniqueIndex('uq_umum_nota_dinas_pd_surat_keluar_id').on(table.suratKeluarId),
+		uniqueIndex('uq_umum_nota_dinas_pd_perjalanan_dinas_id').on(table.perjalananDinasId),
 		index('idx_umum_nota_dinas_pd_search').using(
 			'gin',
 			sql`(coalesce(${table.perihal}, '') || ' ' || coalesce(${table.namaKegiatan}, '') || ' ' || coalesce(${table.namaSubGiat}, '') || ' ' || coalesce(${table.namaSkpd}, '') || ' ' || coalesce(${table.noTemplate}, '') || ' ' || coalesce(${table.tempatTujuan}, '') || ' ' || coalesce(${table.maksudPd}, '')) gin_trgm_ops`

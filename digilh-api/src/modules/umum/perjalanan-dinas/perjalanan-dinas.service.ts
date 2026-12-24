@@ -2,6 +2,11 @@ import { STATUS, STATUS_LABEL } from '@core/constants/status';
 import db from '@core/lib/db';
 import { forbidden, resolveOrThrow, validateOrThrow } from '@core/utils/error';
 import type { PerjalananDinasInput, PerjalananDinasUpdate } from '@modules/schema';
+import {
+	findNotaDinasPdById,
+	updateNotaDinasPd
+} from '@modules/umum/nota-dinas-pd/nota-dinas-pd.repository';
+import { generatePerjalananDinasWithGemini } from '@modules/umum/nota-dinas-pd/nota-dinas-pd-ai.service';
 import { WC_NO } from '@/core/constants/surat';
 import type { SessionUser } from '@/core/middlewares/auth';
 
@@ -101,6 +106,14 @@ export const createPerjalananDinas = async (data: PerjalananDinasInput, userId: 
 			dasarData?.length ? insertPdDasar({ data: dasarData, client: tx }) : [],
 			tujuanData?.length ? insertPdTujuan({ data: tujuanData, client: tx }) : []
 		]);
+
+		if (data.notaDinasPdId) {
+			await updateNotaDinasPd({
+				id: data.notaDinasPdId,
+				data: { perjalananDinasId: perjalananDinasResult.id, updatedBy: userId },
+				client: tx
+			});
+		}
 
 		return {
 			...perjalananDinasResult,
@@ -339,4 +352,79 @@ export const getPerjalananDinasRekap = async (options: PerjalananDinasRekapQuery
 	}
 
 	return { items: Array.from(grouped.values())?.sort((a, b) => b.totalHari - a.totalHari) };
+};
+
+export const generatePerjalananDinasDariNotaDinas = async (input: {
+	notaDinasPdId: string;
+	gunakanAi?: boolean;
+}) => {
+	const nd = await resolveOrThrow(() => findNotaDinasPdById({ id: input.notaDinasPdId }), {
+		id: input.notaDinasPdId,
+		dataName: 'Nota Dinas Perjalanan Dinas'
+	});
+
+	const pelaksana = nd.pelaksana.map((p, idx) => ({
+		nomorUrut: p.nomorUrut ?? idx + 1,
+		eselon: p.eselon ?? 6,
+		jenisPegawai: p.jenisPegawai,
+		nama: p.nama,
+		nip: p.nip ?? null,
+		pangkatGol: p.pangkatGol ?? null,
+		jabatan: p.jabatan,
+		unitKerja: p.unitKerja,
+		tanggalLahir: p.tanggalLahir ?? null,
+		keterangan: p.keterangan ?? null,
+		isPengikut: p.isPengikut ?? 0,
+		pegawaiId: p.pegawaiId ?? null
+	}));
+
+	let maksudPd = nd.maksudPd;
+	let dasar = nd.dasar;
+	let tujuan = nd.hasilDiharapkan;
+
+	if (input.gunakanAi) {
+		const aiResult = await generatePerjalananDinasWithGemini({
+			namaSkpd: nd.namaSkpd,
+			perihal: nd.perihal,
+			dasar: nd.dasar,
+			hasilDiharapkan: nd.hasilDiharapkan,
+			tanggalBerangkat: nd.tanggalBerangkat,
+			tanggalPulang: nd.tanggalPulang,
+			jumlahHari: nd.jumlahHari,
+			tempatTujuan: nd.tempatTujuan,
+			maksudPd: nd.maksudPd,
+			pelaksana: pelaksana.map((p) => ({ nama: p.nama, jabatan: p.jabatan }))
+		});
+		maksudPd = aiResult.maksudPd;
+		dasar = aiResult.dasar;
+		tujuan = aiResult.tujuan;
+	}
+
+	const defaultTanggal = new Date().toISOString().split('T')[0];
+
+	return {
+		notaDinasPdId: nd.id,
+		skpdId: nd.skpdId,
+		tahun: nd.tahun,
+		klasifikasiId: nd.klasifikasiId,
+		kopSuratId: nd.kopSuratId ?? null,
+		tanggal: nd.tanggal ?? defaultTanggal,
+		tanggalBerangkat: nd.tanggalBerangkat,
+		tanggalPulang: nd.tanggalPulang,
+		jumlahHari: nd.jumlahHari,
+		tempatTujuan: nd.tempatTujuan,
+		maksudPd,
+		dasar,
+		tujuan,
+		kodeRekening: nd.kodeRekening ?? null,
+		subBlId: nd.subBlId ?? null,
+		akunId: nd.akunId ?? null,
+		tempatTtd: nd.tempatTtd,
+		pegawaiTtdId: nd.pegawaiTtdId ?? null,
+		namaTtd: nd.namaTtd,
+		jabatanTtd: nd.jabatanTtd ?? null,
+		pangkatTtd: nd.pangkatTtd ?? null,
+		nipTtd: nd.nipTtd ?? null,
+		pelaksana
+	};
 };

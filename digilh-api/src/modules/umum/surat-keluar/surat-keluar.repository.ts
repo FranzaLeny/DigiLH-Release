@@ -2,6 +2,7 @@ import { and, asc, desc, eq, getTableName, inArray, lt, ne, type SQL, sql } from
 import type { PgColumn, PgTable } from 'drizzle-orm/pg-core';
 
 import { STATUS } from '@core/constants/status';
+import type { KATEGORI_SURAT_KELUAR } from '@core/constants/surat';
 import db, { type DbTransaction } from '@core/lib/db';
 import { suratKlasifikasi } from '@modules/umum/klasifikasi-surat/klasifikasi-surat.schema';
 import { notaDinasPd } from '@modules/umum/nota-dinas-pd/nota-dinas-pd.schema';
@@ -23,6 +24,7 @@ export interface FindManySuratKeluarOptions {
 	sort?: string | string[];
 	tahun?: number;
 	penomoranId?: string | string[];
+	kategori?: (typeof KATEGORI_SURAT_KELUAR)[number] | (typeof KATEGORI_SURAT_KELUAR)[number][];
 }
 
 export interface CountSuratKeluarOptions {
@@ -31,6 +33,7 @@ export interface CountSuratKeluarOptions {
 	skpdId?: string | string[];
 	tahun?: number;
 	penomoranId?: string | string[];
+	kategori?: (typeof KATEGORI_SURAT_KELUAR)[number] | (typeof KATEGORI_SURAT_KELUAR)[number][];
 }
 
 interface FindManySuratKeluarParams {
@@ -39,7 +42,7 @@ interface FindManySuratKeluarParams {
 }
 
 const buildSuratKeluarConditions = (options?: CountSuratKeluarOptions) => {
-	const { search, tahun, status, skpdId, penomoranId } = options || {};
+	const { search, tahun, status, skpdId, penomoranId, kategori } = options || {};
 	const conditions: SQL[] = [];
 
 	if (search) {
@@ -66,6 +69,13 @@ const buildSuratKeluarConditions = (options?: CountSuratKeluarOptions) => {
 			conditions.push(inArray(suratKeluar.penomoranId, penomoranId));
 		} else {
 			conditions.push(eq(suratKeluar.penomoranId, penomoranId));
+		}
+	}
+	if (kategori !== undefined) {
+		if (Array.isArray(kategori)) {
+			conditions.push(inArray(suratKeluar.kategori, kategori));
+		} else {
+			conditions.push(eq(suratKeluar.kategori, kategori));
 		}
 	}
 
@@ -104,6 +114,8 @@ export const findManySuratKeluar = async (params: FindManySuratKeluarParams) => 
 			noTemplate: suratKeluar.noTemplate,
 			tujuan: suratKeluar.tujuan,
 			perihal: suratKeluar.perihal,
+			isiRingkas: suratKeluar.isiRingkas,
+			kategori: suratKeluar.kategori,
 			sifat: suratKeluar.sifat,
 			id: suratKeluar.id,
 			noUrut: suratKeluar.noUrut,
@@ -291,6 +303,7 @@ export interface FindManySuratKeluarAgendaOptions {
 	skpdId: string;
 	tahun: number;
 	penomoranId?: string | string[];
+	kategori?: (typeof KATEGORI_SURAT_KELUAR)[number];
 }
 
 interface FindManySuratKeluarAgendaParams {
@@ -300,13 +313,17 @@ interface FindManySuratKeluarAgendaParams {
 
 export const findManySuratKeluarAgenda = async (params: FindManySuratKeluarAgendaParams) => {
 	const { options, client = db } = params;
-	const { skpdId, tahun, penomoranId } = options;
+	const { skpdId, tahun, penomoranId, kategori } = options;
 
 	const conditions: SQL[] = [
 		eq(suratKeluar.skpdId, skpdId),
 		eq(suratKeluar.tahun, tahun),
 		eq(suratKeluar.status, STATUS.REGISTERED)
 	];
+
+	if (kategori !== undefined) {
+		conditions.push(eq(suratKeluar.kategori, kategori));
+	}
 
 	if (penomoranId !== undefined) {
 		if (Array.isArray(penomoranId)) {

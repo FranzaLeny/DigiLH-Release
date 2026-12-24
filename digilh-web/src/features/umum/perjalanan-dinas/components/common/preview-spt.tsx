@@ -29,8 +29,7 @@ export const PreviewSpt = (props: PreviewSptProps) => {
 		tanggal,
 		jabatanTtd,
 		noTemplate,
-		kopSurat,
-		noUrut
+		kopSurat
 	} = data;
 
 	const effectiveKopSurat = kopSurat || defaultKopSurat;
@@ -63,9 +62,8 @@ export const PreviewSpt = (props: PreviewSptProps) => {
 					klasifikasiKode: data.klasifikasi?.kode,
 					kode: data.penomoran?.kode,
 					kodeSkpd: data.penomoran?.kodeSkpd,
-					noUrut,
-					noPlaceholder: '... ...'
-				}) || (noUrut ? String(noUrut) : '... ...')}
+					noPlaceholder: '.... .....'
+				}) || '.... .....'}
 			</div>
 
 			<table className='w-full min-w-full'>

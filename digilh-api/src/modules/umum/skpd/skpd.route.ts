@@ -7,6 +7,7 @@ import {
 	getSkpdCountHandler,
 	getSkpdDefaultHandler,
 	getSkpdListHandler,
+	getSkpdPrerequisitesHandler,
 	modifySkpdHandler,
 	removeSkpdHandler
 } from './skpd.controller';
@@ -17,6 +18,7 @@ route.get('/default', ...getSkpdDefaultHandler);
 route.get('/count', ...getSkpdCountHandler);
 route.get('/', ...getSkpdListHandler);
 route.post('/', ...createSkpdHandler);
+route.get(`/:id{${UUID_V7_REGEX}}/prerequisites`, ...getSkpdPrerequisitesHandler);
 route.get(`/:id{${UUID_V7_REGEX}}`, ...getSkpdByIdHandler);
 route.patch(`/:id{${UUID_V7_REGEX}}`, ...modifySkpdHandler);
 route.delete(`/:id{${UUID_V7_REGEX}}`, ...removeSkpdHandler);

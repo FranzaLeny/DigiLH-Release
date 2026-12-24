@@ -15,7 +15,7 @@ import {
 	SidebarMenuButton,
 	SidebarRail
 } from '@/shared/components/ui/shadcn/sidebar';
-import { APP_CONFIG, APP_VERSION } from '@/shared/config/app-config';
+import { APP_CONFIG } from '@/shared/config/app-config';
 import { MENU_ITEMS, type NavItem } from '@/shared/config/navigation-config';
 import { cn } from '@/shared/utils/css';
 import { AppLogo } from './app-logo';
@@ -174,11 +174,6 @@ export const AppSidebar = ({ ...props }: React.ComponentProps<typeof Sidebar>) =
 					</SidebarContent>
 					<SidebarFooter className={cn('py-4 shadow transition-[padding]', iconSpacing)}>
 						<NavUser user={user} />
-						{APP_VERSION && (
-							<p className='text-sidebar-foreground/60 mt-1 px-2 text-center font-mono text-[11px] group-data-[collapsible=icon]:hidden'>
-								v{APP_VERSION}
-							</p>
-						)}
 					</SidebarFooter>
 					<SidebarRail />
 				</>

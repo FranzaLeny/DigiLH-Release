@@ -180,7 +180,13 @@ const TableCellEmpty = ({ children, ...props }: React.ComponentProps<'td'>) => {
 	);
 };
 
-type TableMenuItem = { key: string; href?: string; title: string; icon?: LucideIcon };
+type TableMenuItem = {
+	key: string;
+	href?: string;
+	onClick?: () => void;
+	title: string;
+	icon?: LucideIcon;
+};
 
 const TableMenu = ({ items }: { items?: TableMenuItem[] | null }) => {
 	if (!items || items.length === 0) return null;
@@ -198,6 +204,7 @@ const TableMenu = ({ items }: { items?: TableMenuItem[] | null }) => {
 							className='text-nowrap'
 							closeOnClick
 							key={item.key}
+							onClick={item.onClick}
 							render={
 								item.href ? (
 									<Link

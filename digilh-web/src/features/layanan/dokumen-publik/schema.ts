@@ -13,6 +13,7 @@ import {
 	refine,
 	string,
 	trim,
+	union,
 	uuidv7
 } from 'zod/mini';
 
@@ -34,22 +35,25 @@ export const DokumenPublikFields = {
 	nomorDokumen: optional(
 		nullable(string(messages.string).check(trim(), maxLength(127, messages.maxLength(127))))
 	),
-	tahun: string(messages.string).check(
-		trim(),
-		minLength(1, messages.require),
-		maxLength(15, messages.maxLength(15))
-	),
+	tahun: union([
+		string(messages.string).check(
+			trim(),
+			minLength(1, messages.require),
+			maxLength(15, messages.maxLength(15))
+		),
+		number(messages.int32).check(refine((v) => v > 0, messages.require))
+	]),
 	deskripsi: optional(nullable(string(messages.string).check(trim()))),
 	fileUrl: string(messages.string).check(
 		trim(),
 		minLength(1, messages.require),
 		maxLength(511, messages.maxLength(511))
 	),
-	fileTipe: optional(string(messages.string).check(trim(), maxLength(31))),
-	fileUkuran: string(messages.string).check(
-		trim(),
-		minLength(1, messages.require),
-		maxLength(63, messages.maxLength(63))
+	fileTipe: optional(
+		nullable(string(messages.string).check(trim(), maxLength(31, messages.maxLength(31))))
+	),
+	fileUkuran: optional(
+		nullable(string(messages.string).check(trim(), maxLength(63, messages.maxLength(63))))
 	),
 	fileSizeBytes: optional(nullable(coerce.number())),
 	apakahUnggulan: optional(boolean())

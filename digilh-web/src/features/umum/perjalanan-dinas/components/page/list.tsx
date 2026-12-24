@@ -7,6 +7,7 @@ import {
 	CircleXIcon,
 	CopyIcon,
 	EyeIcon,
+	FilePlus2Icon,
 	type LucideIcon,
 	PenSquareIcon,
 	RotateCcwIcon,
@@ -14,8 +15,13 @@ import {
 	SparklesIcon,
 	TrashIcon
 } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
 
 import { useSessionContext } from '@/features/sistem/auth/providers/session-provider';
+import { PilihModeGenerateDialog } from '@/features/umum/nota-dinas-pd/components/common/pilih-mode-generate-dialog';
+import { PATHNAME as NOTA_DINAS_PATHNAME } from '@/features/umum/nota-dinas-pd/constants';
+import { getNotaDinasPdActions } from '@/features/umum/nota-dinas-pd/service';
 import { Link } from '@/shared/components/ui/link';
 import { Loading } from '@/shared/components/ui/loading';
 import { Button } from '@/shared/components/ui/shadcn/button';
@@ -63,9 +69,25 @@ const ACTION_ICONS: { key: PerjalananDinasAction; Icon: LucideIcon; isConfirm?: 
 const PARAMS = { limit: 10, tahun: getYear() };
 
 const getActionItems = (
-	props: { userRole?: string | null; userId?: string | null } & PerjalananDinasListItem
+	props: {
+		userRole?: string | null;
+		userId?: string | null;
+		canCreateNotaDinas?: boolean;
+		onCreateNotaDinas?: (id: string) => void;
+	} & PerjalananDinasListItem
 ) => {
-	const { status, id, userRole, withSpd, spdStatus, userId, createdBy } = props;
+	const {
+		status,
+		id,
+		userRole,
+		withSpd,
+		spdStatus,
+		userId,
+		createdBy,
+		notaDinasPdId,
+		canCreateNotaDinas,
+		onCreateNotaDinas
+	} = props;
 	const actions = getPerjalananDinasActions({
 		status,
 		userRole,
@@ -75,19 +97,39 @@ const getActionItems = (
 		createdBy
 	});
 
-	if (actions.size === 0) return null;
 	const listTitle = TITLES.list;
-	return ACTION_ICONS.filter(({ key }) => actions.has(key)).map(({ key, Icon, isConfirm }) => {
+	const items: Array<{
+		key: string;
+		title: string;
+		icon: LucideIcon;
+		href?: string;
+		onClick?: () => void;
+	}> = ACTION_ICONS.filter(({ key }) => actions.has(key)).map(({ key, Icon, isConfirm }) => {
 		const actionStr = key.toLowerCase();
 		const title = TITLES[actionStr as PerjalananDinasAction]?.replace(listTitle, '')?.trim();
 		let href = `${PATHNAME}/${id}/${actionStr}`;
 		if (isConfirm) href = `${PATHNAME}/${id}/confirm/${actionStr}`;
 		return { key: actionStr, title, icon: Icon, href };
 	});
+
+	if (!notaDinasPdId && canCreateNotaDinas && onCreateNotaDinas) {
+		items.push({
+			key: 'create-nota-dinas',
+			title: 'Buat Nota Dinas PD',
+			icon: FilePlus2Icon,
+			onClick: () => onCreateNotaDinas(id)
+		});
+	}
+
+	if (items.length === 0) return null;
+	return items;
 };
 
 export const PerjalananDinasListPage = () => {
+	const router = useRouter();
 	const { user } = useSessionContext();
+	const [selectedPdId, setSelectedPdId] = useState<string | null>(null);
+	const canCreateNotaDinas = getNotaDinasPdActions({ userRole: user?.role }).has('create');
 	const { data, meta, isLoading, isRefetching, refetch } =
 		usePaginationQuery<PerjalananDinasListItem>({
 			endpoint: API_PATH,
@@ -143,7 +185,12 @@ export const PerjalananDinasListPage = () => {
 					getMenu={getActionItems}
 					isLoading={isLoading}
 					maxNumber={maxNumber}
-					menuArgs={{ userRole: user?.role, userId: user?.id }}
+					menuArgs={{
+						userRole: user?.role,
+						userId: user?.id,
+						canCreateNotaDinas,
+						onCreateNotaDinas: (id: string) => setSelectedPdId(id)
+					}}
 					skeletonRows={meta.limit}
 					startNumber={meta.startNumber}
 					totalColumns={6}
@@ -176,6 +223,22 @@ export const PerjalananDinasListPage = () => {
 				</TableBodyData>
 			</TableSection>
 			<TablePaginationSection {...meta} />
+			<PilihModeGenerateDialog
+				description='Pilih apakah isian Nota Dinas PD akan disusun otomatis menggunakan AI atau diisi langsung dari data Perjalanan Dinas.'
+				onOpenChange={(open) => {
+					if (!open) setSelectedPdId(null);
+				}}
+				onSelect={(gunakanAi) => {
+					if (!selectedPdId) return;
+					const targetId = selectedPdId;
+					setSelectedPdId(null);
+					router.push(
+						`${NOTA_DINAS_PATHNAME}/create?perjalananDinasId=${targetId}&ai=${gunakanAi}` as never
+					);
+				}}
+				open={Boolean(selectedPdId)}
+				title='Buat Nota Dinas PD'
+			/>
 		</>
 	);
 };

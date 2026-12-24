@@ -23,6 +23,7 @@ export interface NotaDinasPdPelaksanaInput {
 }
 
 export interface NotaDinasPdInput {
+	perjalananDinasId?: string | null;
 	skpdId: string;
 	namaSkpd: string;
 	tahun?: number;
@@ -84,6 +85,7 @@ export interface NotaDinasRkaReference {
 }
 
 export interface NotaDinasPdDraftSuggestion {
+	perjalananDinasId: string;
 	skpdId: string;
 	namaSkpd: string;
 	klasifikasiId: string;

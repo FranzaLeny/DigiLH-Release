@@ -21,6 +21,7 @@ import { useGetSkpdDetail } from '@/features/umum/skpd/hooks';
 import { PATHNAME as SURAT_PENGANTAR_PATHNAME } from '@/features/umum/surat-pengantar/constants';
 import { Link } from '@/shared/components/ui/link';
 import { Loading } from '@/shared/components/ui/loading';
+import { Badge } from '@/shared/components/ui/shadcn/badge';
 import { Button } from '@/shared/components/ui/shadcn/button';
 import { StatusBadge } from '@/shared/components/ui/status';
 import {
@@ -33,11 +34,13 @@ import {
 	TableRow,
 	TableSection
 } from '@/shared/components/ui/table-data';
+import { KATEGORI_SURAT_KELUAR } from '@/shared/constants/surat';
 import { usePaginationQuery } from '@/shared/hooks/use-pagination-query';
 import { useTahun } from '@/shared/hooks/use-tahun';
 import { resolveNomorSuratPreview } from '@/shared/utils/format';
 import {
 	API_PATH,
+	getKategoriSuratKeluarLabel,
 	PATHNAME,
 	QUERY_KEYS,
 	STATUS_SURAT_KELUAR,
@@ -186,7 +189,9 @@ export const SuratKeluarListPage = () => {
 				tahun={{ clearParams: ['page'], defaultValue: tahun, multiple: false }}
 			>
 				<SkpdSearchParam defaultValue={skpdId} multiple={false} params={{ usedBy: 'surat-keluar' }} />
-				<PenomoranSearchParam params={{ skpdId: skpdId || undefined, tahun }} />
+				<PenomoranSearchParam
+					params={{ skpdId: skpdId || undefined, tahun, kategori: [...KATEGORI_SURAT_KELUAR] }}
+				/>
 				<Button
 					disabled={isRefetching}
 					nativeButton={false}
@@ -211,9 +216,10 @@ export const SuratKeluarListPage = () => {
 					<TableRow>
 						<TableHead>No.</TableHead>
 						<TableHead>Tanggal</TableHead>
+						<TableHead>Kategori</TableHead>
 						<TableHead>Nomor</TableHead>
 						<TableHead>No. Surat / Template</TableHead>
-						<TableHead>Perihal</TableHead>
+						<TableHead>Perihal / Isi Ringkas</TableHead>
 						<TableHead>Tujuan</TableHead>
 						<TableHead className='text-center'>Status</TableHead>
 						<TableHead className='text-center'>#</TableHead>
@@ -238,6 +244,9 @@ export const SuratKeluarListPage = () => {
 					{(item) => (
 						<>
 							<TableCell className='font-medium'>{item.tanggal}</TableCell>
+							<TableCell>
+								<Badge variant='outline'>{getKategoriSuratKeluarLabel(item.kategori)}</Badge>
+							</TableCell>
 							<TableCell className='font-medium'>{item.noUrut || '-'}</TableCell>
 							<TableCell className='font-medium'>
 								{resolveNomorSuratPreview({
@@ -252,7 +261,9 @@ export const SuratKeluarListPage = () => {
 									noPlaceholder: 'XXX'
 								}) || (item.noUrut ? `#${item.noUrut}` : 'Template Penomoran Surat')}
 							</TableCell>
-							<TableCell className='font-medium'>{item.perihal}</TableCell>
+							<TableCell className='font-medium'>
+								{item.kategori === 'SURAT-KEPUTUSAN' ? item.isiRingkas : item.perihal}
+							</TableCell>
 							<TableCell className='font-medium'>
 								<div className='flex gap-1'>
 									{item.tujuan && item.tujuan.length > 2

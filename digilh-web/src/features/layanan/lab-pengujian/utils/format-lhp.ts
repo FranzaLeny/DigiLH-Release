@@ -6,7 +6,6 @@ export const formatLhpNomor = (
 	data: Pick<LabPengujianDetailData, 'nomor' | 'nomorTemplate'> &
 		Partial<Pick<LabPengujianDetailData, 'tanggal' | 'nomorUrut' | 'klasifikasi' | 'penomoran'>>
 ): string => {
-	if (data.nomor?.trim()) return data.nomor.trim();
 	const formatted = resolveNomorSuratPreview({
 		template: data.nomorTemplate,
 		penomoranTemplate: data.penomoran?.template,
@@ -16,10 +15,9 @@ export const formatLhpNomor = (
 		klasifikasiKode: data.klasifikasi?.kode,
 		kode: data.penomoran?.kode,
 		kodeSkpd: data.penomoran?.kodeSkpd,
-		noUrut: data.nomorUrut,
-		noPlaceholder: '........'
+		noPlaceholder: '.... .....'
 	});
-	return formatted.trim() || '     ';
+	return formatted.trim() || '.... .....';
 };
 
 export const formatLhpNilaiHasil = (hasil: string | null | undefined): string => {
