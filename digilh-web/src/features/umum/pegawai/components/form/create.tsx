@@ -14,6 +14,7 @@ import { FormTextField } from '@/shared/components/field/text';
 import { FormTextareaField } from '@/shared/components/field/textarea';
 import { LoadingOverlay } from '@/shared/components/ui/loading';
 import { Button } from '@/shared/components/ui/shadcn/button';
+import { STATUS } from '@/shared/constants/status';
 import { useReactQuery } from '@/shared/hooks/use-react-query';
 import { getFieldErrors } from '@/shared/lib/api-client';
 import { resetFormEmpty } from '@/shared/utils/form';
@@ -121,6 +122,7 @@ export const CreateForm = ({ onClose }: CreateFormProps) => {
 					onValueChange={(skpd) => {
 						setValue('namaSkpd', skpd?.nama || '', { shouldValidate: true });
 					}}
+					params={{ status: STATUS.ACTIVE, isSubUnit: 0 }}
 					required
 				/>
 

@@ -6,7 +6,6 @@ import { formatPlainDate } from '@/shared/utils/date';
 
 export const TITLE = 'Perjalanan Dinas';
 export const PATHNAME: Route = '/umum/surat/perjalanan-dinas';
-export const REGISTERED_PATHNAME: Route = '/umum/surat/register-pd';
 export const REKAP_PATHNAME: Route = '/umum/surat/rekap-perjalanan-dinas';
 export const TITLE_REKAP = 'Rekapitulasi PD';
 export const API_PATH = '/umum/surat/perjalanan-dinas';

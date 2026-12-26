@@ -1,0 +1,3 @@
+CREATE INDEX "idx_presensi_log_tanggal_waktu_sync" ON "dt_umum_presensi_log" USING btree ("tanggal" DESC NULLS LAST,"waktu" DESC NULLS LAST,"sync_at" DESC NULLS LAST);--> statement-breakpoint
+CREATE INDEX "idx_presensi_log_status_tanggal" ON "dt_umum_presensi_log" USING btree ("status","tanggal" DESC NULLS LAST);--> statement-breakpoint
+CREATE INDEX "idx_presensi_log_pengaturan_tanggal" ON "dt_umum_presensi_log" USING btree ("pengaturan_id","tanggal" DESC NULLS LAST);

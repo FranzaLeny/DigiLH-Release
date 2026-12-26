@@ -1,5 +1,6 @@
 import { STATUS, STATUS_LABEL } from '@core/constants/status';
 import { resolveOrThrow, validateOrThrow } from '@core/utils/error';
+import { assertSkpdPaOrKpa } from '@modules/umum/skpd/skpd.service';
 
 import type { PegawaiInput, PegawaiInsert, PegawaiUpdateInput } from './pegawai.model';
 import {
@@ -49,6 +50,8 @@ export const getPegawaiById = async (id: string) => {
 };
 
 export const createPegawai = async (data: PegawaiInput, userId: string) => {
+	await assertSkpdPaOrKpa({ skpdId: data.skpdId, contextLabel: 'Pegawai' });
+
 	const insertData: PegawaiInsert = {
 		...data,
 		status: STATUS.DRAFT,
@@ -59,6 +62,10 @@ export const createPegawai = async (data: PegawaiInput, userId: string) => {
 };
 
 export const modifyPegawai = async (id: string, data: PegawaiUpdateInput, userId: string) => {
+	if (data.skpdId) {
+		await assertSkpdPaOrKpa({ skpdId: data.skpdId, contextLabel: 'Pegawai' });
+	}
+
 	const updateData: Partial<PegawaiInsert> = { ...data, updatedBy: userId };
 	const isStatusUpdate = Object.keys(data).length === 1 && 'status' in data;
 

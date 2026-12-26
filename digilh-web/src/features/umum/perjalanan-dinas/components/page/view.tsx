@@ -27,12 +27,5 @@ export const PerjalananDinasViewPage = ({ isModal: _isModal }: { isModal?: boole
 	const hasAccess = actions.has('view');
 	if (!data || !hasAccess) return notFound();
 
-	return (
-		<PreviewContainer
-			canCancel={actions.has('cancel')}
-			canEdit={actions.has('edit')}
-			canPending={actions.has('pending')}
-			data={data}
-		/>
-	);
+	return <PreviewContainer actions={actions} data={data} />;
 };

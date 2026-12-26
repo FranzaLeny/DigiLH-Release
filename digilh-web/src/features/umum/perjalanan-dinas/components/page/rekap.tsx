@@ -250,7 +250,7 @@ export const RekapPerjalananDinasPage = () => {
 				</div>
 
 				<div className='mt-4 flex flex-wrap items-center justify-between gap-2'>
-					<Button onClick={() => router.push(PATHNAME)} type='button' variant='outline'>
+					<Button onClick={() => router.push(PATHNAME)} type='button' variant='destructive'>
 						<ArrowLeftIcon />
 						Kembali
 					</Button>

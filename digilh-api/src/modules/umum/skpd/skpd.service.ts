@@ -1,6 +1,6 @@
 import { STATUS, STATUS_LABEL } from '@core/constants/status';
-import db from '@core/lib/db';
-import { resolveOrThrow, validateOrThrow } from '@core/utils/error';
+import db, { type DbTransaction } from '@core/lib/db';
+import { AppError, resolveOrThrow, validateOrThrow } from '@core/utils/error';
 
 import type { SkpdInput, SkpdInsert, SkpdUpdateInput } from './skpd.model';
 import {
@@ -58,7 +58,106 @@ export const getSkpdPrerequisites = async (id: string, tahun: number) => {
 	return resolveOrThrow(() => findSkpdPrerequisites({ id, tahun }), { id, dataName: 'SKPD' });
 };
 
+const validateSkpdHierarchy = async (params: {
+	isSkpd: number;
+	isSubUnit: number;
+	skpdId: string | null | undefined;
+	currentId?: string;
+	client?: typeof db | DbTransaction;
+}) => {
+	const { isSkpd, isSubUnit, skpdId, currentId, client = db } = params;
+
+	if (isSkpd === 1) {
+		if (isSubUnit === 1) {
+			throw new AppError({
+				statusCode: 422,
+				errorCode: 'INVALID_SKPD_TYPE',
+				message: 'SKPD (PA) tidak boleh sekaligus menjadi Unit Organisasi.'
+			});
+		}
+		if (skpdId) {
+			throw new AppError({
+				statusCode: 422,
+				errorCode: 'INVALID_SKPD_PARENT',
+				message: 'SKPD (PA) tidak boleh memiliki SKPD induk.'
+			});
+		}
+		return;
+	}
+
+	if (!skpdId) {
+		throw new AppError({
+			statusCode: 422,
+			errorCode: 'SKPD_PARENT_REQUIRED',
+			message: 'SKPD induk wajib diisi untuk Sub SKPD atau Unit Organisasi.'
+		});
+	}
+
+	if (currentId && skpdId === currentId) {
+		throw new AppError({
+			statusCode: 422,
+			errorCode: 'INVALID_SKPD_PARENT',
+			message: 'SKPD induk tidak boleh mengarah ke dirinya sendiri.'
+		});
+	}
+
+	const parent = await findSkpdById({ id: skpdId, client });
+	if (!parent) {
+		throw new AppError({
+			statusCode: 422,
+			errorCode: 'SKPD_PARENT_NOT_FOUND',
+			message: 'SKPD induk tidak ditemukan.'
+		});
+	}
+
+	if (isSubUnit === 0 && parent.isSkpd !== 1) {
+		throw new AppError({
+			statusCode: 422,
+			errorCode: 'INVALID_SKPD_PARENT',
+			message: 'Sub SKPD (KPA) harus menginduk ke SKPD / OPD (PA).'
+		});
+	}
+
+	if (isSubUnit === 1 && parent.isSubUnit !== 0) {
+		throw new AppError({
+			statusCode: 422,
+			errorCode: 'INVALID_SKPD_PARENT',
+			message: 'Unit Organisasi harus menginduk ke SKPD (PA) atau Sub SKPD (KPA).'
+		});
+	}
+};
+
+export const assertSkpdPaOrKpa = async (params: {
+	skpdId: string;
+	contextLabel: string;
+	client?: typeof db | DbTransaction;
+}) => {
+	const { skpdId, contextLabel, client = db } = params;
+	const target = await findSkpdById({ id: skpdId, client });
+	if (!target) {
+		throw new AppError({
+			statusCode: 422,
+			errorCode: 'SKPD_NOT_FOUND',
+			message: 'SKPD tidak ditemukan.'
+		});
+	}
+	if (target.isSubUnit !== 0) {
+		throw new AppError({
+			statusCode: 422,
+			errorCode: 'SKPD_NOT_PA_OR_KPA',
+			message: `${contextLabel} hanya boleh melekat pada SKPD (PA) atau Sub SKPD (KPA), bukan Unit Organisasi.`
+		});
+	}
+	return target;
+};
+
 export const createSkpd = async (data: SkpdInput, userId: string) => {
+	await validateSkpdHierarchy({
+		isSkpd: data.isSkpd ?? 0,
+		isSubUnit: data.isSubUnit ?? 0,
+		skpdId: data.skpdId
+	});
+
 	const insertData: SkpdInsert = {
 		...data,
 		status: STATUS.DRAFT,
@@ -77,6 +176,23 @@ export const modifySkpd = async (id: string, data: SkpdUpdateInput, userId: stri
 	return db.transaction(async (tx) => {
 		if (isDefaultFlag && data.isDefault === 1) {
 			await updateSkpdResetDefault({ client: tx });
+		}
+
+		if (
+			!isStatusUpdate &&
+			!isDefaultFlag &&
+			(data.isSkpd !== undefined || data.isSubUnit !== undefined || data.skpdId !== undefined)
+		) {
+			const existing = await findSkpdById({ id, client: tx });
+			if (existing && existing.status < STATUS.ACTIVE) {
+				await validateSkpdHierarchy({
+					isSkpd: data.isSkpd ?? existing.isSkpd,
+					isSubUnit: data.isSubUnit ?? existing.isSubUnit,
+					skpdId: data.skpdId !== undefined ? data.skpdId : existing.skpdId,
+					currentId: id,
+					client: tx
+				});
+			}
 		}
 
 		const result = await updateSkpd({

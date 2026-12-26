@@ -68,4 +68,10 @@ export const QUERY_KEYS = {
 	detail: (id: string) => [...QUERY_KEYS.all, 'detailSkpd', id] as const
 } as const;
 
-export const INITIAL_DEFAULT_VALUES = { isSkpd: 1, skpdId: null, singkatan: null };
+export const INITIAL_DEFAULT_VALUES = { jenisSkpd: 'SKPD' as const, skpdId: null, singkatan: null };
+
+export const SKPD_JENIS_ITEMS = [
+	{ label: 'SKPD / OPD (PA)', value: 'SKPD' },
+	{ label: 'Sub SKPD (KPA)', value: 'SUB-SKPD' },
+	{ label: 'Unit Organisasi / Unit Kerja', value: 'SUB-UNIT' }
+] as const;

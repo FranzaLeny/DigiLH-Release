@@ -117,6 +117,7 @@ export const EditForm = ({ data, onClose }: EditFormProps) => {
 					onValueChange={(skpd) => {
 						setValue('namaSkpd', skpd?.nama || '', { shouldValidate: true });
 					}}
+					params={{ isSubUnit: 0 }}
 					required
 				/>
 

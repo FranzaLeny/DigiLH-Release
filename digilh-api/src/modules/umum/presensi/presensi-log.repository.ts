@@ -60,12 +60,8 @@ export interface FindManyPresensiLogOptions {
 	offset?: number;
 }
 
-export const findManyPresensiLog = async (
-	options: FindManyPresensiLogOptions,
-	client: typeof db | DbTransaction = db
-) => {
-	const { filterDate, skpdId, pegawaiId, tipe, status, nip, limit, offset } = options;
-
+const buildPresensiLogConditions = (options: FindManyPresensiLogOptions) => {
+	const { filterDate, skpdId, pegawaiId, tipe, status, nip } = options;
 	const conditions = [];
 
 	if (skpdId) conditions.push(eq(pegawai.skpdId, skpdId));
@@ -80,6 +76,16 @@ export const findManyPresensiLog = async (
 		conditions.push(gte(presensiLog.tanggal, filterDate.tanggalMulai));
 		conditions.push(lte(presensiLog.tanggal, filterDate.tanggalSelesai));
 	}
+
+	return conditions;
+};
+
+export const findManyPresensiLog = async (
+	options: FindManyPresensiLogOptions,
+	client: typeof db | DbTransaction = db
+) => {
+	const { limit, offset } = options;
+	const conditions = buildPresensiLogConditions(options);
 
 	let query = client
 		.select({
@@ -128,28 +134,16 @@ export const countManyPresensiLog = async (
 	options: FindManyPresensiLogOptions,
 	client: typeof db | DbTransaction = db
 ) => {
-	const { filterDate, skpdId, pegawaiId, tipe, status, nip } = options;
+	const { skpdId, nip } = options;
+	const conditions = buildPresensiLogConditions(options);
+	const needsPegawaiJoin = Boolean(skpdId || nip);
 
-	const conditions = [];
+	const baseQuery = client.select({ count: sql<string>`count(*)` }).from(presensiLog);
+	const query = needsPegawaiJoin
+		? baseQuery.innerJoin(pegawai, eq(presensiLog.pegawaiId, pegawai.id))
+		: baseQuery;
 
-	if (skpdId) conditions.push(eq(pegawai.skpdId, skpdId));
-	if (pegawaiId) conditions.push(eq(presensiLog.pegawaiId, pegawaiId));
-	if (nip) conditions.push(eq(pegawai.nip, nip));
-	if (tipe) conditions.push(eq(presensiLog.tipe, tipe));
-	if (status !== undefined) conditions.push(eq(presensiLog.status, status));
-
-	if ('tanggal' in filterDate) {
-		conditions.push(eq(presensiLog.tanggal, filterDate.tanggal));
-	} else {
-		conditions.push(gte(presensiLog.tanggal, filterDate.tanggalMulai));
-		conditions.push(lte(presensiLog.tanggal, filterDate.tanggalSelesai));
-	}
-
-	const result = await client
-		.select({ count: sql<string>`count(*)` })
-		.from(presensiLog)
-		.innerJoin(pegawai, eq(presensiLog.pegawaiId, pegawai.id))
-		.where(and(...conditions));
+	const result = await query.where(and(...conditions));
 	return Number(result[0].count);
 };
 

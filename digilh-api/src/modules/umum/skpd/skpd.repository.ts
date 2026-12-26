@@ -170,6 +170,8 @@ export const findManySkpd = async (params: FindManySkpdParams) => {
 			nama: skpd.nama,
 			skpdId: skpd.skpdId,
 			singkatan: skpd.singkatan,
+			isSkpd: skpd.isSkpd,
+			isSubUnit: skpd.isSubUnit,
 			status: skpd.status,
 			isDefault: skpd.isDefault,
 			createdBy: skpd.createdBy,
@@ -181,6 +183,8 @@ export const findManySkpd = async (params: FindManySkpdParams) => {
 				status: parent.status,
 				skpdId: parent.skpdId,
 				singkatan: parent.singkatan,
+				isSkpd: parent.isSkpd,
+				isSubUnit: parent.isSubUnit,
 				isDefault: parent.isDefault
 			}
 		})

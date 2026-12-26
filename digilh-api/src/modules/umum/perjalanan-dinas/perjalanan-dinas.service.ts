@@ -7,6 +7,8 @@ import {
 	updateNotaDinasPd
 } from '@modules/umum/nota-dinas-pd/nota-dinas-pd.repository';
 import { generatePerjalananDinasWithGemini } from '@modules/umum/nota-dinas-pd/nota-dinas-pd-ai.service';
+import { findSkpdById } from '@modules/umum/skpd/skpd.repository';
+import { assertSkpdPaOrKpa } from '@modules/umum/skpd/skpd.service';
 import { WC_NO } from '@/core/constants/surat';
 import type { SessionUser } from '@/core/middlewares/auth';
 
@@ -71,6 +73,8 @@ export const createPerjalananDinas = async (data: PerjalananDinasInput, userId: 
 	const { dasar, tujuan, pelaksana, ...rest } = data;
 
 	return db.transaction(async (tx) => {
+		await assertSkpdPaOrKpa({ skpdId: rest.skpdId, contextLabel: 'Perjalanan Dinas', client: tx });
+
 		const perjalananDinasResult = await insertPerjalananDinas({
 			data: {
 				...rest,
@@ -141,6 +145,10 @@ export const modifyPerjalananDinas = async (
 		dasar === undefined &&
 		tujuan === undefined &&
 		pelaksana === undefined;
+
+	if (rest.skpdId) {
+		await assertSkpdPaOrKpa({ skpdId: rest.skpdId, contextLabel: 'Perjalanan Dinas' });
+	}
 
 	if (!hasPepermission) {
 		const isIllegalStatus =
@@ -401,10 +409,12 @@ export const generatePerjalananDinasDariNotaDinas = async (input: {
 	}
 
 	const defaultTanggal = new Date().toISOString().split('T')[0];
+	const ndSkpd = await findSkpdById({ id: nd.skpdId });
+	const resolvedSkpdId = ndSkpd?.isSubUnit === 1 && ndSkpd.skpdId ? ndSkpd.skpdId : nd.skpdId;
 
 	return {
 		notaDinasPdId: nd.id,
-		skpdId: nd.skpdId,
+		skpdId: resolvedSkpdId,
 		tahun: nd.tahun,
 		klasifikasiId: nd.klasifikasiId,
 		kopSuratId: nd.kopSuratId ?? null,

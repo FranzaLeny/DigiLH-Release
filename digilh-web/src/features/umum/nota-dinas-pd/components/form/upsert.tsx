@@ -195,6 +195,7 @@ export const UpsertForm = ({
 	const [isPending, startTransition] = useTransition();
 	const [pdDialogOpen, setPdDialogOpen] = useState(false);
 	const [isGenerating, setIsGenerating] = useState(false);
+	const [generatingWithAi, setGeneratingWithAi] = useState(Boolean(initialUseAi));
 	const [linkedPerjalananDinasId, setLinkedPerjalananDinasId] = useState<string | null>(
 		initialPerjalananDinasId ?? defaultValues?.perjalananDinasId ?? null
 	);
@@ -227,7 +228,7 @@ export const UpsertForm = ({
 		setValue('noTemplate', null, { shouldDirty: true });
 	}, [watchedSkpdId, setValue]);
 
-	const canSubmit = isDirty && isValid && !isSubmitting;
+	const canSubmit = isDirty && isValid && !isSubmitting && !isGenerating;
 	const handleClose = () => {
 		setCurrentStep(0);
 		resetFormEmpty(reset);
@@ -269,6 +270,7 @@ export const UpsertForm = ({
 
 	const handleGenerateFromPd = async (perjalananDinasId: string, gunakanAi: boolean) => {
 		setIsGenerating(true);
+		setGeneratingWithAi(gunakanAi);
 		try {
 			const s = await generateNotaDinasDariPdApi({ perjalananDinasId, gunakanAi });
 			setLinkedPerjalananDinasId(s.perjalananDinasId ?? perjalananDinasId);
@@ -338,6 +340,7 @@ export const UpsertForm = ({
 			});
 		} finally {
 			setIsGenerating(false);
+			setGeneratingWithAi(false);
 		}
 	};
 
@@ -437,11 +440,23 @@ export const UpsertForm = ({
 
 	return (
 		<div className='relative'>
-			<LoadingOverlay isLoading={isSubmitting}>Menyimpan...</LoadingOverlay>
+			<LoadingOverlay isLoading={isSubmitting || isGenerating}>
+				{isGenerating
+					? generatingWithAi
+						? 'Menyusun draf dengan AI...'
+						: 'Menyusun draf...'
+					: 'Menyimpan...'}
+			</LoadingOverlay>
 
 			{!defaultValues?.id ? (
 				<div className='mb-3 flex justify-end'>
-					<Button onClick={() => setPdDialogOpen(true)} size='sm' type='button' variant='outline'>
+					<Button
+						disabled={isSubmitting || isGenerating}
+						onClick={() => setPdDialogOpen(true)}
+						size='sm'
+						type='button'
+						variant='outline'
+					>
 						<SparklesIcon />
 						Isi dari Perjalanan Dinas (AI)
 					</Button>
@@ -454,7 +469,7 @@ export const UpsertForm = ({
 						{STEPS.map((step) => (
 							<TabsTrigger
 								className='data-[state=active]:bg-muted-foreground/20 max-lg:border-border'
-								disabled={isPending || isSubmitting}
+								disabled={isPending || isSubmitting || isGenerating}
 								key={step.id}
 								value={step.id}
 							>
@@ -476,7 +491,7 @@ export const UpsertForm = ({
 			<div className='form-actions grid-cols-2 not-lg:grid lg:grid-cols-4 *:lg:w-fit'>
 				<Button
 					className='col-start-1 row-start-2'
-					disabled={isSubmitting}
+					disabled={isSubmitting || isGenerating}
 					onClick={handleClose}
 					type='button'
 					variant='destructive'
@@ -484,7 +499,7 @@ export const UpsertForm = ({
 					Batal &amp; Kembali
 				</Button>
 				<Button
-					disabled={isSubmitting || isPending || currentStep === 0}
+					disabled={isSubmitting || isGenerating || isPending || currentStep === 0}
 					onClick={prevStep}
 					type='button'
 					variant='outline'
@@ -492,7 +507,7 @@ export const UpsertForm = ({
 					Sebelumnya
 				</Button>
 				<Button
-					disabled={isSubmitting || isPending || isLastStep}
+					disabled={isSubmitting || isGenerating || isPending || isLastStep}
 					onClick={nextStep}
 					type='button'
 					variant='outline-primary'

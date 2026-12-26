@@ -1,6 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
+import { useEffect, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 
@@ -13,7 +14,7 @@ import { useReactQuery } from '@/shared/hooks/use-react-query';
 import { getFieldErrors } from '@/shared/lib/api-client';
 import { resetFormEmpty } from '@/shared/utils/form';
 import { zodResolver } from '@/shared/utils/zod';
-import { QUERY_KEYS } from '../../constants';
+import { QUERY_KEYS, SKPD_JENIS_ITEMS } from '../../constants';
 import { type InputUpdateSchema, type OutputUpdateSchema, SkpdUpdateSchema } from '../../schema';
 import { updateSkpd } from '../../service';
 import type { Skpd } from '../../types';
@@ -28,6 +29,7 @@ export const EditForm = ({ onClose, data }: EditFormProps) => {
 		handleSubmit,
 		control,
 		setError,
+		setValue,
 		watch,
 		reset,
 		formState: { isSubmitting, isDirty, isValid }
@@ -73,6 +75,13 @@ export const EditForm = ({ onClose, data }: EditFormProps) => {
 			});
 	};
 	const jenisSkpd = watch('jenisSkpd');
+	const prevJenisSkpdRef = useRef(jenisSkpd);
+	useEffect(() => {
+		if (prevJenisSkpdRef.current === jenisSkpd) return;
+		prevJenisSkpdRef.current = jenisSkpd;
+		setValue('skpdId', null, { shouldValidate: true, shouldDirty: true });
+	}, [jenisSkpd, setValue]);
+
 	return (
 		<>
 			<LoadingOverlay isLoading={isSubmitting}>Menyimpan...</LoadingOverlay>
@@ -80,11 +89,7 @@ export const EditForm = ({ onClose, data }: EditFormProps) => {
 				<FormRadioGroupField
 					control={control}
 					fieldName='jenisSkpd'
-					items={[
-						{ label: 'SKPD', value: 'SKPD' },
-						{ label: 'Sub SKPD', value: 'SUB-SKPD' },
-						{ label: 'Sub Unit', value: 'SUB-UNIT' }
-					]}
+					items={[...SKPD_JENIS_ITEMS]}
 					label='Jenis Skpd'
 					name='jenisSkpd'
 					required
@@ -120,7 +125,7 @@ export const EditForm = ({ onClose, data }: EditFormProps) => {
 					fieldName='skpdId'
 					filter={(v) => v.id !== data.id}
 					label='SKPD Induk'
-					params={{ isSkpd: 1 }}
+					params={jenisSkpd === 'SUB-UNIT' ? { isSubUnit: 0 } : { isSkpd: 1 }}
 				/>
 			</form>
 			<div className='form-actions'>

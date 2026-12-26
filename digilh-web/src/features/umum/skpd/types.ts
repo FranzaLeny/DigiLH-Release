@@ -26,7 +26,16 @@ export type SkpdUpdateInput =
 
 export type SkpdListItem = Pick<
 	SkpdRow,
-	'id' | 'kode' | 'nama' | 'createdBy' | 'status' | 'skpdId' | 'singkatan' | 'isDefault'
+	| 'id'
+	| 'kode'
+	| 'nama'
+	| 'createdBy'
+	| 'status'
+	| 'skpdId'
+	| 'singkatan'
+	| 'isSkpd'
+	| 'isSubUnit'
+	| 'isDefault'
 > & { skpd?: SkpdListItem | null };
 
 export type Skpd = SkpdRow & {

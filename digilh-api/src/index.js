@@ -22,6 +22,18 @@ const getOrigin = (url) => {
 	}
 };
 
+const getDocsBaseUrl = (reqUrl) => {
+	const envBaseUrl = process.env.DOCS_BASE_URL?.trim();
+	if (envBaseUrl) {
+		try {
+			return new URL(envBaseUrl).toString().replace(/\/+$/, '');
+		} catch {
+			// Fallback ke origin request apabila DOCS_BASE_URL tidak valid
+		}
+	}
+	return getOrigin(reqUrl);
+};
+
 app.use(logger());
 
 app.get('/:filename{favicon.(ico|png|svg)}', (c) => {
@@ -46,16 +58,15 @@ app.get('/:filename{favicon.(ico|png|svg)}', (c) => {
 });
 
 app.get('/robots.txt', (c) => {
-	const origin = getOrigin(c.req.url);
-	const sitemapLine = origin ? `\nSitemap: ${origin}/sitemap.xml` : '';
+	const baseUrl = getDocsBaseUrl(c.req.url);
+	const sitemapLine = baseUrl ? `\nSitemap: ${baseUrl}/sitemap.xml` : '';
 	return c.text(`User-agent: *\nAllow: /\nAllow: /openapi.json${sitemapLine}\n`, 200, {
 		'Cache-Control': 'public, max-age=86400'
 	});
 });
 
 app.get('/sitemap.xml', (c) => {
-	const origin = getOrigin(c.req.url);
-	const baseUrl = origin || '';
+	const baseUrl = getDocsBaseUrl(c.req.url) || '';
 	const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
@@ -80,9 +91,10 @@ app.get('/', (c) => {
 	const apiVersion = openApiDoc.info?.version || '1.0.0';
 	const title = `${apiTitle} — Dokumentasi OpenAPI`;
 	const description = `Dokumentasi resmi REST API ${apiTitle} v${apiVersion} berbasis OpenAPI 3.1 untuk layanan digital Dinas Lingkungan Hidup.`;
-	const origin = getOrigin(c.req.url);
-	const canonicalUrl = origin ? `${origin}/` : '/';
-	const openApiUrl = origin ? `${origin}/openapi.json` : `/openapi.json`;
+	const baseUrl = getDocsBaseUrl(c.req.url);
+	const canonicalUrl = baseUrl ? `${baseUrl}/` : '/';
+	const openApiUrl = baseUrl ? `${baseUrl}/openapi.json` : '/openapi.json';
+	const faviconUrl = baseUrl ? `${baseUrl}/favicon.svg` : '/favicon.svg';
 
 	const structuredData = JSON.stringify({
 		'@context': 'https://schema.org',
@@ -107,7 +119,7 @@ app.get('/', (c) => {
     <meta name="robots" content="index, follow" />
     <meta name="theme-color" content="#34D59A" />
     <link rel="canonical" href="${escapeHtml(canonicalUrl)}" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href="${escapeHtml(faviconUrl)}" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="id_ID" />
     <meta property="og:site_name" content="${escapeHtml(apiTitle)}" />
@@ -142,7 +154,7 @@ app.get('/', (c) => {
     </noscript>
     <script
       id="api-reference"
-      data-url="/openapi.json"
+      data-url="${escapeHtml(openApiUrl)}"
       data-configuration="${escapeHtml(scalarConfig)}"></script>
     <script src="https://cdn.jsdelivr.net/npm/@scalar/api-reference"></script>
   </body>

@@ -322,7 +322,7 @@ export const PreviewSpd = (props: PreviewSpdProps) => {
 				{effectiveKopSurat?.jenis === 2 && (
 					<tfoot>
 						<tr>
-							<td colSpan={5} style={{ height: footerHeight }}>
+							<td className='border-0 p-0!' colSpan={5} style={{ height: footerHeight }}>
 								<FooterSurat
 									className='bottom-0 min-w-full print:fixed'
 									data={{ ...effectiveKopSurat }}

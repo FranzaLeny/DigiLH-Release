@@ -15,32 +15,81 @@ export const toSlug = (value?: string | null) => {
 	return str;
 };
 
-const capitalize = (word: string) => {
-	return word.charAt(0).toUpperCase() + word.slice(1);
-};
-
 const SMALL_WORDS = new Set([
 	'dan',
-	'atau',
 	'di',
 	'ke',
 	'dari',
-	'yang',
-	'untuk',
 	'pada',
+	'untuk',
+	'yang',
 	'dengan',
+	'atau',
 	'atas',
-	'oleh'
+	'dalam',
+	'serta',
+	'tentang',
+	'terhadap',
+	'oleh',
+	'sebagai'
 ]);
 
-export const toTitleCase = (text: string): string => {
+const SINGKATAN = new Set([
+	'UPTD',
+	'UPT',
+	'RSUD',
+	'SKPD',
+	'OPD',
+	'BKPSDM',
+	'BAPPEDA',
+	'BPKAD',
+	'BAPENDA',
+	'DPMPTSP',
+	'BPBD',
+	'PP',
+	'PKK',
+	'KB',
+	'SD',
+	'SMP',
+	'SMA',
+	'TK',
+	'PAUD',
+	'I',
+	'II',
+	'III',
+	'IV',
+	'V',
+	'VI',
+	'VII',
+	'VIII',
+	'IX',
+	'X'
+]);
+
+export const toTitleCase = (text?: string | null): string => {
+	if (!text) return '';
+
 	return text
+		.trim()
 		.toLowerCase()
-		.split(' ')
+		.split(/\s+/)
 		.map((word, index) => {
-			if (index === 0) return capitalize(word);
-			if (SMALL_WORDS.has(word)) return word;
-			return capitalize(word);
+			const match = word.match(/^([^a-z0-9]*)([a-z0-9]+)([^a-z0-9]*)$/i);
+			if (!match) return word;
+
+			const [, prefix, core, suffix] = match;
+			const upperCore = core.toUpperCase();
+
+			if (SINGKATAN.has(upperCore)) {
+				return `${prefix}${upperCore}${suffix}`;
+			}
+
+			if (index > 0 && SMALL_WORDS.has(core)) {
+				return `${prefix}${core}${suffix}`;
+			}
+
+			const titleCore = core.charAt(0).toUpperCase() + core.slice(1);
+			return `${prefix}${titleCore}${suffix}`;
 		})
 		.join(' ');
 };

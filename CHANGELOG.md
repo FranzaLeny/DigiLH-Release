@@ -2,6 +2,35 @@
 
 Seluruh perubahan penting pada ekosistem DigiLH dicatat di dokumen ini mengikuti format [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan [Semantic Versioning](https://semver.org/lang/id/).
 
+## [v0.2.4] - 2026-12-26
+
+Rilis v0.2.4 menghadirkan pembaruan besar pada digilh-api dan digilh-web yang mencakup pengelolaan jenis SKPD beserta validasi hierarkinya, pemisahan template Surat Tugas SRIKANDI serta penambahan ekspor Excel SPT dan SPD, penyederhanaan aksi perjalanan dinas dalam bentuk dropdown, optimasi indeks database log presensi, serta pemenuhan cakupan uji 100% pada API.
+
+### Ditambahkan
+- Menambahkan konfigurasi DOCS_BASE_URL pada index.js dan env.example digilh-api.
+- Menambahkan validasi hierarki SKPD dan pembatasan kaitan Pegawai serta Perjalanan Dinas ke SKPD (PA) atau Sub SKPD (KPA).
+- Menambahkan migrasi database untuk 3 indeks baru pada tabel dt_umum_presensi_log.
+- Menambahkan template Surat Tugas SRIKANDI bupati dan dinas serta utilitas ekspor SPT/SPD format Excel.
+- Menambahkan komponen dropdown Aksi pada halaman pratinjau Perjalanan Dinas.
+- Menambahkan komponen dan pengelolaan jenis SKPD (PA, KPA, Unit Organisasi).
+
+### Diubah
+- Mengubah tata letak filter halaman Buku Agenda dari grid menjadi flex responsif.
+- Memperbarui skrip setup database core dan seed dummy.
+
+### Diperbaiki
+- Memperbaiki test kop-surat dan melengkapi skenario pengujian skpd, pegawai, serta perjalanan-dinas hingga cakupan 100%.
+- Memperbaiki perataan garis titik-titik pada baris Kepala di pratinjau SPD belakang.
+
+### Pemeliharaan
+- Memperbarui versi aplikasi digilh-api, digilh-web, dan package.json root ke v0.2.4.
+- Memperbarui konfigurasi workspace dan settings VS Code.
+
+### Breaking Changes
+- Template digilh-web/public/template/spt-srikandi.docx digantikan oleh spt-srikandi-bupati.docx dan spt-srikandi-dinas.docx.
+- Terdapat migrasi database baru (digilh-api/drizzle/0009_parallel_midnight.sql) yang perlu dijalankan pada environment produksi atau staging.
+- Variabel environment opsional baru DOCS_BASE_URL pada digilh-api/.env.example.
+
 ## [v0.2.3] - 2026-12-24
 
 Pembaruan v0.2.3 menghadirkan integrasi relasi Nota Dinas dengan Perjalanan Dinas, kategori surat keluar, RBAC jenis naskah dan dokumen publik, dukungan kop surat induk dan global, validasi prasyarat SKPD, serta berbagai perbaikan antarmuka pengguna pada digilh-api dan digilh-web.

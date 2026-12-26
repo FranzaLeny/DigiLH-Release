@@ -23,8 +23,10 @@ import {
 } from '@/shared/hooks/use-combobox-async-search';
 import { cn } from '@/shared/utils/css';
 import { debounce } from '@/shared/utils/debounce';
+import { toTitleCase } from '@/shared/utils/text';
 import { useGetSkpdList } from '../../hooks';
 import type { GetSkpdParams, SkpdListItem } from '../../types';
+import { SkpdJenisBadge } from './skpd-jenis-badge';
 
 type ComboboxValueType<Value, Multiple extends boolean | undefined> = Multiple extends true
 	? Value[]
@@ -174,8 +176,8 @@ export const SelectSkpd = <Multiple extends boolean | undefined = false>(
 			filteredItems={isAsyncSearch ? mergedItems : undefined}
 			isItemEqualToValue={(item, val) => item.id === val.id}
 			items={isAsyncSearch ? undefined : mergedItems}
-			itemToStringLabel={(item) => item.nama}
-			itemToStringValue={(item) => item.nama}
+			itemToStringLabel={(item) => toTitleCase(item.nama)}
+			itemToStringValue={(item) => toTitleCase(item.nama)}
 			modal={true}
 			onInputValueChange={isAsyncSearch ? handleInputValueChange : rest.onInputValueChange}
 			onOpenChange={isAsyncSearch ? handleOpenChange : rest.onOpenChange}
@@ -235,13 +237,14 @@ export const SelectSkpd = <Multiple extends boolean | undefined = false>(
 				<ComboboxList>
 					{(item: SkpdListItem) => (
 						<ComboboxItem
-							className='text-sm'
+							className='flex items-center justify-between gap-2 text-sm'
 							disabled={disabledItem?.(item)}
 							key={item.id}
 							unselectable='on'
 							value={item}
 						>
-							{item.nama}
+							<span className='truncate'>{toTitleCase(item.nama)}</span>
+							<SkpdJenisBadge isSkpd={item.isSkpd} isSubUnit={item.isSubUnit} />
 						</ComboboxItem>
 					)}
 				</ComboboxList>

@@ -3,26 +3,44 @@
 import {
 	AlertTriangle,
 	ArrowLeft,
+	BanIcon,
 	CheckCircle2,
+	ChevronDown,
+	CircleXIcon,
 	CopyIcon,
 	FileDown,
+	FileSpreadsheet,
+	FileText,
+	HashIcon,
 	InfoIcon,
+	type LucideIcon,
 	PencilLine,
 	Printer,
 	RotateCcw,
 	SendIcon,
-	Settings2
+	Settings2,
+	TrashIcon
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 import { useGetKopSuratDetail } from '@/features/umum/kop-surat/hooks';
+import { usePangkatGolongan } from '@/features/umum/pangkat-golongan/hooks';
 import { NumberField } from '@/shared/components/field/number';
 import { SelectField } from '@/shared/components/field/select';
 import { Link } from '@/shared/components/ui/link';
 import { Button } from '@/shared/components/ui/shadcn/button';
 import { Checkbox } from '@/shared/components/ui/shadcn/checkbox';
+import {
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuGroup,
+	DropdownMenuItem,
+	DropdownMenuLabel,
+	DropdownMenuSeparator,
+	DropdownMenuTrigger
+} from '@/shared/components/ui/shadcn/dropdown-menu';
 import { Label } from '@/shared/components/ui/shadcn/label';
 import {
 	Sheet,
@@ -42,10 +60,15 @@ import {
 	type PaperSizeKey
 } from '@/shared/utils/print-css';
 import { toSlug } from '@/shared/utils/text';
-import { PATHNAME } from '../../constants';
+import { PATHNAME, type PerjalananDinasAction } from '../../constants';
 import { useGetManyPelaksana } from '../../hooks';
 import type { PerjalananDinas } from '../../types';
-import { generateSptSrikandi } from '../../utils/generate-spt-srikandi';
+import { generateSptSpdExcel } from '../../utils/generate-spt-spd-excel';
+import {
+	generateSptSrikandi,
+	resolveSptSrikandiJenisKop,
+	type SptSrikandiJenisKop
+} from '../../utils/generate-spt-srikandi';
 import { PreviewSpd } from './preview-spd';
 import { PreviewSpdBelakang } from './preview-spd-belakang';
 import { PreviewSpt } from './preview-spt';
@@ -63,12 +86,75 @@ const PAPER_SIZE_OPTIONS = (Object.keys(PAPER_SIZES) as PaperSizeKey[]).map((key
 	label: PAPER_SIZES[key].label
 }));
 
-type PreviewContainerProps = {
-	data: PerjalananDinas;
-	canEdit?: boolean;
-	canPending?: boolean;
-	canCancel?: boolean;
+type PreviewContainerProps = { data: PerjalananDinas; actions?: Set<PerjalananDinasAction> };
+
+type ActionMenuGroup = {
+	label: string;
+	items: Array<{
+		key: PerjalananDinasAction;
+		label: string;
+		icon: LucideIcon;
+		href: (id: string) => string;
+		variant?: 'destructive';
+	}>;
 };
+
+const ACTION_MENU_GROUPS: ActionMenuGroup[] = [
+	{
+		label: 'Dokumen',
+		items: [
+			{ key: 'copy', label: 'Salin', icon: CopyIcon, href: (id) => `${PATHNAME}/${id}/copy` },
+			{ key: 'edit', label: 'Ubah', icon: PencilLine, href: (id) => `${PATHNAME}/${id}/edit` }
+		]
+	},
+	{
+		label: 'Penomoran',
+		items: [
+			{
+				key: 'pending',
+				label: 'Ajukan Penomoran',
+				icon: SendIcon,
+				href: (id) => `${PATHNAME}/${id}/confirm/pending`
+			},
+			{
+				key: 'cancel',
+				label: 'Batalkan Ajuan',
+				icon: RotateCcw,
+				href: (id) => `${PATHNAME}/${id}/confirm/cancel`
+			},
+			{
+				key: 'register',
+				label: 'Ambil Nomor',
+				icon: HashIcon,
+				href: (id) => `${PATHNAME}/${id}/confirm/register`
+			},
+			{
+				key: 'unregister',
+				label: 'Batalkan Penomoran',
+				icon: CircleXIcon,
+				href: (id) => `${PATHNAME}/${id}/confirm/unregister`
+			},
+			{
+				key: 'reject',
+				label: 'Tolak Pengajuan',
+				icon: BanIcon,
+				href: (id) => `${PATHNAME}/${id}/confirm/reject`
+			}
+		]
+	},
+	{
+		label: 'Lainnya',
+		items: [
+			{
+				key: 'delete',
+				label: 'Hapus',
+				icon: TrashIcon,
+				href: (id) => `${PATHNAME}/${id}/confirm/delete`,
+				variant: 'destructive'
+			}
+		]
+	}
+];
 
 type MarginConfig = { top: number; bottom: number; left: number; right: number };
 type PageTabs = 'info' | 'spt' | 'spd' | 'belakang';
@@ -100,9 +186,7 @@ const generateDocumentTitle = (
 
 export const PreviewContainer = ({
 	data,
-	canEdit = true,
-	canPending = false,
-	canCancel = false
+	actions = new Set<PerjalananDinasAction>()
 }: PreviewContainerProps) => {
 	const [paperSize, setPaperSize] = useState<PaperSizeKey>('a4');
 	const [autoFitEnabled, setAutoFitEnabled] = useState(true);
@@ -198,6 +282,7 @@ export const PreviewContainer = ({
 	};
 
 	const { data: defaultKopSurat } = useGetKopSuratDetail({ id: 'default' });
+	const { formatPangkat } = usePangkatGolongan();
 	const contentRef = useRef<HTMLDivElement>(null);
 	const isAutoFittingRef = useRef(false);
 
@@ -327,26 +412,56 @@ export const PreviewContainer = ({
 	);
 
 	const [isDownloadingSrikandi, setIsDownloadingSrikandi] = useState(false);
+	const [isDownloadingExcel, setIsDownloadingExcel] = useState(false);
 
-	const handleDownloadSrikandi = useCallback(async () => {
-		setIsDownloadingSrikandi(true);
+	const defaultJenisKopSrikandi = resolveSptSrikandiJenisKop(data, defaultKopSurat);
+
+	const handleDownloadSrikandi = useCallback(
+		async (jenisKop?: SptSrikandiJenisKop) => {
+			setIsDownloadingSrikandi(true);
+			try {
+				await generateSptSrikandi(data, {
+					jenisKop: jenisKop ?? defaultJenisKopSrikandi,
+					defaultKopSurat
+				});
+				toast.success('Berhasil', { description: 'Surat Tugas format SRIKANDI berhasil diunduh' });
+			} catch (error) {
+				toast.error('Gagal', {
+					description:
+						error instanceof Error ? error.message : 'Gagal mengunduh Surat Tugas format SRIKANDI'
+				});
+			} finally {
+				setIsDownloadingSrikandi(false);
+			}
+		},
+		[data, defaultJenisKopSrikandi, defaultKopSurat]
+	);
+
+	const handleDownloadExcel = useCallback(async () => {
+		setIsDownloadingExcel(true);
 		try {
-			await generateSptSrikandi(data);
-			toast.success('Berhasil', { description: 'Surat Tugas format SRIKANDI berhasil diunduh' });
+			await generateSptSpdExcel(data, { defaultKopSurat, formatPangkat });
+			toast.success('Berhasil', { description: 'Template SPT & SPD format Excel berhasil diunduh' });
 		} catch (error) {
 			toast.error('Gagal', {
-				description:
-					error instanceof Error ? error.message : 'Gagal mengunduh Surat Tugas format SRIKANDI'
+				description: error instanceof Error ? error.message : 'Gagal mengunduh SPT & SPD format Excel'
 			});
 		} finally {
-			setIsDownloadingSrikandi(false);
+			setIsDownloadingExcel(false);
 		}
-	}, [data]);
+	}, [data, defaultKopSurat, formatPangkat]);
+
+	const isDownloading = isDownloadingSrikandi || isDownloadingExcel;
 
 	const overlapItems = overlapData?.items ?? [];
 	const hasOverlap = overlapItems.length > 0;
 	const hasSpd = !!data.withSpd;
 	const isInfoTab = tabActive === 'info';
+	const canEdit = actions.has('edit');
+	const visibleActionGroups = ACTION_MENU_GROUPS.map((group) => ({
+		...group,
+		items: group.items.filter((item) => actions.has(item.key))
+	})).filter((group) => group.items.length > 0);
 	return (
 		<>
 			<section className='sticky top-15 left-0 z-10 mx-auto w-full flex-none justify-center backdrop-blur not-md:flex md:w-fit print:hidden'>
@@ -356,52 +471,6 @@ export const PreviewContainer = ({
 						<span className='not-md:hidden'>Kembali</span>
 					</Button>
 
-					{/* Desktop buttons (md screens and above) */}
-					{canEdit ? (
-						<Button
-							nativeButton={false}
-							render={<Link href={`${PATHNAME}/${data.id}/edit`} prefetch={false} />}
-							size={isMobile ? 'icon' : 'default'}
-						>
-							<PencilLine className='size-4' />
-							<span className='not-md:hidden'>Ubah</span>
-						</Button>
-					) : (
-						<Button disabled size={isMobile ? 'icon' : 'default'}>
-							<PencilLine className='size-4' />
-							<span className='not-md:hidden'>Ubah</span>
-						</Button>
-					)}
-					<Button
-						nativeButton={false}
-						render={<Link href={`${PATHNAME}/${data.id}/copy`} prefetch={false} />}
-						size={isMobile ? 'icon' : 'default'}
-					>
-						<CopyIcon className='size-4' />
-						<span className='not-md:hidden'>Salin</span>
-					</Button>
-					{canPending && (
-						<Button
-							nativeButton={false}
-							render={<Link href={`${PATHNAME}/${data.id}/confirm/pending`} prefetch={false} />}
-							size={isMobile ? 'icon' : 'default'}
-							variant='outline'
-						>
-							<SendIcon className='size-4' />
-							<span className='not-md:hidden'>Ajukan Registrasi</span>
-						</Button>
-					)}
-					{canCancel && (
-						<Button
-							nativeButton={false}
-							render={<Link href={`${PATHNAME}/${data.id}/confirm/cancel`} prefetch={false} />}
-							size={isMobile ? 'icon' : 'default'}
-							variant='outline'
-						>
-							<RotateCcw className='size-4' />
-							<span className='not-md:hidden'>Batal Ajukan</span>
-						</Button>
-					)}
 					<Button onClick={() => setIsSheetOpen(true)} size={isMobile ? 'icon' : 'default'}>
 						<Settings2 className='size-4' />
 						<span className='not-md:hidden'>Pengaturan</span>
@@ -410,27 +479,83 @@ export const PreviewContainer = ({
 						<Printer className='size-3' />
 						<span className='not-md:hidden'>Cetak</span>
 					</Button>
-					{tabActive === 'spt' && (
-						<Button
-							disabled={isDownloadingSrikandi}
-							onClick={handleDownloadSrikandi}
-							size={isMobile ? 'icon' : 'default'}
-							variant='outline'
+					<DropdownMenu>
+						<DropdownMenuTrigger
+							render={
+								<Button
+									aria-label='Unduh dokumen perjalanan dinas'
+									disabled={isDownloading}
+									size={isMobile ? 'icon' : 'default'}
+									variant='outline'
+								/>
+							}
 						>
 							<FileDown className='size-4' />
-							<span className='not-md:hidden'>
-								{isDownloadingSrikandi ? 'Mengunduh...' : 'SRIKANDI (.docx)'}
-							</span>
-						</Button>
+							<span className='not-md:hidden'>Unduh</span>
+							<ChevronDown className='-mr-3 size-4 not-md:hidden' />
+						</DropdownMenuTrigger>
+						<DropdownMenuContent align='end' className='w-64'>
+							<DropdownMenuGroup>
+								<DropdownMenuLabel>Dokumen Perjalanan Dinas</DropdownMenuLabel>
+								<DropdownMenuItem
+									render={<Link href={`${PATHNAME}/${data.id}/laporan`} prefetch={false} />}
+								>
+									<FileText className='size-4' />
+									Laporan Perjalanan Dinas
+								</DropdownMenuItem>
+							</DropdownMenuGroup>
+							<DropdownMenuSeparator />
+							<DropdownMenuGroup>
+								<DropdownMenuLabel>Surat Tugas SRIKANDI (Word)</DropdownMenuLabel>
+								<DropdownMenuItem onClick={() => void handleDownloadSrikandi('dinas')}>
+									<FileText className='size-4' />
+									Kop Dinas / SKPD {defaultJenisKopSrikandi === 'dinas' ? '(Default)' : ''}
+								</DropdownMenuItem>
+								<DropdownMenuItem onClick={() => void handleDownloadSrikandi('bupati')}>
+									<FileText className='size-4' />
+									Kop Bupati / Garuda {defaultJenisKopSrikandi === 'bupati' ? '(Default)' : ''}
+								</DropdownMenuItem>
+							</DropdownMenuGroup>
+							<DropdownMenuSeparator />
+							<DropdownMenuGroup>
+								<DropdownMenuLabel>Template Terisi (Excel)</DropdownMenuLabel>
+								<DropdownMenuItem onClick={() => void handleDownloadExcel()}>
+									<FileSpreadsheet className='size-4' />
+									SPT & SPD (.xlsx)
+								</DropdownMenuItem>
+							</DropdownMenuGroup>
+						</DropdownMenuContent>
+					</DropdownMenu>
+					{visibleActionGroups.length > 0 && (
+						<DropdownMenu>
+							<DropdownMenuTrigger
+								render={<Button aria-label='Aksi perjalanan dinas' size={isMobile ? 'icon' : 'default'} />}
+							>
+								<span className='not-md:hidden'>Pilihan</span>
+								<ChevronDown className='size-4 md:-mr-3' />
+							</DropdownMenuTrigger>
+							<DropdownMenuContent align='end' className='w-56'>
+								{visibleActionGroups.map((group, index) => (
+									<Fragment key={group.label}>
+										{index > 0 && <DropdownMenuSeparator />}
+										<DropdownMenuGroup>
+											<DropdownMenuLabel>{group.label}</DropdownMenuLabel>
+											{group.items.map(({ key, label, icon: Icon, href, variant }) => (
+												<DropdownMenuItem
+													key={key}
+													render={<Link href={href(data.id) as never} prefetch={false} />}
+													variant={variant}
+												>
+													<Icon className='size-4' />
+													{label}
+												</DropdownMenuItem>
+											))}
+										</DropdownMenuGroup>
+									</Fragment>
+								))}
+							</DropdownMenuContent>
+						</DropdownMenu>
 					)}
-					<Button
-						nativeButton={false}
-						render={<Link href={`${PATHNAME}/${data.id}/laporan`} prefetch={false} />}
-						size={isMobile ? 'icon' : 'default'}
-					>
-						<FileDown className='size-4' />
-						<span className='not-md:hidden'>Laporan</span>
-					</Button>
 				</div>
 			</section>
 			<section

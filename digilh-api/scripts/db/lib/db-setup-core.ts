@@ -289,7 +289,6 @@ export const setupDatabaseByUrl = async (
 	// 2. Hubungkan ke target database
 	const targetSql = postgres(dbUrl, { max: 1, onnotice: () => {} });
 	try {
-		await targetSql`SET search_path TO public`;
 		log('2. Mengaktifkan ekstensi (pg_trgm, btree_gist, uuidv7)...');
 		await applyExtensions(targetSql);
 		log('   ✅ Ekstensi dan fungsi uuidv7() siap.');
@@ -321,6 +320,7 @@ export const setupDatabaseByUrl = async (
 		for (const tbl of updatedTables) {
 			log(`      - ${tbl.tableName} (kolom: ${tbl.slugColumn})`);
 		}
+		await targetSql`RESET search_path`;
 	} finally {
 		await targetSql.end();
 	}

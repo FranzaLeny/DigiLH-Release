@@ -5,7 +5,9 @@ import {
 	enum as enum_,
 	extend,
 	int32,
+	maximum,
 	maxLength,
+	minimum,
 	minLength,
 	nonnegative,
 	nullish,
@@ -83,8 +85,8 @@ const SkpdFields = {
 	nama: string().check(trim(), minLength(1), maxLength(255)),
 	skpdId: nullish(uuidv7()),
 	singkatan: nullish(string().check(trim(), minLength(1), maxLength(63))),
-	isSkpd: int32().check(nonnegative()),
-	isSubUnit: int32().check(nonnegative())
+	isSkpd: int32().check(minimum(0), maximum(1)),
+	isSubUnit: int32().check(minimum(0), maximum(1))
 };
 
 export const SkpdCreateSchema = strictObject({
@@ -93,7 +95,31 @@ export const SkpdCreateSchema = strictObject({
 	singkatan: _default(SkpdFields.singkatan, null),
 	isSkpd: _default(SkpdFields.isSkpd, 0),
 	isSubUnit: _default(SkpdFields.isSubUnit, 0)
-});
+}).check(
+	superRefine((data, ctx) => {
+		if (data.isSkpd === 1 && data.isSubUnit === 1) {
+			ctx.addIssue({
+				code: 'custom',
+				path: ['isSubUnit'],
+				message: 'SKPD (PA) tidak boleh sekaligus menjadi Unit Organisasi'
+			});
+		}
+		if (data.isSkpd === 1 && data.skpdId) {
+			ctx.addIssue({
+				code: 'custom',
+				path: ['skpdId'],
+				message: 'SKPD (PA) tidak boleh memiliki SKPD induk'
+			});
+		}
+		if (data.isSkpd === 0 && !data.skpdId) {
+			ctx.addIssue({
+				code: 'custom',
+				path: ['skpdId'],
+				message: 'SKPD induk wajib diisi untuk Sub SKPD atau Unit Organisasi'
+			});
+		}
+	})
+);
 
 export const SkpdUpdateSchema = partial(
 	strictObject({ ...SkpdFields, status: statusSchema, isDefault: int32() })

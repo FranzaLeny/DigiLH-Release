@@ -19,6 +19,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
 import { useSessionContext } from '@/features/sistem/auth/providers/session-provider';
+import { PATHNAME as AGENDA_PATHNAME } from '@/features/umum/agenda/constants';
 import { PilihModeGenerateDialog } from '@/features/umum/nota-dinas-pd/components/common/pilih-mode-generate-dialog';
 import { PATHNAME as NOTA_DINAS_PATHNAME } from '@/features/umum/nota-dinas-pd/constants';
 import { getNotaDinasPdActions } from '@/features/umum/nota-dinas-pd/service';
@@ -43,7 +44,6 @@ import {
 	PATHNAME,
 	type PerjalananDinasAction,
 	QUERY_KEYS,
-	REGISTERED_PATHNAME,
 	REKAP_PATHNAME,
 	STATUS_PERJALANAN_DINAS,
 	TITLES
@@ -151,7 +151,7 @@ export const PerjalananDinasListPage = () => {
 				<Button
 					disabled={isRefetching}
 					nativeButton={false}
-					render={<Link href={REGISTERED_PATHNAME} prefetch={false} />}
+					render={<Link href={`${AGENDA_PATHNAME}?tab=PERJALANAN-DINAS`} prefetch={false} />}
 					variant='outline'
 				>
 					<BookOpenIcon />

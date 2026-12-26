@@ -2,6 +2,7 @@ import { sql } from 'drizzle-orm';
 import {
 	date,
 	foreignKey,
+	index,
 	integer,
 	numeric,
 	pgEnum,
@@ -126,6 +127,13 @@ export const presensiLog = pgTable(
 			table.tanggal,
 			table.tipe
 		),
+		index('idx_presensi_log_tanggal_waktu_sync').on(
+			table.tanggal.desc(),
+			table.waktu.desc(),
+			table.syncAt.desc()
+		),
+		index('idx_presensi_log_status_tanggal').on(table.status, table.tanggal.desc()),
+		index('idx_presensi_log_pengaturan_tanggal').on(table.pengaturanId, table.tanggal.desc()),
 		foreignKey({
 			name: 'fk_presensi_log_pengaturan_id',
 			columns: [table.pengaturanId],

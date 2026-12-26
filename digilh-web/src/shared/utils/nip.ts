@@ -64,7 +64,7 @@ export function detectJenisNip(
 
 export const formatNip = (nip?: string | null, prefix?: string) => {
 	const cleanDigits = nip?.replace(/\D/g, '');
-	if (prefix?.toLocaleLowerCase()?.startsWith('nip') && cleanDigits) {
+	if (prefix?.toLowerCase()?.startsWith('nip') && cleanDigits) {
 		const newPrefix = detectJenisNip(cleanDigits, true);
 		return newPrefix !== 'INVALID' ? `${newPrefix} ${cleanDigits}`?.trim() : cleanDigits;
 	}

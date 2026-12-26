@@ -16,6 +16,7 @@ export type SkpdUpdateInput = Partial<
 		| 'skpdId'
 		| 'singkatan'
 		| 'isSkpd'
+		| 'isSubUnit'
 		| 'status'
 		| 'isDefault'
 		| 'sipdDaerahId'

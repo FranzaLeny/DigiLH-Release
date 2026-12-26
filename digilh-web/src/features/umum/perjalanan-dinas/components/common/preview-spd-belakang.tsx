@@ -159,7 +159,7 @@ export const PreviewSpdBelakang = (props: PreviewSpdBelakangProps) => {
 						<td className='border-0' rowSpan={2}>
 							Kepala
 						</td>
-						<td className='border-0' rowSpan={2}>
+						<td className='border-0 px-0.5' rowSpan={2}>
 							:
 						</td>
 						<td className='border-y-0 border-l-0 pr-2 align-middle' rowSpan={2}>
@@ -249,7 +249,7 @@ export const PreviewSpdBelakang = (props: PreviewSpdBelakangProps) => {
 					<tr className='align-top'>
 						<td className='border-0'>Kepala</td>
 						<td className='border-0 px-0.5'>:</td>
-						<td className='border-y-0 border-l-0 pr-2 align-middle'>
+						<td className='border-y-0 border-l-0 pr-2 align-bottom'>
 							<div className='w-full border-b border-dashed border-black/20' />
 						</td>
 					</tr>
@@ -322,7 +322,7 @@ export const PreviewSpdBelakang = (props: PreviewSpdBelakangProps) => {
 					<tr className='align-top'>
 						<td className='border-0'>Kepala</td>
 						<td className='border-0 px-0.5'>:</td>
-						<td className='border-y-0 border-l-0 pr-2 align-middle'>
+						<td className='border-y-0 border-l-0 pr-2 align-bottom'>
 							<div className='w-full border-b border-dashed border-black/20' />
 						</td>
 					</tr>
@@ -373,7 +373,7 @@ export const PreviewSpdBelakang = (props: PreviewSpdBelakangProps) => {
 					<tr className='align-top'>
 						<td className='border-0'>Kepala</td>
 						<td className='border-0 px-0.5'>:</td>
-						<td className='border-y-0 border-l-0 pr-2 align-middle'>
+						<td className='border-y-0 border-l-0 pr-2 align-bottom'>
 							<div className='w-full border-b border-dashed border-black/20' />
 						</td>
 					</tr>

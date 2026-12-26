@@ -58,7 +58,7 @@ export const RadioGroupField = (props: RadioGroupFieldProps) => {
 				name={name}
 				onValueChange={onChange}
 				readOnly={readOnly}
-				value={value !== undefined && value !== null ? String(value) : undefined}
+				value={value !== undefined && value !== null ? String(value) : ''}
 			>
 				{items.map((item) => (
 					<div className='flex items-center space-x-2' key={String(item.value)}>

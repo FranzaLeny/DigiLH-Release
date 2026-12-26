@@ -8,6 +8,7 @@ export const SURAT_KELUAR_PATHNAME: Route = '/umum/surat/keluar';
 export const SURAT_KELUAR_API_PATH = '/umum/surat/keluar';
 export const SURAT_MASUK_PATHNAME: Route = '/umum/surat/masuk';
 export const SURAT_MASUK_API_PATH = '/umum/surat/masuk';
+export const PERJALANAN_DINAS_PATHNAME: Route = '/umum/surat/perjalanan-dinas';
 
 export const QUERY_KEYS = {
 	all: ['agenda'] as const,

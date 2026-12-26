@@ -1,6 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
+import { useEffect, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 
@@ -14,7 +15,7 @@ import { useReactQuery } from '@/shared/hooks/use-react-query';
 import { getFieldErrors } from '@/shared/lib/api-client';
 import { resetFormEmpty } from '@/shared/utils/form';
 import { zodResolver } from '@/shared/utils/zod';
-import { INITIAL_DEFAULT_VALUES, QUERY_KEYS } from '../../constants';
+import { INITIAL_DEFAULT_VALUES, QUERY_KEYS, SKPD_JENIS_ITEMS } from '../../constants';
 import { type InputCreateSchema, type OutputCreateSchema, SkpdCreateSchema } from '../../schema';
 import { createSkpd } from '../../service';
 import { FormSkpdField } from '../common/field-skpd';
@@ -28,6 +29,7 @@ export const CreateForm = ({ onClose }: CreateFormProps) => {
 		handleSubmit,
 		control,
 		setError,
+		setValue,
 		reset,
 		watch,
 		formState: { isSubmitting, isValid, isDirty }
@@ -70,6 +72,13 @@ export const CreateForm = ({ onClose }: CreateFormProps) => {
 			});
 	};
 	const jenisSkpd = watch('jenisSkpd');
+	const prevJenisSkpdRef = useRef(jenisSkpd);
+	useEffect(() => {
+		if (prevJenisSkpdRef.current === jenisSkpd) return;
+		prevJenisSkpdRef.current = jenisSkpd;
+		setValue('skpdId', null, { shouldValidate: true, shouldDirty: true });
+	}, [jenisSkpd, setValue]);
+
 	return (
 		<>
 			<LoadingOverlay isLoading={isSubmitting}>Menyimpan...</LoadingOverlay>
@@ -77,11 +86,7 @@ export const CreateForm = ({ onClose }: CreateFormProps) => {
 				<FormRadioGroupField
 					control={control}
 					fieldName='jenisSkpd'
-					items={[
-						{ label: 'SKPD', value: 'SKPD' },
-						{ label: 'SUB-SKPD', value: 'SUB-SKPD' },
-						{ label: 'SUB-UNIT', value: 'SUB-UNIT' }
-					]}
+					items={[...SKPD_JENIS_ITEMS]}
 					label='Jenis Skpd'
 					name='jenisSkpd'
 					required
@@ -114,7 +119,11 @@ export const CreateForm = ({ onClose }: CreateFormProps) => {
 					disabled={jenisSkpd === 'SKPD'}
 					fieldName='skpdId'
 					label='SKPD Induk'
-					params={{ status: STATUS.ACTIVE, isSkpd: 1 }}
+					params={
+						jenisSkpd === 'SUB-UNIT'
+							? { status: STATUS.ACTIVE, isSubUnit: 0 }
+							: { status: STATUS.ACTIVE, isSkpd: 1 }
+					}
 				/>
 			</form>
 			<div className='form-actions'>

@@ -17,7 +17,6 @@ import { SelectPenomoran } from '@/features/umum/penomoran/components/common/fie
 import { useGetRegisteredPerjalananDinas } from '@/features/umum/perjalanan-dinas/hooks';
 import { SelectSkpd } from '@/features/umum/skpd/components/common/field-skpd';
 import { useGetSkpdDetail } from '@/features/umum/skpd/hooks';
-import { DateField } from '@/shared/components/field/date';
 import { NumberField } from '@/shared/components/field/number';
 import { SelectTahun } from '@/shared/components/field/tahun';
 import { Loading } from '@/shared/components/ui/loading';
@@ -25,7 +24,12 @@ import { Button } from '@/shared/components/ui/shadcn/button';
 import { Tabs, TabsList, TabsTrigger } from '@/shared/components/ui/shadcn/tabs';
 import { STATUS } from '@/shared/constants/status';
 import { useTahun } from '@/shared/hooks/use-tahun';
-import { AGENDA_TAB_ITEMS, SURAT_KELUAR_PATHNAME, SURAT_MASUK_PATHNAME } from '../../constants';
+import {
+	AGENDA_TAB_ITEMS,
+	PERJALANAN_DINAS_PATHNAME,
+	SURAT_KELUAR_PATHNAME,
+	SURAT_MASUK_PATHNAME
+} from '../../constants';
 import { useGetSuratKeluarAgenda, useGetSuratMasukAgenda } from '../../hooks';
 import type {
 	AgendaTabKategori,
@@ -367,23 +371,29 @@ export const AgendaReportPage = () => {
 			<section>
 				<div className='bg-card mb-6 space-y-4 rounded-md p-5 shadow-sm print:hidden'>
 					<div className='flex flex-wrap items-center justify-between gap-4 border-b pb-4'>
-						<div className='flex grow items-center gap-3 overflow-hidden md:min-w-sm'>
+						<div className='flex max-w-full items-center gap-1.5 overflow-hidden'>
+							<BookOpenIcon className='text-primary size-5 shrink-0' />
+							<h1 className='text-foreground truncate text-lg font-bold whitespace-nowrap'>
+								{activeTabMeta?.title || 'Agenda Surat'}
+							</h1>
+						</div>
+						<div className='flex flex-wrap items-center gap-2'>
 							<Button
-								onClick={() => router.push(isSuratMasukTab ? SURAT_MASUK_PATHNAME : SURAT_KELUAR_PATHNAME)}
+								onClick={() =>
+									router.push(
+										isSuratMasukTab
+											? SURAT_MASUK_PATHNAME
+											: isPerjadinTab
+												? PERJALANAN_DINAS_PATHNAME
+												: SURAT_KELUAR_PATHNAME
+									)
+								}
 								size='sm'
-								variant='outline'
+								variant='destructive'
 							>
 								<ArrowLeftIcon className='size-4' />
 								Kembali
 							</Button>
-							<div className='flex max-w-full items-center gap-1.5 overflow-hidden'>
-								<BookOpenIcon className='text-primary size-5 shrink-0' />
-								<h1 className='text-foreground truncate text-lg font-bold whitespace-nowrap'>
-									{activeTabMeta?.title || 'Agenda Surat'}
-								</h1>
-							</div>
-						</div>
-						<div className='flex flex-wrap items-center gap-2'>
 							<Button
 								disabled={!hasAppliedForActiveTab || isFetching || isExporting || activeItemCount === 0}
 								onClick={handleExportExcel}
@@ -406,7 +416,7 @@ export const AgendaReportPage = () => {
 					</div>
 
 					<Tabs onValueChange={handleTabChange} value={activeTab}>
-						<TabsList className='flex h-auto w-full flex-wrap justify-start'>
+						<TabsList className='flex h-auto! min-h-9! w-full flex-wrap justify-start'>
 							{AGENDA_TAB_ITEMS.map((tab) => (
 								<TabsTrigger key={tab.value} value={tab.value}>
 									{tab.label}
@@ -415,9 +425,9 @@ export const AgendaReportPage = () => {
 						</TabsList>
 					</Tabs>
 
-					<div className='grid grid-cols-1 items-end gap-4 md:grid-cols-2 lg:grid-cols-4'>
+					<div className='flex flex-wrap items-end gap-4'>
 						{!isLhuTab && (
-							<div className='min-w-0'>
+							<div className='min-w-56 flex-1 sm:max-w-xs'>
 								<label className='text-muted-foreground block pb-1.5 font-medium' htmlFor='skpdId'>
 									Satuan Kerja (SKPD)
 								</label>
@@ -444,7 +454,7 @@ export const AgendaReportPage = () => {
 							</div>
 						)}
 
-						<div className='min-w-0'>
+						<div className='min-w-28 flex-1 sm:max-w-36'>
 							<label className='text-muted-foreground block pb-1.5 font-medium' htmlFor='tahun'>
 								Tahun
 							</label>
@@ -462,11 +472,9 @@ export const AgendaReportPage = () => {
 						</div>
 
 						{hasPenomoranMulti && (
-							<div className='md:col-span-2'>
+							<div className='min-w-64 flex-1 sm:max-w-md'>
 								<label className='text-muted-foreground block pb-1.5 font-medium' htmlFor='penomoranId'>
-									{isSuratMasukTab
-										? 'Penomoran Agenda Surat Masuk (Opsional)'
-										: 'Jenis Surat / Penomoran Surat (Opsional)'}
+									Penomoran
 								</label>
 								<SelectPenomoran<true>
 									id='penomoranId'
@@ -491,25 +499,29 @@ export const AgendaReportPage = () => {
 							</div>
 						)}
 
-						{isSuratMasukTab && (
+						{/* {isSuratMasukTab && (
 							<>
-								<DateField
-									id='tanggalMulai'
-									label='Tgl. Terima Mulai (Opsional)'
-									onValueChange={(val) => setTanggalMulai(typeof val === 'string' && val ? val : null)}
-									value={tanggalMulai}
-								/>
-								<DateField
-									id='tanggalAkhir'
-									label='Tgl. Terima Akhir (Opsional)'
-									onValueChange={(val) => setTanggalAkhir(typeof val === 'string' && val ? val : null)}
-									value={tanggalAkhir}
-								/>
+								<div className='min-w-44 flex-1 sm:max-w-52'>
+									<DateField
+										id='tanggalMulai'
+										label='Tgl. Terima Mulai (Opsional)'
+										onValueChange={(val) => setTanggalMulai(typeof val === 'string' && val ? val : null)}
+										value={tanggalMulai}
+									/>
+								</div>
+								<div className='min-w-44 flex-1 sm:max-w-52'>
+									<DateField
+										id='tanggalAkhir'
+										label='Tgl. Terima Akhir (Opsional)'
+										onValueChange={(val) => setTanggalAkhir(typeof val === 'string' && val ? val : null)}
+										value={tanggalAkhir}
+									/>
+								</div>
 							</>
-						)}
+						)} */}
 
 						{isLhuTab && (
-							<div className='md:col-span-2'>
+							<div className='min-w-64 flex-1 sm:max-w-md'>
 								<label className='text-muted-foreground block pb-1.5 font-medium' htmlFor='lhuPenomoranId'>
 									Penomoran Surat LHU (Opsional)
 								</label>
@@ -525,7 +537,7 @@ export const AgendaReportPage = () => {
 							</div>
 						)}
 
-						<div>
+						<div className='min-w-44 flex-1 sm:max-w-56'>
 							<NumberField
 								label={isSuratTab ? 'Nomor Berkas Mulai (Opsional)' : 'Nomor Urut Mulai (Opsional)'}
 								onValueChange={(val) => setSelectedNomorMulai(val ?? undefined)}
@@ -534,7 +546,7 @@ export const AgendaReportPage = () => {
 							/>
 						</div>
 
-						<div className='flex justify-end md:col-span-1 lg:col-span-3'>
+						<div className='ml-auto flex w-full justify-end sm:w-auto'>
 							<Button onClick={handleFilter}>
 								<FilterIcon className='size-4' />
 								Tampilkan

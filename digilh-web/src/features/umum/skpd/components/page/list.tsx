@@ -27,6 +27,7 @@ import {
 	TableSection
 } from '@/shared/components/ui/table-data';
 import { usePaginationQuery } from '@/shared/hooks/use-pagination-query';
+import { toTitleCase } from '@/shared/utils/text';
 import {
 	API_PATH,
 	PATHNAME,
@@ -37,6 +38,7 @@ import {
 } from '../../constants';
 import { getSkpdActions } from '../../service';
 import type { SkpdListItem } from '../../types';
+import { SkpdJenisBadge } from '../common/skpd-jenis-badge';
 
 const ACTION_ICONS: { key: SkpdAction; Icon: LucideIcon; isConfirm?: boolean }[] = [
 	{ key: 'view', Icon: EyeIcon },
@@ -107,7 +109,8 @@ export const SkpdListPage = () => {
 						<>
 							<TableCell className='font-medium'>
 								<div className='flex items-center gap-2'>
-									<span>{item.nama}</span>
+									<span>{toTitleCase(item.nama)}</span>
+									<SkpdJenisBadge isSkpd={item.isSkpd} isSubUnit={item.isSubUnit} />
 									{item.isDefault === 1 && (
 										<Badge
 											className='origin-left scale-90 border-green-500 text-green-500 shadow shadow-green-500/50'
