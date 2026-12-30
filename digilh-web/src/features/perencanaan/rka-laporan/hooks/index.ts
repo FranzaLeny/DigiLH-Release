@@ -22,6 +22,8 @@ import type {
 	ReportSettings
 } from '../types';
 
+export { useTapdPrompt } from './use-tapd-prompt';
+
 export const useGetLaporanBlSubGiat = (
 	params: GetLaporanSubGiatParams,
 	options?: Pick<UseQueryOptions<LapRkaSubGiat>, 'enabled'>

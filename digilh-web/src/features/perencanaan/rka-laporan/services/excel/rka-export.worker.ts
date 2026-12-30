@@ -1,12 +1,13 @@
 /// <reference lib="webworker" />
 
 import { initWorkbook, writeWorkbookBuffer } from '@/shared/utils/excel';
-import { COUNT_TAPD } from '../../constants';
+import { DEFAULT_TAPD_ANGGOTA } from '../../constants';
 import type {
 	LapRkaPendapatan,
 	LapRkaSubGiat,
 	LapRkaSubGiatItem,
 	LapRkaSubGiatRinciItem,
+	LapRkaTapdAnggota,
 	ReportSettings
 } from '../../types';
 import { generateSheetSettings } from './helpers';
@@ -67,6 +68,9 @@ const generateDummyRincian = (data: LapRkaSubGiatItem[]) => {
 	return dummyRincian;
 };
 
+const resolveTapd = (tapd?: LapRkaTapdAnggota[] | null): LapRkaTapdAnggota[] =>
+	tapd && tapd.length > 0 ? tapd : DEFAULT_TAPD_ANGGOTA;
+
 self.onmessage = async (
 	e: MessageEvent<{ payload: ExportPayload; isPerubahan: boolean; settings?: ReportSettings }>
 ) => {
@@ -78,6 +82,12 @@ self.onmessage = async (
 			title: `${isPerubahan ? 'RKAP' : 'RKA'}`
 		});
 
+		const resolvedTapd = resolveTapd(
+			payload.dataSubKegiatan?.anggotaTapd?.length
+				? payload.dataSubKegiatan.anggotaTapd
+				: payload.pendapatan?.anggotaTapd
+		);
+
 		generateSheetSettings({
 			workbook,
 			namaTtd: settings?.namaKepalaSkpd,
@@ -87,7 +97,7 @@ self.onmessage = async (
 			nipTtd: settings?.nipKepalaSkpd,
 			jabatanTtd: settings?.jabatanKepalaSkpd,
 			pangkatTtd: settings?.pangkatKepalaSkpd,
-			anggotaTapd: payload.dataSubKegiatan?.anggotaTapd || payload.pendapatan?.anggotaTapd,
+			anggotaTapd: resolvedTapd,
 			tahun: payload.dataSubKegiatan?.rkaJadwal?.tahun || payload.pendapatan?.rkaJadwal?.tahun || 2026
 		});
 
@@ -156,7 +166,7 @@ self.onmessage = async (
 					numGiat: i + 1,
 					isPerubahan,
 					excelFormulaType,
-					tapdCount: payload.dataSubKegiatan.anggotaTapd?.length || COUNT_TAPD,
+					tapdCount: resolveTapd(payload.dataSubKegiatan.anggotaTapd).length,
 					isJadwalPerubahan,
 					isDummy: isEmptyRincian
 				});

@@ -4,9 +4,10 @@ import { useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 
 import { createFilename, getInitials } from '@/shared/utils/text';
-import { useGetLaporanBlSkpd, useSyncReportSettings } from '../../hooks';
+import { useGetLaporanBlSkpd, useSyncReportSettings, useTapdPrompt } from '../../hooks';
 import { BlSkpdView } from '../common/bl-skpd-view';
 import { LaporanTemplate } from '../common/laporan-template';
+import { TapdDefaultDialog } from '../common/tapd-default-dialog';
 
 export const BlSkpd = () => {
 	const [showReport, setShowReport] = useState(false);
@@ -30,6 +31,29 @@ export const BlSkpd = () => {
 
 	useSyncReportSettings(blSkpdData);
 
+	const {
+		isDialogOpen,
+		canListTapd,
+		canMapTapd,
+		isApplying,
+		resolvedTapd,
+		handleUseDefault,
+		handleHideTapd,
+		handleUseTemporary,
+		handleMapTapd
+	} = useTapdPrompt({
+		showReport,
+		isFetching: isBlSkpdFetching,
+		hasData: !!blSkpdData,
+		anggotaTapd: blSkpdData?.anggotaTapd,
+		rkaSkpdId: rkaSkpdId || blSkpdData?.rkaSkpd?.id
+	});
+
+	const viewData = useMemo(() => {
+		if (!blSkpdData) return;
+		return { ...blSkpdData, anggotaTapd: resolvedTapd };
+	}, [blSkpdData, resolvedTapd]);
+
 	const printTitle = useMemo(() => {
 		const suffix = 'RKA Belanja';
 		const kodeSkpd = blSkpdData?.rkaSkpd?.kodeSkpd || '';
@@ -48,19 +72,31 @@ export const BlSkpd = () => {
 	const isTampilkanDisabled = !rkaSkpdId || isBlSkpdFetching;
 
 	return (
-		<LaporanTemplate
-			canPrint={canPrint}
-			errorMessage={blSkpdError?.message}
-			hasData={!!blSkpdData}
-			isFetching={isBlSkpdFetching}
-			isPreviewDisabled={isTampilkanDisabled}
-			onPreview={() => setShowReport(true)}
-			onPrint={handlePrint}
-			showReport={showReport}
-		>
-			{blSkpdData && (
-				<BlSkpdView data={blSkpdData} isJadwalPerubahan={blSkpdData.rkaJadwal?.isPerubahan === 1} />
-			)}
-		</LaporanTemplate>
+		<>
+			<LaporanTemplate
+				canPrint={canPrint}
+				errorMessage={blSkpdError?.message}
+				hasData={!!blSkpdData}
+				isFetching={isBlSkpdFetching}
+				isPreviewDisabled={isTampilkanDisabled}
+				onPreview={() => setShowReport(true)}
+				onPrint={handlePrint}
+				showReport={showReport}
+			>
+				{viewData && (
+					<BlSkpdView data={viewData} isJadwalPerubahan={viewData.rkaJadwal?.isPerubahan === 1} />
+				)}
+			</LaporanTemplate>
+			<TapdDefaultDialog
+				canListTapd={canListTapd}
+				canMapTapd={canMapTapd}
+				isApplying={isApplying}
+				onDecline={handleHideTapd}
+				onMapTapd={handleMapTapd}
+				onUseDefault={handleUseDefault}
+				onUseTemporary={handleUseTemporary}
+				open={isDialogOpen}
+			/>
+		</>
 	);
 };

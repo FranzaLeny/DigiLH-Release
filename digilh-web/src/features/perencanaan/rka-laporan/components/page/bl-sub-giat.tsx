@@ -7,9 +7,10 @@ import { SelectRkaSubGiat } from '@/features/perencanaan/rka-sub-kegiatan/compon
 import { Checkbox } from '@/shared/components/ui/shadcn/checkbox';
 import { Label } from '@/shared/components/ui/shadcn/label';
 import { createFilename, getInitials } from '@/shared/utils/text';
-import { useGetLaporanBlSubGiat, useSyncReportSettings } from '../../hooks';
+import { useGetLaporanBlSubGiat, useSyncReportSettings, useTapdPrompt } from '../../hooks';
 import { BlSubGiatView } from '../common/bl-sub-giat-view';
 import { LaporanTemplate } from '../common/laporan-template';
+import { TapdDefaultDialog } from '../common/tapd-default-dialog';
 
 export const BlSubGiat = () => {
 	const router = useRouter();
@@ -77,6 +78,29 @@ export const BlSubGiat = () => {
 
 	useSyncReportSettings(blSubGiatFilteredData);
 
+	const {
+		isDialogOpen,
+		canListTapd,
+		canMapTapd,
+		isApplying,
+		resolvedTapd,
+		handleUseDefault,
+		handleHideTapd,
+		handleUseTemporary,
+		handleMapTapd
+	} = useTapdPrompt({
+		showReport,
+		isFetching: isBlSubGiatFetching,
+		hasData: !!blSubGiatFilteredData,
+		anggotaTapd: blSubGiatFilteredData?.anggotaTapd,
+		rkaSkpdId: rkaSkpdId || blSubGiatFilteredData?.rkaSkpd?.id
+	});
+
+	const viewData = useMemo(() => {
+		if (!blSubGiatFilteredData) return;
+		return { ...blSubGiatFilteredData, anggotaTapd: resolvedTapd };
+	}, [blSubGiatFilteredData, resolvedTapd]);
+
 	const printTitle = useMemo(() => {
 		const suffix = 'RKA Sub Belanja';
 		const isRkaSubGiat = blSubGiatFilteredData?.subKegiatanList?.length === 1;
@@ -126,23 +150,32 @@ export const BlSubGiat = () => {
 		</>
 	);
 	return (
-		<LaporanTemplate
-			canPrint={canPrint}
-			errorMessage={blSubGiatError?.message}
-			hasData={!!blSubGiatFilteredData}
-			isFetching={isBlSubGiatFetching}
-			isPreviewDisabled={isTampilkanDisabled}
-			onPreview={() => setShowReport(true)}
-			onPrint={handlePrint}
-			showReport={showReport}
-			tollbar={tollbar}
-		>
-			{blSubGiatFilteredData && (
-				<BlSubGiatView
-					data={blSubGiatFilteredData}
-					isJadwalPerubahan={blSubGiatFilteredData.rkaJadwal?.isPerubahan === 1}
-				/>
-			)}
-		</LaporanTemplate>
+		<>
+			<LaporanTemplate
+				canPrint={canPrint}
+				errorMessage={blSubGiatError?.message}
+				hasData={!!blSubGiatFilteredData}
+				isFetching={isBlSubGiatFetching}
+				isPreviewDisabled={isTampilkanDisabled}
+				onPreview={() => setShowReport(true)}
+				onPrint={handlePrint}
+				showReport={showReport}
+				tollbar={tollbar}
+			>
+				{viewData && (
+					<BlSubGiatView data={viewData} isJadwalPerubahan={viewData.rkaJadwal?.isPerubahan === 1} />
+				)}
+			</LaporanTemplate>
+			<TapdDefaultDialog
+				canListTapd={canListTapd}
+				canMapTapd={canMapTapd}
+				isApplying={isApplying}
+				onDecline={handleHideTapd}
+				onMapTapd={handleMapTapd}
+				onUseDefault={handleUseDefault}
+				onUseTemporary={handleUseTemporary}
+				open={isDialogOpen}
+			/>
+		</>
 	);
 };

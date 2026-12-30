@@ -2,6 +2,23 @@
 
 Seluruh perubahan penting pada ekosistem DigiLH dicatat di dokumen ini mengikuti format [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan [Semantic Versioning](https://semver.org/lang/id/).
 
+## [v0.2.5] - 2026-12-30
+
+Rilis v0.2.5 menghapus fallback data TAPD dummy pada digilh-api dan memperkenalkan dialog konfirmasi TAPD default serta filter tahun jadwal TAPD pada digilh-web untuk meningkatkan akurasi pelaporan RKA.
+
+### Ditambahkan
+- Menambahkan dialog konfirmasi TAPD default dan hook terkait pada fitur laporan RKA digilh-web
+- Menambahkan filter tahun jadwal TAPD pada form penugasan digilh-web
+
+### Diubah
+- Mengintegrasikan dialog konfirmasi TAPD pada halaman BL SKPD, BL Sub Giat, Pendapatan SKPD, Ringkasan SKPD, footer TTD, dan helper export Excel RKA
+
+### Dihapus
+- Menghapus fallback data TAPD dummy pada konstanta bersama laporan RKA digilh-api
+
+### Pemeliharaan
+- Melakukan pembaruan versi pada package.json root, digilh-api, dan digilh-web
+
 ## [v0.2.4] - 2026-12-26
 
 Rilis v0.2.4 menghadirkan pembaruan besar pada digilh-api dan digilh-web yang mencakup pengelolaan jenis SKPD beserta validasi hierarkinya, pemisahan template Surat Tugas SRIKANDI serta penambahan ekspor Excel SPT dan SPD, penyederhanaan aksi perjalanan dinas dalam bentuk dropdown, optimasi indeks database log presensi, serta pemenuhan cakupan uji 100% pada API.

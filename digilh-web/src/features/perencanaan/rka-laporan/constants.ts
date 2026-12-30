@@ -3,6 +3,7 @@ import type {
 	GetLaporanPendapatanSkpdParams,
 	GetLaporanRingkasanSkpdParams,
 	GetLaporanSubGiatParams,
+	LapRkaTapdAnggota,
 	ReportSettings
 } from './types';
 
@@ -19,7 +20,29 @@ export const TITLES = {
 
 export const ACCESS = 'prnc_rka_sub_giat';
 
-export const COUNT_TAPD = 6;
+export const DEFAULT_TAPD_ANGGOTA: LapRkaTapdAnggota[] = [
+	{
+		id: 'default-tapd-1',
+		nip: '197511112002121010',
+		nama: 'Ferdinandus Diri Burin, SE., ME',
+		jabatan: 'Sekretaris'
+	},
+	{
+		id: 'default-tapd-2',
+		nip: '198209202008031001',
+		nama: 'Martinus Eliasmus Lamak, S.Pi.',
+		jabatan: 'Anggota'
+	},
+	{ id: 'default-tapd-3', nip: '197805062005011016', nama: 'Lusius Kehali, SE', jabatan: 'Anggota' },
+	{
+		id: 'default-tapd-4',
+		nip: '197810012009032007',
+		nama: 'Maria Amsi Nogo, SE., MM',
+		jabatan: 'Anggota'
+	}
+];
+
+export const COUNT_TAPD = DEFAULT_TAPD_ANGGOTA.length;
 
 export const QUERY_KEYS = {
 	all: ['prnc-rka-laporan'] as const,

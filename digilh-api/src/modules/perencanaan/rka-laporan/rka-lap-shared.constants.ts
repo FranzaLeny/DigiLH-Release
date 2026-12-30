@@ -5,23 +5,6 @@ export const DEFAULT_RKA_KEPALA_SKPD = {
 	pangkat: ''
 };
 
-export const DEFAULT_RKA_TAPD_ANGGOTA = [
-	{ id: 'dummy_1', nama: 'Sahali, S.T., M.M.', nip: '197408062000121003', jabatan: 'Anggota' },
-	{
-		id: 'dummy_2',
-		nama: 'Ferdinandus Diri Burin, S.E., M.E.',
-		nip: '197511112002121010',
-		jabatan: 'Sekretaris'
-	},
-	{ id: 'dummy_3', nama: 'Lusius Kehali, S.E.', nip: '197805062005011016', jabatan: 'Anggota' },
-	{
-		id: 'dummy_4',
-		nama: 'Maria Amsi Nogo, S.E., M.M.',
-		nip: '197810012009032007',
-		jabatan: 'Anggota'
-	}
-];
-
 export interface ResolveLaporanSignaturesInput {
 	kepalaSkpd?: {
 		namaKepalaSkpd?: string | null;
@@ -45,9 +28,7 @@ export const resolveLaporanSignatures = (rkaSkpd: ResolveLaporanSignaturesInput)
 		: DEFAULT_RKA_KEPALA_SKPD;
 
 	const anggotaTapd =
-		rkaSkpd.tapd?.anggota && rkaSkpd.tapd.anggota.length > 0
-			? rkaSkpd.tapd.anggota
-			: DEFAULT_RKA_TAPD_ANGGOTA;
+		rkaSkpd.tapd?.anggota && rkaSkpd.tapd.anggota.length > 0 ? rkaSkpd.tapd.anggota : null;
 
 	return { kepalaSkpd, anggotaTapd };
 };

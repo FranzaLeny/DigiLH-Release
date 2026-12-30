@@ -4,9 +4,10 @@ import { useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 
 import { createFilename, getInitials } from '@/shared/utils/text';
-import { useGetLaporanRingkasanSkpd, useSyncReportSettings } from '../../hooks';
+import { useGetLaporanRingkasanSkpd, useSyncReportSettings, useTapdPrompt } from '../../hooks';
 import { LaporanTemplate } from '../common/laporan-template';
 import { RingkasanSkpdView } from '../common/ringkasan-skpd-view';
+import { TapdDefaultDialog } from '../common/tapd-default-dialog';
 
 export const RingkasanSkpd = () => {
 	const [showReport, setShowReport] = useState(false);
@@ -29,6 +30,29 @@ export const RingkasanSkpd = () => {
 
 	useSyncReportSettings(ringkasanData);
 
+	const {
+		isDialogOpen,
+		canListTapd,
+		canMapTapd,
+		isApplying,
+		resolvedTapd,
+		handleUseDefault,
+		handleHideTapd,
+		handleUseTemporary,
+		handleMapTapd
+	} = useTapdPrompt({
+		showReport,
+		isFetching: isRingkasanFetching,
+		hasData: !!ringkasanData,
+		anggotaTapd: ringkasanData?.anggotaTapd,
+		rkaSkpdId: rkaSkpdId || ringkasanData?.rkaSkpd?.id
+	});
+
+	const viewData = useMemo(() => {
+		if (!ringkasanData) return;
+		return { ...ringkasanData, anggotaTapd: resolvedTapd };
+	}, [ringkasanData, resolvedTapd]);
+
 	const printTitle = useMemo(() => {
 		const suffix = 'RKA SKPD';
 		const kodeSkpd = ringkasanData?.rkaSkpd?.kodeSkpd || '';
@@ -47,22 +71,31 @@ export const RingkasanSkpd = () => {
 	const isTampilkanDisabled = !rkaSkpdId || isRingkasanFetching;
 
 	return (
-		<LaporanTemplate
-			canPrint={canPrint}
-			errorMessage={ringkasanError?.message}
-			hasData={!!ringkasanData}
-			isFetching={isRingkasanFetching}
-			isPreviewDisabled={isTampilkanDisabled}
-			onPreview={() => setShowReport(true)}
-			onPrint={handlePrint}
-			showReport={showReport}
-		>
-			{ringkasanData && (
-				<RingkasanSkpdView
-					data={ringkasanData}
-					isJadwalPerubahan={ringkasanData.rkaJadwal?.isPerubahan === 1}
-				/>
-			)}
-		</LaporanTemplate>
+		<>
+			<LaporanTemplate
+				canPrint={canPrint}
+				errorMessage={ringkasanError?.message}
+				hasData={!!ringkasanData}
+				isFetching={isRingkasanFetching}
+				isPreviewDisabled={isTampilkanDisabled}
+				onPreview={() => setShowReport(true)}
+				onPrint={handlePrint}
+				showReport={showReport}
+			>
+				{viewData && (
+					<RingkasanSkpdView data={viewData} isJadwalPerubahan={viewData.rkaJadwal?.isPerubahan === 1} />
+				)}
+			</LaporanTemplate>
+			<TapdDefaultDialog
+				canListTapd={canListTapd}
+				canMapTapd={canMapTapd}
+				isApplying={isApplying}
+				onDecline={handleHideTapd}
+				onMapTapd={handleMapTapd}
+				onUseDefault={handleUseDefault}
+				onUseTemporary={handleUseTemporary}
+				open={isDialogOpen}
+			/>
+		</>
 	);
 };

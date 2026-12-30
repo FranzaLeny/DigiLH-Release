@@ -11,6 +11,7 @@ import { useGetRkaSkpdList } from '@/features/perencanaan/rka-skpd/hooks';
 import { CheckboxField } from '@/shared/components/field/checkbox';
 import { FieldWrapper } from '@/shared/components/field/field-wrapper';
 import { ReadonlyField } from '@/shared/components/field/readonly';
+import { TahunField } from '@/shared/components/field/tahun';
 import { LoadingOverlay } from '@/shared/components/ui/loading';
 import { Button } from '@/shared/components/ui/shadcn/button';
 import { useReactQuery } from '@/shared/hooks/use-react-query';
@@ -36,6 +37,7 @@ export const TapdAssignForm = ({ tapd, onClose }: TapdAssignFormProps) => {
 	const { back } = useRouter();
 
 	const jadwalSelectId = useId();
+	const [filterTahun, setFilterTahun] = useState<number | null>(tapd.tahun ?? null);
 	const [activeJadwalId, setActiveJadwalId] = useState<string | undefined>();
 
 	const handleClose = () => {
@@ -138,24 +140,33 @@ export const TapdAssignForm = ({ tapd, onClose }: TapdAssignFormProps) => {
 			<form className='form-content' id='formTapdAssign' onSubmit={handleSubmit(onSubmit)}>
 				<ReadonlyField label='Konfigurasi TAPD' value={tapd?.nama} />
 
-				<FieldWrapper
-					className='min-w-full'
-					id={jadwalSelectId}
-					label='Pilih Jadwal RKA Aktif'
-					required
-				>
-					<SelectRkaJadwal
-						id={jadwalSelectId}
-						onChange={(val) => {
-							if (typeof val === 'string') {
-								setActiveJadwalId(val);
-							} else if (val === null) {
-								setActiveJadwalId(undefined);
-							}
-						}}
-						value={activeJadwalId || null}
+				<div className='grid grid-cols-1 gap-4 sm:grid-cols-3'>
+					<TahunField
+						label='Filter Tahun Jadwal'
+						onChange={(val) => setFilterTahun(val)}
+						placeholder='Semua Tahun'
+						value={filterTahun}
 					/>
-				</FieldWrapper>
+					<FieldWrapper
+						className='min-w-full sm:col-span-2'
+						id={jadwalSelectId}
+						label='Pilih Jadwal RKA'
+						required
+					>
+						<SelectRkaJadwal
+							id={jadwalSelectId}
+							onChange={(val) => {
+								if (typeof val === 'string') {
+									setActiveJadwalId(val);
+								} else if (val === null) {
+									setActiveJadwalId(undefined);
+								}
+							}}
+							params={{ tahun: filterTahun ?? undefined }}
+							value={activeJadwalId || null}
+						/>
+					</FieldWrapper>
+				</div>
 
 				<div className='space-y-2'>
 					<div className='flex items-center justify-between border-b pt-4 pb-2'>

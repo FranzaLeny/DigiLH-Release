@@ -37,7 +37,7 @@ export const FooterTtd = ({ subKegiatan, rkaSkpd, kepalaSkpd }: FooterTtdProps) 
 
 	return (
 		<div className='w-full break-inside-avoid align-top font-normal'>
-			<div className='grid w-full grid-cols-2 gap-4'>
+			<div className='flex w-full grid-cols-2 gap-4'>
 				<div className='w-full pl-6 text-left'>
 					{leftSignerTitle && (
 						<div className='flex h-full flex-col justify-between'>
@@ -55,10 +55,10 @@ export const FooterTtd = ({ subKegiatan, rkaSkpd, kepalaSkpd }: FooterTtdProps) 
 					)}
 				</div>
 
-				<div className='mx-auto max-w-100 pr-4 pl-24 text-center'>
+				<div className='mx-auto pr-4 pl-24 text-center'>
 					<div>
 						<div>
-							<p className='font-normal'>
+							<p className='font-normal whitespace-nowrap'>
 								{signerCity}, {formattedDate}
 							</p>
 							<p className='font-semibold'>
@@ -66,7 +66,7 @@ export const FooterTtd = ({ subKegiatan, rkaSkpd, kepalaSkpd }: FooterTtdProps) 
 							</p>
 						</div>
 						<div className='min-h-[20mm]' />
-						<div>
+						<div className='whitespace-nowrap'>
 							<p className='font-bold underline'>{signerName}</p>
 							<p>{formatNip(signerNip, 'NIP')}</p>
 						</div>

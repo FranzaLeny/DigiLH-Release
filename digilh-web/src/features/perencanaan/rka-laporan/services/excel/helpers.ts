@@ -2,7 +2,7 @@ import type { Alignment, Cell, CellValue, Column, Font, Row, Workbook, Worksheet
 
 import { formatLongDate } from '@/shared/utils/date';
 import { applyRowBorder, setHorizontal, setVertical } from '@/shared/utils/excel';
-import { COUNT_TAPD, getLaporanRkaOption } from '../../constants';
+import { DEFAULT_TAPD_ANGGOTA, getLaporanRkaOption } from '../../constants';
 import type {
 	LapRkaPendapatan,
 	LapRkaPendapatanRinciItem,
@@ -148,8 +148,9 @@ export const generateSheetSettings = (params: {
 
 		const tapdHeaderRow = worksheet.addRow([undefined, 'NO', 'NAMA', 'NIP', 'JABATAN']);
 		applyRowBorder({ includeEmpty: false, row: tapdHeaderRow, isTitle: true });
-		for (let idx = 0; idx < COUNT_TAPD; idx++) {
-			const member = params?.anggotaTapd?.[idx];
+		const tapdList = params.anggotaTapd?.length ? params.anggotaTapd : DEFAULT_TAPD_ANGGOTA;
+		for (let idx = 0; idx < tapdList.length; idx++) {
+			const member = tapdList[idx];
 			const r = worksheet.addRow([
 				undefined,
 				idx + 1,
@@ -161,7 +162,7 @@ export const generateSheetSettings = (params: {
 				includeEmpty: false,
 				row: r,
 				isFirstRow: idx === 0,
-				isLastRow: idx === COUNT_TAPD - 1
+				isLastRow: idx === tapdList.length - 1
 			});
 			r.getCell(2).name = `NO_TAPD_${idx}`;
 			r.getCell(3).name = `NAMA_TAPD_${idx}`;
