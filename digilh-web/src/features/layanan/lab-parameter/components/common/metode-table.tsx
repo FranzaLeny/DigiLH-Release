@@ -9,6 +9,7 @@ import {
 
 import { Button } from '@/shared/components/ui/button';
 import { Link } from '@/shared/components/ui/link';
+import { StatusBadge } from '@/shared/components/ui/status';
 import {
 	Table,
 	TableBody,
@@ -16,8 +17,7 @@ import {
 	TableHead,
 	TableHeader,
 	TableRow
-} from '@/shared/components/ui/shadcn/table';
-import { StatusBadge } from '@/shared/components/ui/status';
+} from '@/shared/components/ui/table';
 import { STATUS } from '@/shared/constants/status';
 import { formatCurrency } from '@/shared/utils/number';
 import { type LabParameterAction, PATHNAME } from '../../constants';

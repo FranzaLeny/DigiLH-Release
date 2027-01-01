@@ -10,7 +10,7 @@ import type {
 import { FormTextField } from '@/shared/components/field/text';
 import { FormTextareaField } from '@/shared/components/field/textarea';
 import { Button } from '@/shared/components/ui/button';
-import { TableCell } from '@/shared/components/ui/shadcn/table';
+import { TableCell } from '@/shared/components/ui/table';
 import { TabsContent } from '@/shared/components/ui/tabs';
 import { cn } from '@/shared/utils/css';
 import { formatDate, getYear } from '@/shared/utils/date';

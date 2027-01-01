@@ -19,7 +19,7 @@ import { FormTahunField } from '@/shared/components/field/tahun';
 import { FormTextField } from '@/shared/components/field/text';
 import { FormTextareaField } from '@/shared/components/field/textarea';
 import { Button } from '@/shared/components/ui/button';
-import { TableCell } from '@/shared/components/ui/shadcn/table';
+import { TableCell } from '@/shared/components/ui/table';
 import { TabsContent } from '@/shared/components/ui/tabs';
 import { STATUS } from '@/shared/constants/status';
 import { differenceInDays, formatPlainDate, parsePlainDate } from '@/shared/utils/date';
@@ -165,7 +165,7 @@ export const TabUmum = ({ control, setValue }: TabUmumProps) => {
 						setIsModalOpen(true);
 					}}
 					onRemovePress={remove}
-					renderRow={(item) => <TableCell className='whitespace-normal'>{item.value}</TableCell>}
+					renderRow={(item) => <TableCell>{item.value}</TableCell>}
 				/>
 			</div>
 

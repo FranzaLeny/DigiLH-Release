@@ -4,7 +4,7 @@ import { ChevronDown, ChevronUp } from 'lucide-react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 
 import { cn } from '@/shared/utils/css';
-import { TableHead } from '../shadcn/table';
+import { TableHead } from '../table';
 
 const TableHeadSort = ({
 	children,

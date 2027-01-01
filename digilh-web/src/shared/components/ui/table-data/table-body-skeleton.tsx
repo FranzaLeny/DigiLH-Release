@@ -1,6 +1,6 @@
 import { cn } from '@/shared/utils/css';
 import { Skeleton } from '../shadcn/skeleton';
-import { TableRow } from '../shadcn/table';
+import { TableRow } from '../table';
 import { TableCell } from './table-primitives';
 
 const TableBodySkeleton = ({

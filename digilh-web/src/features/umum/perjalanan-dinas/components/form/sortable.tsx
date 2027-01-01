@@ -97,54 +97,56 @@ export const SortableTable = <T extends { id: string }>(props: SortableTableProp
 
 	return (
 		<>
-			<table className={cn('min-w-full', invalid && 'border-destructive border')}>
-				<thead>
-					<tr>
-						<th className='w-fit! max-w-10 min-w-0'>#</th>
-						{props.columns?.map((col, i) => (
-							<th className={cn(col.className, 'text-start')} key={i}>
-								{col.header}
-							</th>
-						))}
-					</tr>
-				</thead>
+			<div className='w-full overflow-x-auto'>
+				<table className={cn('w-full', invalid && 'border-destructive border')}>
+					<thead>
+						<tr>
+							<th className='w-fit! max-w-10 min-w-0'>#</th>
+							{props.columns?.map((col, i) => (
+								<th className={cn(col.className, 'text-start')} key={i}>
+									{col.header}
+								</th>
+							))}
+						</tr>
+					</thead>
 
-				<Reorder.Group
-					as='tbody'
-					axis='y'
-					className='relative space-y-2'
-					onReorder={handleReorder}
-					values={localItems}
-				>
-					{localItems?.map((item, index) => (
-						<ReorderItem key={item.id} value={item}>
-							<td className='max-w-fit p-2 px-1'>
-								<div className='flex flex-col items-center justify-center gap-1 lg:flex-row'>
-									<Button
-										className='rounded-full'
-										onClick={() => setDeletingIndex(index)}
-										size='icon-xs'
-										type='button'
-										variant='destructive'
-									>
-										<Trash2Icon />
-									</Button>
-									<Button
-										className='rounded-full'
-										onClick={() => props.onEditPress?.(index)}
-										size='icon-xs'
-										type='button'
-										variant='default'
-									>
-										<PencilIcon />
-									</Button>
-								</div>
-							</td>
-							{props.renderRow(item, index)}
-						</ReorderItem>
-					))}
-				</Reorder.Group>
-			</table>
+					<Reorder.Group
+						as='tbody'
+						axis='y'
+						className='relative space-y-2'
+						onReorder={handleReorder}
+						values={localItems}
+					>
+						{localItems?.map((item, index) => (
+							<ReorderItem key={item.id} value={item}>
+								<td className='max-w-fit p-2 px-1'>
+									<div className='flex flex-col items-center justify-center gap-1 lg:flex-row'>
+										<Button
+											className='rounded-full'
+											onClick={() => setDeletingIndex(index)}
+											size='icon-xs'
+											type='button'
+											variant='destructive'
+										>
+											<Trash2Icon />
+										</Button>
+										<Button
+											className='rounded-full'
+											onClick={() => props.onEditPress?.(index)}
+											size='icon-xs'
+											type='button'
+											variant='default'
+										>
+											<PencilIcon />
+										</Button>
+									</div>
+								</td>
+								{props.renderRow(item, index)}
+							</ReorderItem>
+						))}
+					</Reorder.Group>
+				</table>
+			</div>
 
 			<Dialog onOpenChange={(open) => !open && setDeletingIndex(null)} open={deletingIndex !== null}>
 				<DialogContent aria-describedby={undefined}>

@@ -1,4 +1,4 @@
-export { TableBody, TableHead, TableRow } from '../shadcn/table';
+export { TableBody, TableHead, TableRow } from '../table';
 export { TableActionSection } from './table-action-section';
 export { TableBodyData } from './table-body-data';
 export { TableHeadSort } from './table-head-sort';

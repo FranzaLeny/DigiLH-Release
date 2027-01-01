@@ -3,6 +3,7 @@ import { EditIcon, EyeIcon, ListIcon, PowerIcon, PowerOffIcon, Trash2Icon } from
 import { Button } from '@/shared/components/ui/button';
 import { Link } from '@/shared/components/ui/link';
 import { Badge } from '@/shared/components/ui/shadcn/badge';
+import { StatusBadge } from '@/shared/components/ui/status';
 import {
 	Table,
 	TableBody,
@@ -10,8 +11,7 @@ import {
 	TableHead,
 	TableHeader,
 	TableRow
-} from '@/shared/components/ui/shadcn/table';
-import { StatusBadge } from '@/shared/components/ui/status';
+} from '@/shared/components/ui/table';
 import { STATUS } from '@/shared/constants/status';
 import { JENIS_RUMUS_LABELS, type LabParameterAction, PATHNAME } from '../../constants';
 import { formatAmbangBatasBakuMutu } from '../../service';

@@ -10,7 +10,7 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger
 } from '@/shared/components/ui/shadcn/dropdown-menu';
-import { TableHeader } from '@/shared/components/ui/shadcn/table';
+import { TableHeader } from '@/shared/components/ui/table';
 import {
 	TableBody,
 	TableCell,

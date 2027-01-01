@@ -1,4 +1,4 @@
-import { TableBody, TableRow } from '../shadcn/table';
+import { TableBody, TableRow } from '../table';
 import { TableBodySkeleton } from './table-body-skeleton';
 import { TableMenu, type TableMenuItem } from './table-menu';
 import { TableCell, TableCellEmpty } from './table-primitives';

@@ -8,7 +8,7 @@ import { SortableTable } from '@/features/umum/perjalanan-dinas/components/form/
 import { FormTagsField } from '@/shared/components/field/tags';
 import { FormTextareaField } from '@/shared/components/field/textarea';
 import { Button } from '@/shared/components/ui/button';
-import { TableCell } from '@/shared/components/ui/shadcn/table';
+import { TableCell } from '@/shared/components/ui/table';
 import { TabsContent } from '@/shared/components/ui/tabs';
 import type { InputNotaDinasSchema, OutputNotaDinasSchema } from '../../../schema';
 
@@ -93,7 +93,7 @@ export const TabSubstansi = ({ control }: TabSubstansiProps) => {
 						setTujuanModalOpen(true);
 					}}
 					onRemovePress={tujuanArray.remove}
-					renderRow={(item) => <TableCell className='whitespace-normal'>{item.value}</TableCell>}
+					renderRow={(item) => <TableCell>{item.value}</TableCell>}
 				/>
 			</div>
 
@@ -126,7 +126,7 @@ export const TabSubstansi = ({ control }: TabSubstansiProps) => {
 						setHasilModalOpen(true);
 					}}
 					onRemovePress={hasilArray.remove}
-					renderRow={(item) => <TableCell className='whitespace-normal'>{item.value}</TableCell>}
+					renderRow={(item) => <TableCell>{item.value}</TableCell>}
 				/>
 			</div>
 

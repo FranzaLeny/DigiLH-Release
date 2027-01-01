@@ -2,6 +2,21 @@
 
 Seluruh perubahan penting pada ekosistem DigiLH dicatat di dokumen ini mengikuti format [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan [Semantic Versioning](https://semver.org/lang/id/).
 
+## [v0.2.8] - 2027-01-01
+
+Rilis v0.2.8 pada aplikasi digilh-web menghadirkan pembaruan komponen tabel lokal dengan menghapus properti nowrap pada sel tabel, menambahkan kontainer overflow untuk tabel yang dapat diurutkan, serta memperbarui referensi impor terkait.
+
+### Ditambahkan
+- Menambahkan komponen lokal table pada digilh-web tanpa pembatasan whitespace-nowrap pada kepala dan sel tabel
+- Menambahkan kontainer overflow horizontal pada komponen sortable table
+
+### Diubah
+- Memigrasikan seluruh referensi impor komponen tabel ke komponen lokal yang baru
+- Memperbarui versi aplikasi digilh-web dan konfigurasi root
+
+### Dihapus
+- Menghapus komponen tabel shadcn yang lama
+
 ## [v0.2.7] - 2027-01-01
 
 Rilis v0.2.7 menghadirkan pembersihan dan standardisasi komponen UI shadcn serta penambahan fitur salin Nota Dinas PD pada digilh-web, penataan ulang menu navigasi sidebar, perbaikan refetch otomatis prasyarat SKPD dan daftar penomoran, serta pembaruan dependensi dan versi pada digilh-web dan digilh-api.

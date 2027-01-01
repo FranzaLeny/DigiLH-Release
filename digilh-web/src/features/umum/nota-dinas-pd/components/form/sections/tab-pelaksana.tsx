@@ -6,7 +6,7 @@ import { type Control, useFieldArray, useFormState } from 'react-hook-form';
 import { PelaksanaModal } from '@/features/umum/perjalanan-dinas/components/form/modals';
 import { SortableTable } from '@/features/umum/perjalanan-dinas/components/form/sortable';
 import { Button } from '@/shared/components/ui/button';
-import { TableCell } from '@/shared/components/ui/shadcn/table';
+import { TableCell } from '@/shared/components/ui/table';
 import { TabsContent } from '@/shared/components/ui/tabs';
 import { formatDate } from '@/shared/utils/date';
 import { formatNip } from '@/shared/utils/nip';

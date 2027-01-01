@@ -96,9 +96,13 @@
 					"options": {
 						"paths": {
 							"../shadcn/button": "Gunakan ../button sebagai pengganti ../shadcn/button.",
+							"../shadcn/table": "Gunakan ../table sebagai pengganti ../shadcn/table.",
 							"../ui/shadcn/button": "Gunakan ../ui/button sebagai pengganti ../ui/shadcn/button.",
+							"../ui/shadcn/table": "Gunakan ../ui/table sebagai pengganti ../ui/shadcn/table.",
 							"./shadcn/button": "Gunakan ./button sebagai pengganti ./shadcn/button.",
-							"@/shared/components/ui/shadcn/button": "Gunakan @/shared/components/ui/button sebagai pengganti ui/shadcn/button."
+							"./shadcn/table": "Gunakan ./table sebagai pengganti ./shadcn/table.",
+							"@/shared/components/ui/shadcn/button": "Gunakan @/shared/components/ui/button sebagai pengganti ui/shadcn/button.",
+							"@/shared/components/ui/shadcn/table": "Gunakan @/shared/components/ui/table sebagai pengganti ui/shadcn/table."
 						}
 					}
 				},

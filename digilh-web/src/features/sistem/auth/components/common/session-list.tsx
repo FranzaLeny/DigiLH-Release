@@ -17,7 +17,7 @@ import {
 	TableHead,
 	TableHeader,
 	TableRow
-} from '@/shared/components/ui/shadcn/table';
+} from '@/shared/components/ui/table';
 import { cn } from '@/shared/utils/css';
 import { formatDistanceToNow } from '@/shared/utils/date';
 

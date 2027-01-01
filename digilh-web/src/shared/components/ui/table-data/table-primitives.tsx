@@ -4,7 +4,7 @@ import { cn } from '@/shared/utils/css';
 import { Button } from '../button';
 import { Link } from '../link';
 import { Empty, EmptyDescription } from '../shadcn/empty';
-import { TableRow } from '../shadcn/table';
+import { TableRow } from '../table';
 
 const TableSection = ({
 	className,
