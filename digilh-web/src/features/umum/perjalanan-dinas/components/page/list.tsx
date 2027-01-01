@@ -23,9 +23,9 @@ import { PATHNAME as AGENDA_PATHNAME } from '@/features/umum/agenda/constants';
 import { PilihModeGenerateDialog } from '@/features/umum/nota-dinas-pd/components/common/pilih-mode-generate-dialog';
 import { PATHNAME as NOTA_DINAS_PATHNAME } from '@/features/umum/nota-dinas-pd/constants';
 import { getNotaDinasPdActions } from '@/features/umum/nota-dinas-pd/service';
+import { Button } from '@/shared/components/ui/button';
 import { Link } from '@/shared/components/ui/link';
 import { Loading } from '@/shared/components/ui/loading';
-import { Button } from '@/shared/components/ui/shadcn/button';
 import {
 	TableActionSection,
 	TableBodyData,

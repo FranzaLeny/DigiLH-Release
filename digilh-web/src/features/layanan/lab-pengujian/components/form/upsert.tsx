@@ -6,8 +6,8 @@ import { type RefObject, useEffect, useMemo, useRef, useState, useTransition } f
 import { type SubmitHandler, useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 
+import { Button } from '@/shared/components/ui/button';
 import { LoadingOverlay } from '@/shared/components/ui/loading';
-import { Button } from '@/shared/components/ui/shadcn/button';
 import { Tabs, TabsList, TabsTrigger } from '@/shared/components/ui/tabs';
 import { useFormDraft } from '@/shared/hooks/use-form-draft';
 import { useReactQuery } from '@/shared/hooks/use-react-query';

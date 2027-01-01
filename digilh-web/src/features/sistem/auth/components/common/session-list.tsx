@@ -7,8 +7,8 @@ import { toast } from 'sonner';
 import { useGetSessions } from '@/features/sistem/auth/hooks';
 import { useSessionContext } from '@/features/sistem/auth/providers/session-provider';
 import { revokeSession } from '@/features/sistem/auth/service';
+import { Button } from '@/shared/components/ui/button';
 import { Badge } from '@/shared/components/ui/shadcn/badge';
-import { Button } from '@/shared/components/ui/shadcn/button';
 import { Spinner } from '@/shared/components/ui/shadcn/spinner';
 import {
 	Table,

@@ -1,12 +1,5 @@
-import {
-	ActivityIcon,
-	Building2Icon,
-	FlaskConicalIcon,
-	MessageSquareIcon,
-	UsersIcon
-} from 'lucide-react';
+import { Building2Icon, UsersIcon } from 'lucide-react';
 
-import { ACTIVITY_MENU, LABORATORIUM_MENU, LAYANAN_MENU } from './layanan';
 import type { NavItem, NavSubItem } from './types';
 
 const AUTH_MENU: NavSubItem[] = [
@@ -22,24 +15,6 @@ const AUTH_MENU: NavSubItem[] = [
 ];
 
 export const SITES_MENU: NavItem[] = [
-	{ icon: MessageSquareIcon, title: 'Layanan', subItems: LAYANAN_MENU },
-	{
-		icon: FlaskConicalIcon,
-		title: 'Laboratorium',
-		description:
-			'Pengelolaan layanan pengujian laboratorium lingkungan, master parameter, baku mutu, titik pantau, dan LHU.',
-		keywords: [
-			'laboratorium',
-			'lab lingkungan',
-			'uji air',
-			'lhu',
-			'indeks pencemaran',
-			'baku mutu',
-			'titik pantau'
-		],
-		subItems: LABORATORIUM_MENU
-	},
-	{ icon: ActivityIcon, title: 'Aktifitas', subItems: ACTIVITY_MENU },
 	{ icon: UsersIcon, title: 'Pengguna', subItems: AUTH_MENU },
 	{
 		icon: Building2Icon,

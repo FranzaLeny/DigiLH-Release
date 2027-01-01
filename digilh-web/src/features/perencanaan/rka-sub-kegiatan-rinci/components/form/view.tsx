@@ -16,7 +16,7 @@ import { useRouter } from 'next/navigation';
 
 import type { RkaSubGiat } from '@/features/perencanaan/rka-sub-kegiatan/types';
 import { ReadonlyAuthorField, ReadonlyField } from '@/shared/components/field/readonly';
-import { Button } from '@/shared/components/ui/shadcn/button';
+import { Button } from '@/shared/components/ui/button';
 import { Separator } from '@/shared/components/ui/shadcn/separator';
 import { formatCurrency } from '@/shared/utils/number';
 import { getRincianBasePath } from '../../constants';

@@ -3,8 +3,8 @@
 import { useRouter } from 'next/navigation';
 
 import { ReadonlyAuthorField, ReadonlyField } from '@/shared/components/field/readonly';
+import { Button } from '@/shared/components/ui/button';
 import { Link } from '@/shared/components/ui/link';
-import { Button } from '@/shared/components/ui/shadcn/button';
 import { formatLongDate } from '@/shared/utils/date';
 import { joinArrayString, resolveNomorSuratPreview } from '@/shared/utils/format';
 import { formatNip } from '@/shared/utils/nip';

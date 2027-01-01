@@ -1,7 +1,7 @@
-import type { OnSelectHandler } from '@daypicker/react';
 import { id as localeId } from 'date-fns/locale';
+import type { OnSelectHandler } from 'react-day-picker';
 
-import { Button } from '@/shared/components/ui/shadcn/button';
+import { Button } from '@/shared/components/ui/button';
 import { Calendar } from '@/shared/components/ui/shadcn/calendar';
 import { formatDate, parseDate } from '@/shared/utils/date';
 

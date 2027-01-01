@@ -8,9 +8,9 @@ import { toast } from 'sonner';
 
 import { FormInputOTP } from '@/shared/components/field/input-otp';
 import { FormTextField } from '@/shared/components/field/text';
+import { Button } from '@/shared/components/ui/button';
 import { LoadingOverlay } from '@/shared/components/ui/loading';
 import { Alert, AlertDescription, AlertTitle } from '@/shared/components/ui/shadcn/alert';
-import { Button } from '@/shared/components/ui/shadcn/button';
 import { useTahun } from '@/shared/hooks/use-tahun';
 import { zodResolver } from '@/shared/utils/zod';
 import {

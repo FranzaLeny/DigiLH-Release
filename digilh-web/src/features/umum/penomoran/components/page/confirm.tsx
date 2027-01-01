@@ -31,7 +31,12 @@ export const PenomoranConfirmPage = ({ isModal }: { isModal?: boolean }) => {
 		'Konfirmasi Penomoran';
 
 	return (
-		<DialogSection className='sm:max-w-lg' isIntercept={isModal ?? false} title={title}>
+		<DialogSection
+			className='sm:max-w-lg'
+			isAlert={penomoranAction === 'delete'}
+			isIntercept={isModal ?? false}
+			title={title}
+		>
 			{(onClose) => <ConfirmForm action={penomoranAction} data={data} onClose={onClose} />}
 		</DialogSection>
 	);

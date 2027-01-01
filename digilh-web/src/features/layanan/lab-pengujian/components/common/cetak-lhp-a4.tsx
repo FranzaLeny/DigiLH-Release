@@ -17,14 +17,14 @@ import { PreviewKopSurat } from '@/features/umum/kop-surat/components/common/pre
 import { useGetKopSuratDetail } from '@/features/umum/kop-surat/hooks';
 import { NumberField } from '@/shared/components/field/number';
 import { SelectField } from '@/shared/components/field/select';
-import { Button } from '@/shared/components/ui/shadcn/button';
+import { Button } from '@/shared/components/ui/button';
 import {
 	Sheet,
 	SheetContent,
 	SheetDescription,
 	SheetHeader,
 	SheetTitle
-} from '@/shared/components/ui/shadcn/sheet';
+} from '@/shared/components/ui/sheet';
 import { STATUS } from '@/shared/constants/status';
 import { formatLongDate } from '@/shared/utils/date';
 import { formatNip } from '@/shared/utils/nip';

@@ -4,7 +4,7 @@ import { CalendarIcon, CopyIcon, TypeIcon, UsersIcon } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
 import { ReadonlyField } from '@/shared/components/field/readonly';
-import { Button } from '@/shared/components/ui/shadcn/button';
+import { Button } from '@/shared/components/ui/button';
 import { PATHNAME } from '../../constants';
 import type { TapdDetail } from '../../types';
 

@@ -4,7 +4,7 @@ import { type ChangeEvent, useEffect, useRef, useState, useTransition } from 're
 import { toast } from 'sonner';
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/shared/components/ui/avatar-next';
-import { Button } from '@/shared/components/ui/shadcn/button';
+import { Button } from '@/shared/components/ui/button';
 import { ButtonGroup } from '@/shared/components/ui/shadcn/button-group';
 import { APP_LOGO_URL } from '@/shared/config/app-config';
 import { getResponseError } from '@/shared/lib/api-client';

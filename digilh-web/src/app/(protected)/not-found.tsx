@@ -1,9 +1,9 @@
 'use client';
 import { useRouter } from 'next/navigation';
 
+import { Button } from '@/shared/components/ui/button';
 import { ButtonBack } from '@/shared/components/ui/button-back';
 import { Link } from '@/shared/components/ui/link';
-import { Button } from '@/shared/components/ui/shadcn/button';
 
 export default function NotFound() {
 	const router = useRouter();

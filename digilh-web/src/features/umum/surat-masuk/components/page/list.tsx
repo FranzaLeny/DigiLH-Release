@@ -17,9 +17,9 @@ import { PATHNAME as AGENDA_PATHNAME } from '@/features/umum/agenda/constants';
 import { PenomoranSearchParam } from '@/features/umum/penomoran/components/common/field-penomoran';
 import { SkpdSearchParam } from '@/features/umum/skpd/components/common/field-skpd';
 import { useGetSkpdDetail } from '@/features/umum/skpd/hooks';
+import { Button } from '@/shared/components/ui/button';
 import { Link } from '@/shared/components/ui/link';
 import { Loading } from '@/shared/components/ui/loading';
-import { Button } from '@/shared/components/ui/shadcn/button';
 import { StatusBadge } from '@/shared/components/ui/status';
 import {
 	TableActionSection,

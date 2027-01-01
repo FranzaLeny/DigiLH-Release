@@ -1,9 +1,9 @@
-﻿'use client';
+'use client';
 
 import { QrCodeIcon } from 'lucide-react';
 import { useState } from 'react';
 
-import { Button } from '@/shared/components/ui/shadcn/button';
+import { Button } from '@/shared/components/ui/button';
 import { ScanDialog } from './scan-dialog';
 
 export const ScanButton = ({ isPublic }: { isPublic?: boolean }) => {

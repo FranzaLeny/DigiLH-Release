@@ -4,7 +4,7 @@ import { CheckCircleIcon, LayersIcon, TypeIcon } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
 import { ReadonlyAuthorField, ReadonlyField } from '@/shared/components/field/readonly';
-import { Button } from '@/shared/components/ui/shadcn/button';
+import { Button } from '@/shared/components/ui/button';
 import type { Tahapan } from '../../types';
 
 type ViewFormProps = { data: Tahapan; onClose?: () => void };

@@ -5,8 +5,8 @@ import { useEffect, useRef, useState, useTransition } from 'react';
 import { type Path, useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 
+import { Button } from '@/shared/components/ui/button';
 import { LoadingOverlay } from '@/shared/components/ui/loading';
-import { Button } from '@/shared/components/ui/shadcn/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/components/ui/shadcn/popover';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/components/ui/tabs';
 import { useReactQuery } from '@/shared/hooks/use-react-query';

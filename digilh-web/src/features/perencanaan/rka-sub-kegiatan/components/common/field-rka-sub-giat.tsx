@@ -12,7 +12,7 @@ import {
 	ComboboxInput,
 	ComboboxItem,
 	ComboboxList
-} from '@/shared/components/ui/shadcn/combobox';
+} from '@/shared/components/ui/combobox';
 import { Spinner } from '@/shared/components/ui/shadcn/spinner';
 import {
 	mergeSelectedItems,
@@ -204,7 +204,10 @@ export const SelectRkaSubGiat = <Multiple extends boolean | undefined = false>(
 				readOnly={readOnly}
 				showClear={canClear}
 			/>
-			<ComboboxContent align='start' className='min-w-64'>
+			<ComboboxContent
+				align='start'
+				className='w-[min(max(32rem,var(--anchor-width)),var(--available-width))] min-w-0'
+			>
 				<ComboboxBase.Status>
 					{isFetching ? (
 						<div className='flex items-center justify-center gap-2 py-1 pr-5 pl-2 text-sm leading-5'>
@@ -217,14 +220,12 @@ export const SelectRkaSubGiat = <Multiple extends boolean | undefined = false>(
 				<ComboboxList>
 					{(item: RkaSubGiatListItem) => (
 						<ComboboxItem className='text-sm' key={item.id} unselectable='on' value={item}>
-							<div>
-								<div>
-									{item.kodeSubGiat} {item.namaSubGiat} {formatCurrency(item.pagu)}
-									<span className='text-muted-foreground text-xs'>
-										{' '}
-										({item.namaSubSkpd || item.namaSkpd})
-									</span>
-								</div>
+							<div className='min-w-0 flex-1 leading-snug wrap-break-word whitespace-normal'>
+								{item.kodeSubGiat} {item.namaSubGiat} {formatCurrency(item.pagu)}
+								<span className='text-muted-foreground text-xs'>
+									{' '}
+									({item.namaSubSkpd || item.namaSkpd})
+								</span>
 							</div>
 						</ComboboxItem>
 					)}

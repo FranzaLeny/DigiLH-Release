@@ -12,6 +12,7 @@ import {
 	SparklesIcon
 } from 'lucide-react';
 
+import { Button } from '@/shared/components/ui/button';
 import { Link } from '@/shared/components/ui/link';
 import { Badge } from '@/shared/components/ui/shadcn/badge';
 import {
@@ -22,7 +23,6 @@ import {
 	BreadcrumbPage,
 	BreadcrumbSeparator
 } from '@/shared/components/ui/shadcn/breadcrumb';
-import { Button } from '@/shared/components/ui/shadcn/button';
 import { cn } from '@/shared/utils/css';
 import type { Berita } from '../../types';
 import type { FontSizeScale } from '../../utils';

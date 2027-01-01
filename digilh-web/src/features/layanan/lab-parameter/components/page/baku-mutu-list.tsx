@@ -4,9 +4,9 @@ import { notFound, useParams, useSearchParams } from 'next/navigation';
 import { useMemo } from 'react';
 
 import { useSessionContext } from '@/features/sistem/auth/providers/session-provider';
+import { Button } from '@/shared/components/ui/button';
 import { Link } from '@/shared/components/ui/link';
 import { PageLoading } from '@/shared/components/ui/loading';
-import { Button } from '@/shared/components/ui/shadcn/button';
 import { TableActionSection } from '@/shared/components/ui/table-data';
 import { PATHNAME } from '../../constants';
 import { useLabParameterDetail } from '../../hooks';

@@ -11,10 +11,10 @@ import {
 	UserIcon
 } from 'lucide-react';
 
+import { Button } from '@/shared/components/ui/button';
 import { ImageStorage } from '@/shared/components/ui/image';
 import { Link } from '@/shared/components/ui/link';
 import { Badge } from '@/shared/components/ui/shadcn/badge';
-import { Button } from '@/shared/components/ui/shadcn/button';
 import { cn } from '@/shared/utils/css';
 import { sanitizeHtml } from '@/shared/utils/sanitize-html';
 import type { Berita } from '../../types';

@@ -15,8 +15,8 @@ import { useState } from 'react';
 
 import { useGetRkaSubGiatDetail } from '@/features/perencanaan/rka-sub-kegiatan/hooks';
 import { useSessionContext } from '@/features/sistem/auth/providers/session-provider';
+import { Button } from '@/shared/components/ui/button';
 import { Loading, PageLoading } from '@/shared/components/ui/loading';
-import { Button } from '@/shared/components/ui/shadcn/button';
 import { Input } from '@/shared/components/ui/shadcn/input';
 import { getRincianBasePath, SUB_GIAT_PATHNAME, TITLES } from '../../constants';
 import { useGetRkaSubGiatRinciList } from '../../hooks';

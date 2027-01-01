@@ -1,4 +1,6 @@
-import type { NavSubItem } from './types';
+import { ActivityIcon, FlaskConicalIcon, MessageSquareIcon } from 'lucide-react';
+
+import type { NavItem, NavSubItem } from './types';
 
 export const LAYANAN_MENU: NavSubItem[] = [
 	{
@@ -162,5 +164,54 @@ export const ACTIVITY_MENU: NavSubItem[] = [
 			'lingkungan hidup',
 			'pemantauan'
 		]
+	}
+];
+
+export const LAYANAN_PUBLIK_MENU: NavItem[] = [
+	{
+		icon: MessageSquareIcon,
+		title: 'Layanan',
+		description:
+			'Pengelolaan berita dan publikasi, katalog layanan publik, pengaduan masyarakat, dokumen publik, dan tanya jawab (FAQ).',
+		keywords: [
+			'layanan',
+			'layanan publik',
+			'berita',
+			'publikasi',
+			'pengaduan',
+			'dokumen publik',
+			'faq'
+		],
+		subItems: LAYANAN_MENU
+	},
+	{
+		icon: FlaskConicalIcon,
+		title: 'Laboratorium',
+		description:
+			'Pengelolaan layanan pengujian laboratorium lingkungan, master parameter, baku mutu, titik pantau, dan LHU.',
+		keywords: [
+			'laboratorium',
+			'lab lingkungan',
+			'uji air',
+			'lhu',
+			'indeks pencemaran',
+			'baku mutu',
+			'titik pantau'
+		],
+		subItems: LABORATORIUM_MENU
+	},
+	{
+		icon: ActivityIcon,
+		title: 'Program & Kinerja',
+		description:
+			'Pengelolaan dokumentasi program unggulan dan publikasi kinerja lingkungan hidup daerah (IKLH).',
+		keywords: [
+			'program & kinerja',
+			'program unggulan',
+			'kinerja lingkungan',
+			'iklh',
+			'lingkungan hidup'
+		],
+		subItems: ACTIVITY_MENU
 	}
 ];

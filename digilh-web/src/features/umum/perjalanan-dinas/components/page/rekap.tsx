@@ -1,9 +1,9 @@
 'use client';
 
-import type { DateRange } from '@daypicker/react';
 import { ArrowLeftIcon, FileSpreadsheetIcon, FilterIcon, PrinterIcon } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
+import type { DateRange } from 'react-day-picker';
 import { toast } from 'sonner';
 
 import { useSessionContext } from '@/features/sistem/auth/providers/session-provider';
@@ -14,8 +14,8 @@ import { useGetSkpdDetail } from '@/features/umum/skpd/hooks';
 import { DateRangeSelect } from '@/shared/components/field/date-range';
 import { SelectStatus } from '@/shared/components/field/status';
 import { SelectTahun } from '@/shared/components/field/tahun';
+import { Button } from '@/shared/components/ui/button';
 import { Loading } from '@/shared/components/ui/loading';
-import { Button } from '@/shared/components/ui/shadcn/button';
 import { STATUS_LABEL } from '@/shared/constants/status';
 import { useTahun } from '@/shared/hooks/use-tahun';
 import { formatPlainDate } from '@/shared/utils/date';
@@ -197,7 +197,7 @@ export const RekapPerjalananDinasPage = () => {
 							className='w-full'
 							id='rekap-tahun'
 							label='Tahun'
-							onChange={(val) => {
+							onValueChange={(val) => {
 								if (typeof val === 'number') setSelectedTahun(val);
 							}}
 							value={selectedTahun}

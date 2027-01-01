@@ -4,7 +4,7 @@ import { PencilIcon, Trash2Icon } from 'lucide-react';
 import { Reorder } from 'motion/react';
 import { useEffect, useState } from 'react';
 
-import { Button } from '@/shared/components/ui/shadcn/button';
+import { Button } from '@/shared/components/ui/button';
 import {
 	Dialog,
 	DialogContent,

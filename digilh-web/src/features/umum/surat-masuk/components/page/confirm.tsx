@@ -26,7 +26,12 @@ export const SuratMasukConfirmPage = ({ isModal }: { isModal?: boolean }) => {
 		actionConfigs[action]?.title || TITLES[action as keyof typeof TITLES] || TITLES.confirm;
 
 	return (
-		<DialogSection className='sm:max-w-md' isIntercept={isModal ?? false} title={title}>
+		<DialogSection
+			className='sm:max-w-md'
+			isAlert={action === 'delete'}
+			isIntercept={isModal ?? false}
+			title={title}
+		>
 			{(onClose) => <ConfirmForm action={action} data={data} onClose={onClose} />}
 		</DialogSection>
 	);

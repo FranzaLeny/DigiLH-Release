@@ -12,7 +12,7 @@ import { FormDateField } from '@/shared/components/field/date';
 import { FormSelectField } from '@/shared/components/field/select';
 import { FormTextField } from '@/shared/components/field/text';
 import { TextareaField } from '@/shared/components/field/textarea';
-import { Button } from '@/shared/components/ui/shadcn/button';
+import { Button } from '@/shared/components/ui/button';
 import {
 	Dialog,
 	DialogContent,

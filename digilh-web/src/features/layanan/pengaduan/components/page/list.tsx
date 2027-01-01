@@ -15,8 +15,8 @@ import dynamic from 'next/dynamic';
 import { useState } from 'react';
 
 import { useSessionContext } from '@/features/sistem/auth/providers/session-provider';
+import { Button } from '@/shared/components/ui/button';
 import { Loading } from '@/shared/components/ui/loading';
-import { Button } from '@/shared/components/ui/shadcn/button';
 import { StatusBadge } from '@/shared/components/ui/status';
 import {
 	TableActionSection,

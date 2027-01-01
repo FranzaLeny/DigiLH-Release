@@ -4,8 +4,8 @@ import { PenSquareIcon, PlusIcon, TrashIcon } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 
+import { Button } from '@/shared/components/ui/button';
 import { Badge } from '@/shared/components/ui/shadcn/badge';
-import { Button } from '@/shared/components/ui/shadcn/button';
 import {
 	Dialog,
 	DialogContent,

@@ -13,8 +13,8 @@ import { toast } from 'sonner';
 
 import { ReadonlyField } from '@/shared/components/field/readonly';
 import { FormTextareaField } from '@/shared/components/field/textarea';
+import { Button } from '@/shared/components/ui/button';
 import { LoadingOverlay } from '@/shared/components/ui/loading';
-import { Button } from '@/shared/components/ui/shadcn/button';
 import {
 	Dialog,
 	DialogContent,

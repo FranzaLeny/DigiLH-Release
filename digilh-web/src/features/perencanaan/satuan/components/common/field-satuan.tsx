@@ -12,7 +12,7 @@ import {
 	ComboboxInput,
 	ComboboxItem,
 	ComboboxList
-} from '@/shared/components/ui/shadcn/combobox';
+} from '@/shared/components/ui/combobox';
 import { Spinner } from '@/shared/components/ui/shadcn/spinner';
 import {
 	mergeSelectedItems,

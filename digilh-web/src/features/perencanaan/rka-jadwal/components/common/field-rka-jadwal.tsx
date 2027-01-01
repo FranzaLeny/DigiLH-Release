@@ -11,7 +11,7 @@ import { useCallback, useEffect, useId, useMemo, useState } from 'react';
 import { type Control, type FieldValues, type Path, useController } from 'react-hook-form';
 
 import { FieldWrapper } from '@/shared/components/field/field-wrapper';
-import { Button } from '@/shared/components/ui/shadcn/button';
+import { Button } from '@/shared/components/ui/button';
 import {
 	Combobox,
 	ComboboxContent,
@@ -20,7 +20,7 @@ import {
 	ComboboxItem,
 	ComboboxList,
 	ComboboxTrigger
-} from '@/shared/components/ui/shadcn/combobox';
+} from '@/shared/components/ui/combobox';
 import { Spinner } from '@/shared/components/ui/shadcn/spinner';
 import { StatusBadge } from '@/shared/components/ui/status';
 import { STATUS } from '@/shared/constants/status';

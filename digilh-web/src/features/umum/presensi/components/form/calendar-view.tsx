@@ -1,5 +1,5 @@
-import type { DayPickerProps } from '@daypicker/react';
 import { id as localeId } from 'date-fns/locale';
+import type { DayPickerProps } from 'react-day-picker';
 
 import { Calendar } from '@/shared/components/ui/shadcn/calendar';
 import { cn } from '@/shared/utils/css';

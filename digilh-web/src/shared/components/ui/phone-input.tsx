@@ -22,10 +22,10 @@ import {
 	ComboboxSeparator,
 	ComboboxTrigger,
 	ComboboxValue
-} from '@/shared/components/ui/shadcn/combobox';
+} from '@/shared/components/ui/combobox';
 import type { Input } from '@/shared/components/ui/shadcn/input';
 import { cn } from '@/shared/utils/css';
-import { Button } from './shadcn/button';
+import { Button } from './button';
 import { InputGroup, InputGroupInput } from './shadcn/input-group';
 
 type PhoneInputSize = 'sm' | 'default' | 'lg';

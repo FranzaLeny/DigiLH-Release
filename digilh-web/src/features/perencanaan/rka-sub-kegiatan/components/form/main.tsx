@@ -6,9 +6,9 @@ import { toast } from 'sonner';
 
 import { FormNumberField } from '@/shared/components/field/number';
 import { FormTextField } from '@/shared/components/field/text';
+import { Button } from '@/shared/components/ui/button';
 import { LoadingOverlay } from '@/shared/components/ui/loading';
 import { Alert, AlertDescription } from '@/shared/components/ui/shadcn/alert';
-import { Button } from '@/shared/components/ui/shadcn/button';
 import { useReactQuery } from '@/shared/hooks/use-react-query';
 import { getFieldErrors } from '@/shared/lib/api-client';
 import { zodResolver } from '@/shared/utils/zod';

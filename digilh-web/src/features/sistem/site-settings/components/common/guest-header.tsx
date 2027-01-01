@@ -5,8 +5,8 @@ import { usePathname } from 'next/navigation';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 
 import type { OrganisasiDetail } from '@/features/sistem/organisasi/types';
+import { Button } from '@/shared/components/ui/button';
 import { Link } from '@/shared/components/ui/link';
-import { Button } from '@/shared/components/ui/shadcn/button';
 import { Sheet, SheetClose, SheetContent, SheetFooter } from '@/shared/components/ui/shadcn/sheet';
 import { APP_CONFIG } from '@/shared/config/app-config';
 import { AppLogo } from './app-logo';
@@ -266,10 +266,13 @@ export const GuestHeader = ({ organisasi }: { organisasi: OrganisasiDetail }) =>
 					{/* Actions Right */}
 					<div className='flex items-center gap-2 sm:gap-3'>
 						<Button
-							className='not-lg:hidden'
+							className='rounded-full border-emerald-800/30 bg-emerald-50/60 px-4 text-xs font-semibold text-emerald-900 not-lg:hidden hover:bg-emerald-800 hover:text-white dark:border-emerald-500/30 dark:bg-emerald-950/40 dark:text-emerald-300 dark:hover:bg-emerald-700 dark:hover:text-white'
 							nativeButton={false}
 							render={<Link href='/sign-in' scroll={true} />}
+							size='sm'
+							variant='outline'
 						>
+							<LogInIcon className='size-3.5' />
 							Masuk
 						</Button>
 

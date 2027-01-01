@@ -6,16 +6,17 @@ import { ArrowRightIcon } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
+import { Button } from '@/shared/components/ui/button';
 import { ImageStorage } from '@/shared/components/ui/image';
 import { Link } from '@/shared/components/ui/link';
 import { Badge } from '@/shared/components/ui/shadcn/badge';
-import { Button } from '@/shared/components/ui/shadcn/button';
 import {
 	Dialog,
 	DialogContent,
 	DialogHeader,
 	DialogTitle
 } from '@/shared/components/ui/shadcn/dialog';
+import { Progress } from '@/shared/components/ui/shadcn/progress';
 import { formatFullDate, formatLongDate } from '@/shared/utils/date';
 import { getStorageUrl } from '@/shared/utils/storage';
 import type { Berita, BeritaListItem } from '../../types';
@@ -144,15 +145,11 @@ export const GuestNewsDetailPage = ({
 	return (
 		<div className='bg-background print-content-color relative min-h-screen not-print:pb-16'>
 			{/* Top Reading Progress Bar */}
-			<div
+			<Progress
 				aria-hidden='true'
-				className='bg-muted/40 fixed top-0 right-0 left-0 z-50 h-1 w-full print:hidden'
-			>
-				<div
-					className='h-full bg-linear-to-r from-emerald-700 via-emerald-500 to-teal-400 transition-all duration-150 ease-out'
-					style={{ width: `${scrollProgress}%` }}
-				/>
-			</div>
+				className='[&_[data-slot=progress-track]]:bg-muted/40 fixed top-0 right-0 left-0 z-50 gap-0 print:hidden [&_[data-slot=progress-indicator]]:bg-linear-to-r [&_[data-slot=progress-indicator]]:from-emerald-700 [&_[data-slot=progress-indicator]]:via-emerald-500 [&_[data-slot=progress-indicator]]:to-teal-400 [&_[data-slot=progress-indicator]]:duration-150 [&_[data-slot=progress-indicator]]:ease-out [&_[data-slot=progress-track]]:h-1 [&_[data-slot=progress-track]]:rounded-none'
+				value={scrollProgress}
+			/>
 
 			<NewsDetailHeader
 				authorName={authorName}
@@ -195,7 +192,10 @@ export const GuestNewsDetailPage = ({
 					>
 						<div className='mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end'>
 							<div>
-								<Badge className='mb-2' variant='success'>
+								<Badge
+									className='mb-2 rounded-4xl border border-emerald-800/20 bg-emerald-50 px-3 py-1 text-xs font-medium tracking-normal text-emerald-900 normal-case dark:border-emerald-500/30 dark:bg-emerald-950/60 dark:text-emerald-300'
+									variant='default'
+								>
 									Rekomendasi Bacaan
 								</Badge>
 								<h2

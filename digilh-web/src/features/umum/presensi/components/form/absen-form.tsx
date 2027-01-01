@@ -9,8 +9,8 @@ import { FormPegawaiField } from '@/features/umum/pegawai/components/common/fiel
 import { FileField } from '@/shared/components/field/file';
 import { FormSelectField } from '@/shared/components/field/select';
 import { FormTextareaField } from '@/shared/components/field/textarea';
+import { Button } from '@/shared/components/ui/button';
 import { LoadingOverlay } from '@/shared/components/ui/loading';
-import { Button } from '@/shared/components/ui/shadcn/button';
 import { useReactQuery } from '@/shared/hooks/use-react-query';
 import { getFieldErrors } from '@/shared/lib/api-client';
 import { formatPlainDate } from '@/shared/utils/date';

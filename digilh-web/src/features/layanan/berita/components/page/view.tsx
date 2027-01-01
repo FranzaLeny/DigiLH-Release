@@ -15,11 +15,11 @@ import { notFound, useParams, useRouter } from 'next/navigation';
 import { useMemo } from 'react';
 
 import { useSessionContext } from '@/features/sistem/auth/providers/session-provider';
+import { Button } from '@/shared/components/ui/button';
 import { ImageStorage } from '@/shared/components/ui/image';
 import { Link } from '@/shared/components/ui/link';
 import { PageLoading } from '@/shared/components/ui/loading';
 import { Badge } from '@/shared/components/ui/shadcn/badge';
-import { Button } from '@/shared/components/ui/shadcn/button';
 import { StatusBadge } from '@/shared/components/ui/status';
 import { formatLongDate } from '@/shared/utils/date';
 import { sanitizeHtml } from '@/shared/utils/sanitize-html';

@@ -2,6 +2,32 @@
 
 Seluruh perubahan penting pada ekosistem DigiLH dicatat di dokumen ini mengikuti format [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan [Semantic Versioning](https://semver.org/lang/id/).
 
+## [v0.2.7] - 2027-01-01
+
+Rilis v0.2.7 menghadirkan pembersihan dan standardisasi komponen UI shadcn serta penambahan fitur salin Nota Dinas PD pada digilh-web, penataan ulang menu navigasi sidebar, penyesuaian threshold coverage serta pembaruan fixture pada digilh-api, dan otomatisasi back-merge fast-forward serta script coverage kustom pada CI/CD.
+
+### Ditambahkan
+- Menambahkan komponen shadcn baru seperti accordion, alert-dialog, command, empty, item, kbd, progress, slider, toggle, dan toggle-group pada digilh-web
+- Menambahkan wrapper eksternal button, combobox, select, dan sheet pada digilh-web untuk mempertahankan prop kustom
+- Menambahkan fitur salin Nota Dinas PD beserta aksi salin di daftar dan preview pada digilh-web
+
+### Diubah
+- Meralat dan memigrasi import komponen UI serta migrasi Badge variant success ke default pada digilh-web
+- Menata ulang menu navigasi sidebar menjadi grup Perencanaan & Keuangan, Layanan Publik & Lab, serta Persuratan
+- Menaikkan coverageThreshold di bunfig.toml menjadi lines = 1 dan functions = 1 pada digilh-api
+- Memperbarui workflow hotfix-sync.yml untuk menggunakan fast-forward push dengan fallback PR
+- Mengganti bun-coverage-report-action dengan script laporan coverage kustom pada workflow CI API
+
+### Diperbaiki
+- Memperbaiki refetch otomatis prasyarat SKPD dan daftar penomoran setelah mutasi atau salin tahun pada digilh-web
+- Merapikan deklarasi variabel let menjadi const pada fixture pengujian digilh-api
+
+### Dihapus
+- Menghapus form-alert.tsx dan search.tsx dari direktori komponen shadcn digilh-web
+
+### Pemeliharaan
+- Memperbarui versi dependensi dan versi aplikasi pada digilh-web, digilh-api, dan root
+
 ## [v0.2.6] - 2027-01-01
 
 Rilis v0.2.6 membawa peningkatan fitur pada pengelolaan form RAK perencanaan, penyelarasan struktur modular pada digilh-api dan digilh-web, serta penguatan stabilitas melalui penambahan error boundary dan unit testing. Rilis ini juga mengaktifkan alur kerja back-merge otomatis untuk menjaga konsistensi antara branch main dan dev.

@@ -4,6 +4,13 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useId, useState } from 'react';
 
 import {
+	AlertDialog,
+	AlertDialogContent,
+	AlertDialogDescription,
+	AlertDialogHeader,
+	AlertDialogTitle
+} from '@/shared/components/ui/shadcn/alert-dialog';
+import {
 	Dialog,
 	DialogContent,
 	DialogDescription,
@@ -22,6 +29,7 @@ type DialogSectionProps = {
 	status?: number | null;
 	path?: string;
 	isIntercept?: boolean;
+	isAlert?: boolean;
 };
 
 export const DialogSection = ({
@@ -31,7 +39,8 @@ export const DialogSection = ({
 	description,
 	status,
 	path,
-	isIntercept = true
+	isIntercept = true,
+	isAlert = false
 }: DialogSectionProps) => {
 	const [open, setOpen] = useState(true);
 	const titleId = useId();
@@ -58,15 +67,51 @@ export const DialogSection = ({
 		[back, push]
 	);
 	const isOpen = open && (!path || pathName === path);
-	return isOpen ? (
+	if (!isOpen) return null;
+
+	const content = (
+		<InterceptRouteProvider value={isIntercept}>
+			{children((route) => handleOpenChange(false, route))}
+		</InterceptRouteProvider>
+	);
+
+	const sharedContentClassName = cn(
+		'@container grid max-h-[95svh] max-w-[95vw] grid-rows-[auto_1fr_auto] gap-0 p-0 sm:max-w-2xl',
+		className
+	);
+
+	if (isAlert) {
+		return (
+			<AlertDialog onOpenChange={handleOpenChange} open={isOpen}>
+				<AlertDialogContent
+					aria-describedby={undefined}
+					aria-labelledby={titleId}
+					className={sharedContentClassName}
+				>
+					<AlertDialogHeader className='flex w-full flex-col gap-2 p-6 pb-2 text-left sm:place-items-stretch'>
+						<AlertDialogTitle
+							className='flex w-full items-center gap-2 text-base leading-none'
+							id={titleId}
+						>
+							<div className='flex-1'>{title}</div>
+							{typeof status === 'number' && <StatusBadge status={status} />}
+						</AlertDialogTitle>
+						<AlertDialogDescription className='h-fit min-h-0 text-xs'>
+							{description}
+						</AlertDialogDescription>
+					</AlertDialogHeader>
+					{content}
+				</AlertDialogContent>
+			</AlertDialog>
+		);
+	}
+
+	return (
 		<Dialog modal={true} onOpenChange={handleOpenChange} open={isOpen}>
 			<DialogContent
 				aria-describedby={undefined}
 				aria-labelledby={titleId}
-				className={cn(
-					'@container grid max-h-[95svh] max-w-[95vw] grid-rows-[auto_1fr_auto] gap-0 p-0 sm:max-w-2xl',
-					className
-				)}
+				className={sharedContentClassName}
 			>
 				<DialogHeader className='p-6 pb-2'>
 					<DialogTitle className='flex items-center gap-2' id={titleId}>
@@ -75,10 +120,8 @@ export const DialogSection = ({
 					</DialogTitle>
 					<DialogDescription className='h-fit min-h-0 text-xs'>{description}</DialogDescription>
 				</DialogHeader>
-				<InterceptRouteProvider value={isIntercept}>
-					{children((route) => handleOpenChange(false, route))}
-				</InterceptRouteProvider>
+				{content}
 			</DialogContent>
 		</Dialog>
-	) : null;
+	);
 };

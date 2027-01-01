@@ -5,8 +5,8 @@ import { useMemo } from 'react';
 import type { Control, FieldValues, Path } from 'react-hook-form';
 
 import { FormSelectField, type Option } from '@/shared/components/field/select';
+import { Button } from '@/shared/components/ui/button';
 import { Link } from '@/shared/components/ui/link';
-import { Button } from '@/shared/components/ui/shadcn/button';
 import { STATUS } from '@/shared/constants/status';
 import { cn } from '@/shared/utils/css';
 import { useGetKategoriBeritaList } from '../../hooks';

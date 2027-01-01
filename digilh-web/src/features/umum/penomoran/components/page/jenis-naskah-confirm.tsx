@@ -36,7 +36,12 @@ export const JenisNaskahConfirmPage = ({ isModal }: { isModal?: boolean }) => {
 		JENIS_NASKAH_TITLES.confirm;
 
 	return (
-		<DialogSection className='sm:max-w-lg' isIntercept={isModal ?? false} title={title}>
+		<DialogSection
+			className='sm:max-w-lg'
+			isAlert={jenisNaskahAction === 'delete'}
+			isIntercept={isModal ?? false}
+			title={title}
+		>
 			{(onClose) => (
 				<JenisNaskahConfirmForm action={jenisNaskahAction} data={data} onClose={onClose} />
 			)}

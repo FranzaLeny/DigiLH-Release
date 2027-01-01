@@ -7,8 +7,8 @@ import { type Path, useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 
 import { QUERY_KEYS as PD_QUERY_KEYS } from '@/features/umum/perjalanan-dinas/constants';
+import { Button } from '@/shared/components/ui/button';
 import { LoadingOverlay } from '@/shared/components/ui/loading';
-import { Button } from '@/shared/components/ui/shadcn/button';
 import { Tabs, TabsList, TabsTrigger } from '@/shared/components/ui/tabs';
 import { useReactQuery } from '@/shared/hooks/use-react-query';
 import { getFieldErrors, getResponseError } from '@/shared/lib/api-client';
@@ -227,6 +227,24 @@ export const UpsertForm = ({
 		setValue('penomoranId', '', { shouldValidate: true, shouldDirty: true });
 		setValue('noTemplate', null, { shouldDirty: true });
 	}, [watchedSkpdId, setValue]);
+
+	const watchedTahun = watch('tahun');
+	const prevTahunRef = useRef(watchedTahun);
+	useEffect(() => {
+		if (prevTahunRef.current === watchedTahun) return;
+		prevTahunRef.current = watchedTahun;
+		setValue('penomoranId', '', { shouldValidate: true, shouldDirty: true });
+		setValue('noTemplate', null, { shouldDirty: true });
+		setValue('subBlId', null, { shouldValidate: true, shouldDirty: true });
+		setValue('akunId', null, { shouldValidate: true, shouldDirty: true });
+		setValue('kodeRekening', null, { shouldValidate: true, shouldDirty: true });
+		setValue('kodeKegiatan', null, { shouldValidate: true, shouldDirty: true });
+		setValue('namaKegiatan', null, { shouldValidate: true, shouldDirty: true });
+		setValue('kodeSubGiat', null, { shouldValidate: true, shouldDirty: true });
+		setValue('namaSubGiat', null, { shouldValidate: true, shouldDirty: true });
+		setValue('pembebananKegiatan', null, { shouldValidate: true, shouldDirty: true });
+		setValue('sumberDana', null, { shouldValidate: true, shouldDirty: true });
+	}, [watchedTahun, setValue]);
 
 	const canSubmit = isDirty && isValid && !isSubmitting && !isGenerating;
 	const handleClose = () => {

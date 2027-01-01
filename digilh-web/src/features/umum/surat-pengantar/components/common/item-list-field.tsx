@@ -5,7 +5,7 @@ import { type Control, type FieldValues, type Path, useFieldArray } from 'react-
 
 import { FormTextField } from '@/shared/components/field/text';
 import { FormTextareaField } from '@/shared/components/field/textarea';
-import { Button } from '@/shared/components/ui/shadcn/button';
+import { Button } from '@/shared/components/ui/button';
 
 type ItemListFieldProps<U extends FieldValues> = {
 	control: Control<U>;

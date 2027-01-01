@@ -3,7 +3,7 @@
 import { FileTextIcon, PrinterIcon, SettingsIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 
-import { Button } from '@/shared/components/ui/shadcn/button';
+import { Button } from '@/shared/components/ui/button';
 import { Spinner } from '@/shared/components/ui/shadcn/spinner';
 import { useIsMobile } from '@/shared/hooks/use-mobile';
 import { formatCSSPage, formatCSSVariable } from '@/shared/utils/print-css';

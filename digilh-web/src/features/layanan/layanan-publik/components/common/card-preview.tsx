@@ -8,7 +8,7 @@ import {
 	UsersIcon
 } from 'lucide-react';
 
-import { Button } from '@/shared/components/ui/shadcn/button';
+import { Button } from '@/shared/components/ui/button';
 import type { LayananPublikRow } from '../../types';
 
 export const LayananPublikCardPreview = ({ data }: { data: Partial<LayananPublikRow> }) => {

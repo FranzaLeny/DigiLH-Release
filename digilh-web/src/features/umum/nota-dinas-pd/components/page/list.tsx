@@ -1,6 +1,7 @@
 'use client';
 
 import {
+	CopyIcon,
 	EyeIcon,
 	FilePlus2Icon,
 	HashIcon,
@@ -49,6 +50,7 @@ import { PilihModeGenerateDialog } from '../common/pilih-mode-generate-dialog';
 const ACTION_ICONS: { key: NotaDinasPdAction; Icon: LucideIcon; isConfirm?: boolean }[] = [
 	{ key: 'view', Icon: EyeIcon },
 	{ key: 'edit', Icon: PenSquareIcon },
+	{ key: 'copy', Icon: CopyIcon },
 	{ key: 'register-number', Icon: HashIcon, isConfirm: true },
 	{ key: 'revoke-register-number', Icon: XIcon, isConfirm: true },
 	{ key: 'delete', Icon: TrashIcon, isConfirm: true }

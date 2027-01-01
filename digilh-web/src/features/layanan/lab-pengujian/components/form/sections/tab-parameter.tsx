@@ -9,7 +9,7 @@ import { usePangkatGolongan } from '@/features/umum/pangkat-golongan/hooks';
 import { SelectPegawai } from '@/features/umum/pegawai/components/common/field-pegawai';
 import type { PegawaiListItem } from '@/features/umum/pegawai/types';
 import { TextField } from '@/shared/components/field/text';
-import { Button } from '@/shared/components/ui/shadcn/button';
+import { Button } from '@/shared/components/ui/button';
 import { TabsContent } from '@/shared/components/ui/tabs';
 import { cn } from '@/shared/utils/css';
 import type { InputCreateSchema } from '../../../schema';

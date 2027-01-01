@@ -15,7 +15,7 @@ import {
 import { useRouter } from 'next/navigation';
 
 import { ReadonlyField } from '@/shared/components/field/readonly';
-import { Button } from '@/shared/components/ui/shadcn/button';
+import { Button } from '@/shared/components/ui/button';
 import { joinArrayString } from '@/shared/utils/format';
 import { formatCurrency } from '@/shared/utils/number';
 import type { StandarHarga } from '../../types';

@@ -4,7 +4,7 @@ import { Trash2Icon } from 'lucide-react';
 import { type Control, useWatch } from 'react-hook-form';
 
 import { FormFileField } from '@/shared/components/field/file';
-import { Button } from '@/shared/components/ui/shadcn/button';
+import { Button } from '@/shared/components/ui/button';
 import { getStorageUrl, isStorageKey } from '@/shared/utils/storage';
 import {
 	DEFAULT_KOP_LOGO_GARUDA,

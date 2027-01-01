@@ -7,7 +7,7 @@ import { useWatch } from 'react-hook-form';
 import { FormSkpdField } from '@/features/umum/skpd/components/common/field-skpd';
 import { FormRadioGroupField } from '@/shared/components/field/radio-group';
 import { FormTextField } from '@/shared/components/field/text';
-import { Button } from '@/shared/components/ui/shadcn/button';
+import { Button } from '@/shared/components/ui/button';
 import { ITEMS_JENIS_KOP } from '../../../constants';
 import type { InputCreateSchema } from '../../../schema';
 

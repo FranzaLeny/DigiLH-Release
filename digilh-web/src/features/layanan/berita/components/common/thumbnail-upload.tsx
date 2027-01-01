@@ -3,7 +3,7 @@
 import { ImagePlusIcon, Trash2Icon } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
-import { Button } from '@/shared/components/ui/shadcn/button';
+import { Button } from '@/shared/components/ui/button';
 import { cn } from '@/shared/utils/css';
 import { getStorageUrl } from '@/shared/utils/storage';
 import { ImageCropDialog } from './image-crop-dialog';

@@ -3,9 +3,9 @@
 import { EyeIcon, PenSquareIcon, PlusCircleIcon, TrashIcon } from 'lucide-react';
 
 import { useSessionContext } from '@/features/sistem/auth/providers/session-provider';
+import { Button } from '@/shared/components/ui/button';
 import { Link } from '@/shared/components/ui/link';
 import { Badge } from '@/shared/components/ui/shadcn/badge';
-import { Button } from '@/shared/components/ui/shadcn/button';
 import {
 	TableBodyData,
 	TableCell,

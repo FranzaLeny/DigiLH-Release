@@ -8,7 +8,7 @@ import { type Control, type FieldValues, type Path, useController } from 'react-
 import { useGetPenomoranList } from '@/features/umum/penomoran/hooks';
 import type { GetPenomoranParams, PenomoranListItem } from '@/features/umum/penomoran/types';
 import { FieldWrapper } from '@/shared/components/field/field-wrapper';
-import { Button } from '@/shared/components/ui/shadcn/button';
+import { Button } from '@/shared/components/ui/button';
 import {
 	Combobox,
 	ComboboxChip,
@@ -22,7 +22,7 @@ import {
 	ComboboxTrigger,
 	ComboboxValue,
 	useComboboxAnchor
-} from '@/shared/components/ui/shadcn/combobox';
+} from '@/shared/components/ui/combobox';
 import { Spinner } from '@/shared/components/ui/shadcn/spinner';
 import {
 	mergeSelectedItems,

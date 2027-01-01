@@ -29,7 +29,12 @@ export const NotaDinasPdConfirmPage = ({ isModal }: { isModal?: boolean }) => {
 	const title = actionConfigs[action]?.title || TITLES.confirm;
 
 	return (
-		<DialogSection className='sm:max-w-lg' isIntercept={isModal ?? false} title={title}>
+		<DialogSection
+			className='sm:max-w-lg'
+			isAlert={action === 'delete'}
+			isIntercept={isModal ?? false}
+			title={title}
+		>
 			{(onClose) => <ConfirmForm action={action} data={data} onClose={onClose} />}
 		</DialogSection>
 	);

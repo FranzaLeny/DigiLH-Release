@@ -5,8 +5,8 @@ import { useState } from 'react';
 
 import { useSessionContext } from '@/features/sistem/auth/providers/session-provider';
 import { useGetKopSuratDetail } from '@/features/umum/kop-surat/hooks';
+import { Button } from '@/shared/components/ui/button';
 import { Link } from '@/shared/components/ui/link';
-import { Button } from '@/shared/components/ui/shadcn/button';
 import { formatCSSPage, formatCSSVariable } from '@/shared/utils/print-css';
 import { PATHNAME } from '../../constants';
 import { getSuratPengantarActions } from '../../service';

@@ -4,8 +4,8 @@ import { CircleAlertIcon, ImageIcon, UploadIcon, XIcon } from 'lucide-react';
 import { getImageProps, type ImageProps } from 'next/image';
 import { useState } from 'react';
 
+import { Button } from '@/shared/components/ui/button';
 import { Alert, AlertDescription, AlertTitle } from '@/shared/components/ui/shadcn/alert';
-import { Button } from '@/shared/components/ui/shadcn/button';
 import {
 	Dialog,
 	DialogContent,

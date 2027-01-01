@@ -2,9 +2,9 @@
 
 import { notFound, useParams } from 'next/navigation';
 
+import { Button } from '@/shared/components/ui/button';
 import { Link } from '@/shared/components/ui/link';
 import { Loading } from '@/shared/components/ui/loading';
-import { Button } from '@/shared/components/ui/shadcn/button';
 import { StatusBadge } from '@/shared/components/ui/status';
 import { formatFullDate } from '@/shared/utils/date';
 import { useGetPengaduanDetail } from '../../hooks';

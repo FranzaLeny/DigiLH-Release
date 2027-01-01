@@ -3,8 +3,8 @@
 import { ExternalLinkIcon, MapPinIcon } from 'lucide-react';
 import { useState } from 'react';
 
+import { Button } from '@/shared/components/ui/button';
 import { Link } from '@/shared/components/ui/link';
-import { Button } from '@/shared/components/ui/shadcn/button';
 
 type MapFacadeProps = { mapUrl: string; title: string; externalMapUrl?: string };
 

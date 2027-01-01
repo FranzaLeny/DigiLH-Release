@@ -5,7 +5,7 @@ import { Reorder, useDragControls } from 'motion/react';
 import { useEffect, useState } from 'react';
 import { type Control, type FieldValues, type Path, useController } from 'react-hook-form';
 
-import { Button } from '@/shared/components/ui/shadcn/button';
+import { Button } from '@/shared/components/ui/button';
 import {
 	Dialog,
 	DialogContent,
@@ -15,6 +15,7 @@ import {
 	DialogTitle
 } from '@/shared/components/ui/shadcn/dialog';
 import { FieldLabel } from '@/shared/components/ui/shadcn/field';
+import { Kbd } from '@/shared/components/ui/shadcn/kbd';
 import { Textarea } from '@/shared/components/ui/shadcn/textarea';
 import { cn } from '@/shared/utils/css';
 
@@ -320,8 +321,7 @@ export const SortableCardListField = ({
 							value={inputValue}
 						/>
 						<p className='text-muted-foreground text-[11px]'>
-							Tekan <kbd className='bg-muted rounded px-1 py-0.5 font-mono text-[10px]'>Ctrl + Enter</kbd>{' '}
-							untuk menyimpan cepat
+							Tekan <Kbd className='font-mono text-[10px]'>Ctrl + Enter</Kbd> untuk menyimpan cepat
 						</p>
 					</div>
 					<DialogFooter>

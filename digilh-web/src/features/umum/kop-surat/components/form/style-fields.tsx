@@ -26,7 +26,7 @@ import {
 
 import { type FieldPathNumber, FormNumberField } from '@/shared/components/field/number';
 import { FormSelectField } from '@/shared/components/field/select';
-import { Button } from '@/shared/components/ui/shadcn/button';
+import { Button } from '@/shared/components/ui/button';
 import { ButtonGroup } from '@/shared/components/ui/shadcn/button-group';
 import {
 	DropdownMenu,
@@ -36,6 +36,7 @@ import {
 	DropdownMenuTrigger
 } from '@/shared/components/ui/shadcn/dropdown-menu';
 import { Field, FieldLabel } from '@/shared/components/ui/shadcn/field';
+import { ToggleGroup, ToggleGroupItem } from '@/shared/components/ui/shadcn/toggle-group';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/components/ui/shadcn/tooltip';
 import { cn } from '@/shared/utils/css';
 
@@ -71,6 +72,12 @@ const ITEMS_FONT_FAMILY = [
 	{ label: 'Times New Roman', value: 'Times New Roman' }
 ];
 
+const TOGGLE_ITEM_CLASS =
+	'aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:hover:bg-primary/90';
+
+const TOGGLE_ITEM_ERROR_CLASS =
+	'border-destructive bg-destructive/10 text-destructive hover:bg-destructive/20';
+
 const FormFontStyleToggle = <T extends FieldValues>({ control, name }: StyleFieldsProps<T>) => {
 	const {
 		field: weightField,
@@ -81,28 +88,41 @@ const FormFontStyleToggle = <T extends FieldValues>({ control, name }: StyleFiel
 		fieldState: { error: styleError }
 	} = useController({ control, name: `${name}.fontStyle` as Path<T> });
 
+	const values: string[] = [];
+	if (weightField.value === 'bold') values.push('bold');
+	if (styleField.value === 'italic') values.push('italic');
+
 	return (
 		<Tooltip>
-			<TooltipTrigger render={<ButtonGroup />}>
-				<Button
-					onClick={() => weightField.onChange(weightField.value === 'bold' ? 'normal' : 'bold')}
-					size='icon'
-					title='Bold'
-					type='button'
-					variant={weightError ? 'destructive' : weightField.value === 'bold' ? 'default' : 'outline'}
+			<TooltipTrigger render={<div className='inline-flex' />}>
+				<ToggleGroup
+					multiple
+					onValueChange={(nextValues) => {
+						const next = nextValues.map(String);
+						weightField.onChange(next.includes('bold') ? 'bold' : 'normal');
+						styleField.onChange(next.includes('italic') ? 'italic' : 'normal');
+					}}
+					spacing={0}
+					value={values}
+					variant='outline'
 				>
-					<BoldIcon />
-				</Button>
-
-				<Button
-					onClick={() => styleField.onChange(styleField.value === 'italic' ? 'normal' : 'italic')}
-					size='icon'
-					title='Italic'
-					type='button'
-					variant={styleError ? 'destructive' : styleField.value === 'italic' ? 'default' : 'outline'}
-				>
-					<ItalicIcon />
-				</Button>
+					<ToggleGroupItem
+						aria-label='Bold'
+						className={cn(weightError ? TOGGLE_ITEM_ERROR_CLASS : TOGGLE_ITEM_CLASS)}
+						title='Bold'
+						value='bold'
+					>
+						<BoldIcon />
+					</ToggleGroupItem>
+					<ToggleGroupItem
+						aria-label='Italic'
+						className={cn(styleError ? TOGGLE_ITEM_ERROR_CLASS : TOGGLE_ITEM_CLASS)}
+						title='Italic'
+						value='italic'
+					>
+						<ItalicIcon />
+					</ToggleGroupItem>
+				</ToggleGroup>
 			</TooltipTrigger>
 			<TooltipContent>
 				<p>Atur gaya teks</p>
@@ -119,42 +139,31 @@ const FormTextAlignToggle = <T extends FieldValues>({ control, name }: StyleFiel
 		fieldState: { error: textAlignError }
 	} = useController({ control, name: `${name}.textAlign` as Path<T> });
 
+	const activeValue = typeof field.value === 'string' && field.value ? field.value : 'left';
+	const itemClass = textAlignError ? TOGGLE_ITEM_ERROR_CLASS : TOGGLE_ITEM_CLASS;
+
 	return (
 		<Tooltip>
-			<TooltipTrigger render={<ButtonGroup />}>
-				<Button
-					onClick={() => field.onChange('left')}
-					size='icon'
-					title='Kiri'
-					type='button'
-					variant={
-						textAlignError
-							? 'destructive'
-							: field.value === 'left' || !field.value
-								? 'default'
-								: 'outline'
-					}
+			<TooltipTrigger render={<div className='inline-flex' />}>
+				<ToggleGroup
+					onValueChange={(nextValues) => {
+						const next = nextValues[0];
+						if (next !== undefined) field.onChange(String(next));
+					}}
+					spacing={0}
+					value={[activeValue]}
+					variant='outline'
 				>
-					<AlignLeftIcon className='size-4' />
-				</Button>
-				<Button
-					onClick={() => field.onChange('center')}
-					size='icon'
-					title='Tengah'
-					type='button'
-					variant={textAlignError ? 'destructive' : field.value === 'center' ? 'default' : 'outline'}
-				>
-					<AlignCenterIcon className='size-4' />
-				</Button>
-				<Button
-					onClick={() => field.onChange('right')}
-					size='icon'
-					title='Kanan'
-					type='button'
-					variant={textAlignError ? 'destructive' : field.value === 'right' ? 'default' : 'outline'}
-				>
-					<AlignRightIcon className='size-4' />
-				</Button>
+					<ToggleGroupItem aria-label='Kiri' className={itemClass} title='Kiri' value='left'>
+						<AlignLeftIcon />
+					</ToggleGroupItem>
+					<ToggleGroupItem aria-label='Tengah' className={itemClass} title='Tengah' value='center'>
+						<AlignCenterIcon />
+					</ToggleGroupItem>
+					<ToggleGroupItem aria-label='Kanan' className={itemClass} title='Kanan' value='right'>
+						<AlignRightIcon />
+					</ToggleGroupItem>
+				</ToggleGroup>
 			</TooltipTrigger>
 			<TooltipContent>
 				<p>Atur perataan teks</p>
@@ -170,46 +179,41 @@ const FormTextTransformToggle = <T extends FieldValues>({ control, name }: Style
 		fieldState: { error: textTransformError }
 	} = useController({ control, name: `${name}.textTransform` as Path<T> });
 
+	const activeValue = typeof field.value === 'string' && field.value ? field.value : 'none';
+	const itemClass = textTransformError ? TOGGLE_ITEM_ERROR_CLASS : TOGGLE_ITEM_CLASS;
+
 	return (
 		<Tooltip>
-			<TooltipTrigger render={<ButtonGroup />}>
-				<Button
-					onClick={() => field.onChange('none')}
-					size='icon'
-					title='Normal'
-					type='button'
-					variant={
-						textTransformError
-							? 'destructive'
-							: field.value === 'none' || !field.value
-								? 'default'
-								: 'outline'
-					}
+			<TooltipTrigger render={<div className='inline-flex' />}>
+				<ToggleGroup
+					onValueChange={(nextValues) => {
+						const next = nextValues[0];
+						if (next !== undefined) field.onChange(String(next));
+					}}
+					spacing={0}
+					value={[activeValue]}
+					variant='outline'
 				>
-					Aa
-				</Button>
-				<Button
-					onClick={() => field.onChange('uppercase')}
-					size='icon'
-					title='Huruf Besar'
-					type='button'
-					variant={
-						textTransformError ? 'destructive' : field.value === 'uppercase' ? 'default' : 'outline'
-					}
-				>
-					AA
-				</Button>
-				<Button
-					onClick={() => field.onChange('lowercase')}
-					size='icon'
-					title='Huruf Kecil'
-					type='button'
-					variant={
-						textTransformError ? 'destructive' : field.value === 'lowercase' ? 'default' : 'outline'
-					}
-				>
-					aa
-				</Button>
+					<ToggleGroupItem aria-label='Normal' className={itemClass} title='Normal' value='none'>
+						Aa
+					</ToggleGroupItem>
+					<ToggleGroupItem
+						aria-label='Huruf Besar'
+						className={itemClass}
+						title='Huruf Besar'
+						value='uppercase'
+					>
+						AA
+					</ToggleGroupItem>
+					<ToggleGroupItem
+						aria-label='Huruf Kecil'
+						className={itemClass}
+						title='Huruf Kecil'
+						value='lowercase'
+					>
+						aa
+					</ToggleGroupItem>
+				</ToggleGroup>
 			</TooltipTrigger>
 			<TooltipContent>
 				<p>Atur gaya teks</p>

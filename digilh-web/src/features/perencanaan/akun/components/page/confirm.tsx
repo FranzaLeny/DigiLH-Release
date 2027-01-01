@@ -27,6 +27,7 @@ export const AkunConfirmPage = ({ isModal }: { isModal?: boolean }) => {
 	return (
 		<DialogSection
 			className='sm:max-w-xl'
+			isAlert
 			isIntercept={isModal ?? false}
 			title={TITLES[action as keyof typeof TITLES] || action}
 		>

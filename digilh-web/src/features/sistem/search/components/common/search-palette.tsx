@@ -1,8 +1,15 @@
 'use client';
-import { ClockIcon, HistoryIcon, SearchIcon, Trash2Icon, XIcon } from 'lucide-react';
+
+import { ClockIcon, HistoryIcon, Trash2Icon, XIcon } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
+import {
+	Command,
+	CommandGroup,
+	CommandInput,
+	CommandList
+} from '@/shared/components/ui/shadcn/command';
 import { MAX_RECENT_SEARCHES, RECENT_SEARCHES_STORAGE_KEY } from '../../constants';
 import type { RecentSearchItem, SearchMenuItem } from '../../types';
 import { filterAndGroupMenuItems } from '../../utils/search-matcher';
@@ -15,10 +22,8 @@ type SearchPaletteProps = { items: SearchMenuItem[]; onClose?: (route?: string) 
 export const SearchPalette = ({ items, onClose }: SearchPaletteProps) => {
 	const router = useRouter();
 	const inputRef = useRef<HTMLInputElement>(null);
-	const listRef = useRef<HTMLDivElement>(null);
 
 	const [query, setQuery] = useState('');
-	const [activeIndex, setActiveIndex] = useState(0);
 	const [recentSearches, setRecentSearches] = useState<RecentSearchItem[]>([]);
 
 	// Load recent searches from localStorage
@@ -76,21 +81,6 @@ export const SearchPalette = ({ items, onClose }: SearchPaletteProps) => {
 		[recentSearches, items]
 	);
 
-	// Flat list of visible items for keyboard navigation
-	const flatItems = useMemo(() => {
-		const list: SearchMenuItem[] = [];
-		for (const group of groups) {
-			list.push(...group.items);
-		}
-		return list;
-	}, [groups]);
-
-	// Reset activeIndex when query or results change
-	// biome-ignore lint/correctness/useExhaustiveDependencies: <query>
-	useEffect(() => {
-		setActiveIndex(0);
-	}, [query]);
-
 	// Handle selection
 	const handleSelect = useCallback(
 		(item: SearchMenuItem) => {
@@ -104,70 +94,40 @@ export const SearchPalette = ({ items, onClose }: SearchPaletteProps) => {
 		[onClose, router, saveRecentSearch]
 	);
 
-	// Keyboard navigation
-	const handleKeyDown = useCallback(
+	const handleInputKeyDown = useCallback(
 		(e: React.KeyboardEvent<HTMLInputElement>) => {
-			if (e.key === 'ArrowDown') {
+			if (e.key === 'Escape' && query) {
 				e.preventDefault();
-				if (flatItems.length === 0) return;
-				setActiveIndex((prev) => (prev + 1) % flatItems.length);
-			} else if (e.key === 'ArrowUp') {
-				e.preventDefault();
-				if (flatItems.length === 0) return;
-				setActiveIndex((prev) => (prev - 1 + flatItems.length) % flatItems.length);
-			} else if (e.key === 'Enter') {
-				e.preventDefault();
-				if (flatItems.length > 0 && flatItems[activeIndex]) {
-					handleSelect(flatItems[activeIndex]);
-				}
-			} else if (e.key === 'Escape') {
-				e.preventDefault();
-				if (query) {
-					setQuery('');
-				} else if (onClose) {
-					onClose();
-				}
+				e.stopPropagation();
+				setQuery('');
 			}
 		},
-		[activeIndex, flatItems, handleSelect, onClose, query]
+		[query]
 	);
-
-	// Auto-scroll selected item into view
-	// biome-ignore lint/correctness/useExhaustiveDependencies: <scroll on activeIndex change>
-	useEffect(() => {
-		if (!listRef.current) return;
-		const activeEl = listRef.current.querySelector<HTMLElement>(
-			'[role="option"][tabindex="-1"].bg-primary\\/10'
-		);
-		if (activeEl) {
-			activeEl.scrollIntoView({ block: 'nearest' });
-		}
-	}, [activeIndex]);
 
 	// Focus input on mount
 	useEffect(() => {
 		inputRef.current?.focus();
 	}, []);
 
-	let cumulativeIndex = -1;
+	const hasResults = groups.some((group) => group.items.length > 0);
 
 	return (
-		<div className='bg-background flex flex-col overflow-hidden'>
+		<Command className='bg-background rounded-none! p-0' shouldFilter={false}>
 			{/* Search Input Bar */}
-			<div className='flex items-center gap-3 border-b px-4 py-3'>
-				<SearchIcon className='text-muted-foreground size-5 shrink-0' />
-				<input
-					className='text-foreground placeholder:text-muted-foreground/70 w-full bg-transparent text-sm font-medium focus:outline-none'
-					onChange={(e) => setQuery(e.target.value)}
-					onKeyDown={handleKeyDown}
+			<div className='relative border-b px-3 py-2'>
+				<CommandInput
+					className={query ? 'pr-8' : undefined}
+					onKeyDown={handleInputKeyDown}
+					onValueChange={setQuery}
 					placeholder='Cari menu, fitur, atau halaman (misal: presensi, rka, pegawai)...'
 					ref={inputRef}
-					type='text'
 					value={query}
 				/>
 				{query && (
 					<button
-						className='text-muted-foreground hover:bg-muted hover:text-foreground flex size-6 shrink-0 items-center justify-center rounded-full transition-colors'
+						aria-label='Hapus kata kunci'
+						className='text-muted-foreground hover:bg-muted hover:text-foreground absolute top-[calc(50%+2px)] right-5 flex size-6 shrink-0 -translate-y-1/2 items-center justify-center rounded-full transition-colors'
 						onClick={() => {
 							setQuery('');
 							inputRef.current?.focus();
@@ -218,44 +178,22 @@ export const SearchPalette = ({ items, onClose }: SearchPaletteProps) => {
 			)}
 
 			{/* Suggestions / Results List */}
-			<div
-				className='max-h-[50vh] min-h-[160px] overflow-y-auto px-2 py-3'
-				ref={listRef}
-				role='listbox'
-			>
-				{flatItems.length === 0 ? (
+			<CommandList className='max-h-[50vh] min-h-[160px] px-2 py-2'>
+				{!hasResults ? (
 					<SearchEmpty query={query} />
 				) : (
 					groups.map((group) => (
-						<div className='mb-3 last:mb-0' key={group.sectionLabel}>
-							<div className='text-muted-foreground px-3 py-1 text-[11px] font-semibold tracking-wider uppercase'>
-								{group.sectionLabel}
-							</div>
-							<div className='flex flex-col gap-0.5'>
-								{group.items.map((item) => {
-									cumulativeIndex += 1;
-									const currentIndex = cumulativeIndex;
-									const isActive = currentIndex === activeIndex;
-
-									return (
-										<SearchItem
-											isActive={isActive}
-											item={item}
-											key={item.id}
-											onMouseEnter={() => setActiveIndex(currentIndex)}
-											onSelect={handleSelect}
-											query={query}
-										/>
-									);
-								})}
-							</div>
-						</div>
+						<CommandGroup heading={group.sectionLabel} key={group.sectionLabel}>
+							{group.items.map((item) => (
+								<SearchItem item={item} key={item.id} onSelect={handleSelect} query={query} />
+							))}
+						</CommandGroup>
 					))
 				)}
-			</div>
+			</CommandList>
 
 			{/* Footer Shortcut Instructions */}
 			<SearchFooter />
-		</div>
+		</Command>
 	);
 };

@@ -7,7 +7,7 @@ import { FormTitikPantauField } from '@/features/layanan/lab-titik-pantau/compon
 import type { LabTitikPantauListItem } from '@/features/layanan/lab-titik-pantau/types';
 import { FormTextField } from '@/shared/components/field/text';
 import { FormTextareaField } from '@/shared/components/field/textarea';
-import { Button } from '@/shared/components/ui/shadcn/button';
+import { Button } from '@/shared/components/ui/button';
 import { STATUS } from '@/shared/constants/status';
 import type { InputCreateSchema } from '../../schema';
 

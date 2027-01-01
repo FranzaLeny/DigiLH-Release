@@ -9,7 +9,7 @@ import { type Control, type FieldValues, type Path, useController } from 'react-
 import { Calendar } from '@/shared/components/ui/shadcn/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/components/ui/shadcn/popover';
 import { formatDate, formatPlainDate, parseDate } from '@/shared/utils/date';
-import { Button } from '../ui/shadcn/button';
+import { Button } from '../ui/button';
 import {
 	InputGroup,
 	InputGroupAddon,

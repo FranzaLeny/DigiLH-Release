@@ -33,7 +33,12 @@ export const PresensiHariLiburConfirmPage = ({
 	}
 
 	return (
-		<DialogSection className='sm:max-w-lg' isIntercept={isModal ?? false} title='Hapus Hari Libur'>
+		<DialogSection
+			className='sm:max-w-lg'
+			isAlert
+			isIntercept={isModal ?? false}
+			title='Hapus Hari Libur'
+		>
 			{(dialogClose) => <HariLiburConfirmForm data={hariLiburData} onClose={onClose ?? dialogClose} />}
 		</DialogSection>
 	);

@@ -36,6 +36,8 @@ export const useGetSkpdPrerequisites = (
 	return useQuery({
 		queryKey: QUERY_KEYS.prerequisites(id, params),
 		queryFn: ({ signal }) => getSkpdPrerequisites(id as string, params, signal),
-		enabled: Boolean(id) && enabled
+		enabled: Boolean(id) && enabled,
+		staleTime: 0,
+		refetchOnMount: 'always'
 	});
 };

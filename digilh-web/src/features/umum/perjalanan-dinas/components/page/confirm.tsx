@@ -38,7 +38,12 @@ export const PerjalananDinasConfirmPage = ({ isModal }: { isModal?: boolean }) =
 		'Konfirmasi Perjalanan Dinas';
 
 	return (
-		<DialogSection className='sm:max-w-lg' isIntercept={isModal ?? false} title={title}>
+		<DialogSection
+			className='sm:max-w-lg'
+			isAlert={action === 'delete'}
+			isIntercept={isModal ?? false}
+			title={title}
+		>
 			{(onClose) => <ConfirmForm action={action} data={data} onClose={onClose} />}
 		</DialogSection>
 	);

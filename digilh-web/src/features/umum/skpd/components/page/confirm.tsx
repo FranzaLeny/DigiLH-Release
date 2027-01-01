@@ -32,7 +32,12 @@ export const SkpdConfirmPage = ({ isModal }: { isModal?: boolean }) => {
 		'Konfirmasi SKPD';
 
 	return (
-		<DialogSection className='sm:max-w-lg' isIntercept={isModal ?? false} title={title}>
+		<DialogSection
+			className='sm:max-w-lg'
+			isAlert={skpdAction === 'delete'}
+			isIntercept={isModal ?? false}
+			title={title}
+		>
 			{(onClose) => <ConfirmForm action={skpdAction} data={data} onClose={onClose} />}
 		</DialogSection>
 	);

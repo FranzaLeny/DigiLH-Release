@@ -4,7 +4,7 @@ import { CheckCircleIcon, CompassIcon, FileTextIcon, MapPinIcon } from 'lucide-r
 import { useRouter } from 'next/navigation';
 
 import { ReadonlyAuthorField, ReadonlyField } from '@/shared/components/field/readonly';
-import { Button } from '@/shared/components/ui/shadcn/button';
+import { Button } from '@/shared/components/ui/button';
 import type { LabTitikPantauDetail } from '../../types';
 
 type ViewFormProps = { data: LabTitikPantauDetail; onClose?: () => void };

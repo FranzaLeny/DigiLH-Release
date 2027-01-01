@@ -1,8 +1,9 @@
 import { PlusCircleIcon } from 'lucide-react';
 
 import { cn } from '@/shared/utils/css';
+import { Button } from '../button';
 import { Link } from '../link';
-import { Button } from '../shadcn/button';
+import { Empty, EmptyDescription } from '../shadcn/empty';
 import { TableRow } from '../shadcn/table';
 
 const TableSection = ({
@@ -42,8 +43,10 @@ const TableHeaderSticky = ({ className, ...props }: React.ComponentProps<'thead'
 const TableCellEmpty = ({ children, ...props }: React.ComponentProps<'td'>) => {
 	return (
 		<TableRow>
-			<TableCell align='center' className='text-normal h-full py-4 text-center' {...props}>
-				{children ?? 'Tidak ada data'}
+			<TableCell align='center' className='h-full p-0 text-center' {...props}>
+				<Empty className='gap-1 p-4'>
+					<EmptyDescription>{children ?? 'Tidak ada data'}</EmptyDescription>
+				</Empty>
 			</TableCell>
 		</TableRow>
 	);

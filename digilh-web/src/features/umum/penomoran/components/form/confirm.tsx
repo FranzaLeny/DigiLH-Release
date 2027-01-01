@@ -4,8 +4,9 @@ import { useRouter } from 'next/navigation';
 import { useTransition } from 'react';
 import { toast } from 'sonner';
 
+import { QUERY_KEYS as SKPD_QUERY_KEYS } from '@/features/umum/skpd/constants';
+import { Button } from '@/shared/components/ui/button';
 import { LoadingOverlay } from '@/shared/components/ui/loading';
-import { Button } from '@/shared/components/ui/shadcn/button';
 import { STATUS_LABEL } from '@/shared/constants/status';
 import { useReactQuery } from '@/shared/hooks/use-react-query';
 import { getResponseError } from '@/shared/lib/api-client';
@@ -93,7 +94,11 @@ export const ConfirmForm = ({ data, action, onClose }: ConfirmFormProps) => {
 
 	const config = actionConfigs[action];
 
-	const refetcData = () => invalidateQueries(queryKey, { removeQuery: data.id });
+	const refetcData = () =>
+		Promise.all([
+			invalidateQueries(queryKey, { removeQuery: data.id }),
+			invalidateQueries(SKPD_QUERY_KEYS.prerequisitesAll)
+		]);
 
 	const handleClose = () => {
 		if (onClose) return onClose();

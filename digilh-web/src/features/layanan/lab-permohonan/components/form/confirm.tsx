@@ -5,8 +5,8 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 
 import { ReadonlyField } from '@/shared/components/field/readonly';
+import { Button } from '@/shared/components/ui/button';
 import { LoadingOverlay } from '@/shared/components/ui/loading';
-import { Button } from '@/shared/components/ui/shadcn/button';
 import { FieldGroup } from '@/shared/components/ui/shadcn/field';
 import { STATUS_LABEL } from '@/shared/constants/status';
 import { useReactQuery } from '@/shared/hooks/use-react-query';

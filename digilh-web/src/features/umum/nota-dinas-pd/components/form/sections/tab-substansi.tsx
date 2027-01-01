@@ -7,7 +7,7 @@ import { DasarTujuanModal } from '@/features/umum/perjalanan-dinas/components/fo
 import { SortableTable } from '@/features/umum/perjalanan-dinas/components/form/sortable';
 import { FormTagsField } from '@/shared/components/field/tags';
 import { FormTextareaField } from '@/shared/components/field/textarea';
-import { Button } from '@/shared/components/ui/shadcn/button';
+import { Button } from '@/shared/components/ui/button';
 import { TableCell } from '@/shared/components/ui/shadcn/table';
 import { TabsContent } from '@/shared/components/ui/tabs';
 import type { InputNotaDinasSchema, OutputNotaDinasSchema } from '../../../schema';

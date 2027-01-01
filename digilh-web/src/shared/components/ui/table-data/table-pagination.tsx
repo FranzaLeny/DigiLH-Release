@@ -11,8 +11,8 @@ import {
 } from '@/shared/components/ui/shadcn/pagination';
 import type { PaginationOpt } from '@/shared/hooks/use-pagination-query';
 import { cn } from '@/shared/utils/css';
+import { Button } from '../button';
 import { Link } from '../link';
-import { Button } from '../shadcn/button';
 import {
 	Select,
 	SelectContent,

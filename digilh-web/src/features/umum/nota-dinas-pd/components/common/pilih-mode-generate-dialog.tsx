@@ -1,6 +1,6 @@
 import { FileTextIcon, SparklesIcon } from 'lucide-react';
 
-import { Button } from '@/shared/components/ui/shadcn/button';
+import { Button } from '@/shared/components/ui/button';
 import {
 	Dialog,
 	DialogContent,

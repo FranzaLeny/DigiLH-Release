@@ -11,7 +11,7 @@ import {
 	SelectTrigger,
 	Select as SelectUi,
 	SelectValue
-} from '../ui/shadcn/select';
+} from '../ui/select';
 import { FieldWrapper } from './field-wrapper';
 
 export type Option<V extends string | number = string> = { label: string; value: V };

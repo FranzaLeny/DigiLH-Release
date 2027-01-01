@@ -3,7 +3,7 @@
 import { createContext, type ReactNode, useContext, useEffect, useState } from 'react';
 
 import { PegawaiField } from '@/features/umum/pegawai/components/common/field-pegawai';
-import { Button } from '@/shared/components/ui/shadcn/button';
+import { Button } from '@/shared/components/ui/button';
 import { Checkbox } from '@/shared/components/ui/shadcn/checkbox';
 import { Input } from '@/shared/components/ui/shadcn/input';
 import { Label } from '@/shared/components/ui/shadcn/label';

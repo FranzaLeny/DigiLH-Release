@@ -6,7 +6,7 @@ import {
 	ComboboxInput,
 	ComboboxItem,
 	ComboboxList
-} from '@/shared/components/ui/shadcn/combobox';
+} from '@/shared/components/ui/combobox';
 
 export type JenisAkunOption = {
 	readonly name: string;

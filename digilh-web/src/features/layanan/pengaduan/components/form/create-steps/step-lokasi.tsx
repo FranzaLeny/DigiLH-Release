@@ -9,8 +9,8 @@ import { toast } from 'sonner';
 import type { PengaduanCreateInput } from '@/features/layanan/pengaduan/types';
 import { FormDateField } from '@/shared/components/field/date';
 import { FormTextField, TextField } from '@/shared/components/field/text';
+import { Button } from '@/shared/components/ui/button';
 import { Link } from '@/shared/components/ui/link';
-import { Button } from '@/shared/components/ui/shadcn/button';
 import { isInsideArea, LEMBATA_GEOJSON } from '@/shared/lib/turf';
 import { LEMBATA_BOUNDS, LEMBATA_CENTER } from '../../../constants';
 

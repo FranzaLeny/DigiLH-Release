@@ -4,7 +4,7 @@ import { CalculatorIcon, PlusIcon, Trash2Icon } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { type Control, type UseFormSetValue, useFieldArray, useWatch } from 'react-hook-form';
 
-import { Button } from '@/shared/components/ui/shadcn/button';
+import { Button } from '@/shared/components/ui/button';
 import { formatCurrency } from '@/shared/utils/number';
 import type { InputCreateSchema, InputParameterItemSchema } from '../../schema';
 import { ParameterPermohonanModal } from '../form/parameter-modal';

@@ -15,10 +15,27 @@ import {
 	useGetDokumenPublikList,
 	useGetKategoriDokumenList
 } from '@/features/layanan/dokumen-publik/hooks';
+import { Button } from '@/shared/components/ui/button';
 import { Link } from '@/shared/components/ui/link';
 import { Badge } from '@/shared/components/ui/shadcn/badge';
-import { Button } from '@/shared/components/ui/shadcn/button';
+import {
+	Empty,
+	EmptyContent,
+	EmptyDescription,
+	EmptyHeader,
+	EmptyMedia,
+	EmptyTitle
+} from '@/shared/components/ui/shadcn/empty';
 import { Input } from '@/shared/components/ui/shadcn/input';
+import {
+	Item,
+	ItemActions,
+	ItemContent,
+	ItemDescription,
+	ItemGroup,
+	ItemMedia,
+	ItemTitle
+} from '@/shared/components/ui/shadcn/item';
 import { Spinner } from '@/shared/components/ui/shadcn/spinner';
 import { STATUS } from '@/shared/constants/status';
 
@@ -101,7 +118,12 @@ export const GuestDocumentsPage = () => {
 							Kembali ke Beranda
 						</Button>
 						<span className='text-border text-xs'>/</span>
-						<Badge variant='success'>Keterbukaan Informasi</Badge>
+						<Badge
+							className='rounded-4xl border border-emerald-800/20 bg-emerald-50 px-3 py-1 text-xs font-medium tracking-normal text-emerald-900 normal-case dark:border-emerald-500/30 dark:bg-emerald-950/60 dark:text-emerald-300'
+							variant='default'
+						>
+							Keterbukaan Informasi
+						</Badge>
 					</div>
 
 					<h1 className='text-foreground text-3xl font-bold tracking-tight sm:text-4xl'>
@@ -182,43 +204,51 @@ export const GuestDocumentsPage = () => {
 						<p className='text-muted-foreground text-sm'>Memuat daftar berkas dokumen...</p>
 					</div>
 				) : !dokumenData?.items || dokumenData.items.length === 0 ? (
-					<div className='border-border flex min-h-75 flex-col items-center justify-center rounded-2xl border border-dashed p-8 text-center'>
-						<div className='bg-muted text-muted-foreground mb-3 flex size-12 items-center justify-center rounded-full'>
-							<FileTextIcon className='size-6' />
-						</div>
-						<h3 className='text-foreground text-base font-bold'>Tidak Ada Dokumen Ditemukan</h3>
-						<p className='text-muted-foreground mt-1 max-w-sm text-xs'>
-							{search
-								? 'Tidak ada dokumen yang cocok dengan kata kunci pencarian Anda. Coba kata kunci lain atau bersihkan filter.'
-								: 'Belum ada dokumen yang dipublikasikan pada kategori yang dipilih.'}
-						</p>
+					<Empty className='border-border min-h-75 rounded-2xl border p-8'>
+						<EmptyHeader>
+							<EmptyMedia className='text-muted-foreground size-12 rounded-full' variant='icon'>
+								<FileTextIcon />
+							</EmptyMedia>
+							<EmptyTitle className='text-base font-bold'>Tidak Ada Dokumen Ditemukan</EmptyTitle>
+							<EmptyDescription className='text-xs'>
+								{search
+									? 'Tidak ada dokumen yang cocok dengan kata kunci pencarian Anda. Coba kata kunci lain atau bersihkan filter.'
+									: 'Belum ada dokumen yang dipublikasikan pada kategori yang dipilih.'}
+							</EmptyDescription>
+						</EmptyHeader>
 						{(search || selectedCategoryId !== 'all') && (
-							<Button
-								className='mt-4 text-xs'
-								onClick={() => {
-									setSearch('');
-									setSelectedCategoryId('all');
-									setPage(1);
-								}}
-								size='sm'
+							<EmptyContent>
+								<Button
+									className='text-xs'
+									onClick={() => {
+										setSearch('');
+										setSelectedCategoryId('all');
+										setPage(1);
+									}}
+									size='sm'
+									variant='outline'
+								>
+									Reset Filter
+								</Button>
+							</EmptyContent>
+						)}
+					</Empty>
+				) : (
+					<ItemGroup className='gap-3'>
+						{dokumenData.items.map((doc) => (
+							<Item
+								className='border-border/80 bg-card flex-col items-stretch justify-between gap-4 rounded-xl p-4 transition-all duration-200 hover:border-emerald-800/50 hover:shadow-xs sm:flex-row sm:flex-nowrap sm:items-center sm:p-5'
+								key={doc.id}
 								variant='outline'
 							>
-								Reset Filter
-							</Button>
-						)}
-					</div>
-				) : (
-					<div className='space-y-3'>
-						{dokumenData.items.map((doc) => (
-							<div
-								className='border-border/80 bg-card flex flex-col justify-between gap-4 rounded-xl border p-4 transition-all duration-200 hover:border-emerald-800/50 hover:shadow-xs sm:flex-row sm:items-center sm:p-5'
-								key={doc.id}
-							>
-								<div className='flex items-start gap-3.5'>
-									<div className='flex size-10 shrink-0 items-center justify-center rounded-lg border border-emerald-800/20 bg-emerald-50 text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-950/50 dark:text-emerald-300'>
+								<div className='flex min-w-0 flex-1 items-start gap-3.5'>
+									<ItemMedia
+										className='size-10 rounded-lg border border-emerald-800/20 bg-emerald-50 text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-950/50 dark:text-emerald-300'
+										variant='icon'
+									>
 										<FileTextIcon className='size-5' />
-									</div>
-									<div className='space-y-1'>
+									</ItemMedia>
+									<ItemContent className='min-w-0'>
 										<div className='flex flex-wrap items-center gap-2'>
 											<span className='rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-900 dark:bg-emerald-950 dark:text-emerald-300'>
 												{doc.kategori?.nama || 'Dokumen'}
@@ -237,18 +267,16 @@ export const GuestDocumentsPage = () => {
 												</>
 											)}
 										</div>
-										<h2 className='text-foreground text-sm leading-snug font-bold sm:text-base'>
+										<ItemTitle className='text-foreground line-clamp-none w-full text-sm leading-snug font-bold sm:text-base'>
 											{doc.judul}
-										</h2>
+										</ItemTitle>
 										{doc.deskripsi && (
-											<p className='text-muted-foreground line-clamp-2 text-xs leading-relaxed'>
-												{doc.deskripsi}
-											</p>
+											<ItemDescription className='text-xs leading-relaxed'>{doc.deskripsi}</ItemDescription>
 										)}
-									</div>
+									</ItemContent>
 								</div>
 
-								<div className='border-border/60 flex flex-col-reverse items-center justify-between gap-1 border-t pt-3 sm:border-t-0 sm:pt-0'>
+								<ItemActions className='border-border/60 flex-col-reverse justify-between gap-1 border-t pt-3 sm:shrink-0 sm:border-t-0 sm:pt-0'>
 									{doc.fileUkuran ? (
 										<span className='text-muted-foreground font-mono text-xs'>{doc.fileUkuran}</span>
 									) : null}
@@ -269,10 +297,10 @@ export const GuestDocumentsPage = () => {
 										<DownloadIcon className='mr-1.5 size-3.5' />
 										Unduh File
 									</Button>
-								</div>
-							</div>
+								</ItemActions>
+							</Item>
 						))}
-					</div>
+					</ItemGroup>
 				)}
 
 				{/* Pagination Controls */}

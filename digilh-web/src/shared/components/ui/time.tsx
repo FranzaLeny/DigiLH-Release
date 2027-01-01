@@ -19,7 +19,7 @@ import { Clock, XIcon } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { cn } from '@/shared/utils/css';
-import { Button } from './shadcn/button';
+import { Button } from './button';
 import {
 	InputGroup,
 	InputGroupAddon,

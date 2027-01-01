@@ -4,6 +4,7 @@ import {
 	AlertTriangleIcon,
 	ArrowLeftIcon,
 	CheckCircle2Icon,
+	CopyIcon,
 	FileDownIcon,
 	InfoIcon,
 	PencilIcon,
@@ -19,8 +20,8 @@ import { toast } from 'sonner';
 import { useGetKopSuratDetail } from '@/features/umum/kop-surat/hooks';
 import { NumberField } from '@/shared/components/field/number';
 import { SelectField } from '@/shared/components/field/select';
+import { Button } from '@/shared/components/ui/button';
 import { Link } from '@/shared/components/ui/link';
-import { Button } from '@/shared/components/ui/shadcn/button';
 import { Checkbox } from '@/shared/components/ui/shadcn/checkbox';
 import { Label } from '@/shared/components/ui/shadcn/label';
 import {
@@ -29,7 +30,7 @@ import {
 	SheetDescription,
 	SheetHeader,
 	SheetTitle
-} from '@/shared/components/ui/shadcn/sheet';
+} from '@/shared/components/ui/sheet';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/components/ui/tabs';
 import { useIsMobile } from '@/shared/hooks/use-mobile';
 import { type AutoFitResult, measureAndCalculateAutoFit } from '@/shared/utils/auto-fit-print';
@@ -216,6 +217,17 @@ export const PreviewContainer = ({ data, actions }: PreviewContainerProps) => {
 						>
 							<PencilIcon className='size-4' />
 							<span className='not-md:hidden'>Ubah Draft</span>
+						</Button>
+					) : null}
+					{actions.has('copy') ? (
+						<Button
+							nativeButton={false}
+							render={<Link href={`${PATHNAME}/${data.id}/copy` as never} />}
+							size={isMobile ? 'icon' : 'default'}
+							variant='outline'
+						>
+							<CopyIcon className='size-4' />
+							<span className='not-md:hidden'>Salin</span>
 						</Button>
 					) : null}
 					<Button onClick={() => setIsSheetOpen(true)} size={isMobile ? 'icon' : 'default'}>

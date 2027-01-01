@@ -39,6 +39,7 @@ export const LabMetodeConfirmPage = ({ isModal }: { isModal?: boolean }) => {
 	return (
 		<DialogSection
 			className='sm:max-w-xl'
+			isAlert={action === 'delete'}
 			isIntercept={isModal ?? false}
 			title={METODE_TITLES[action] || action}
 		>

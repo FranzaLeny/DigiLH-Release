@@ -3,7 +3,7 @@
 import { ChevronDownIcon, ChevronRightIcon } from 'lucide-react';
 import { useState } from 'react';
 
-import { Button } from '@/shared/components/ui/shadcn/button';
+import { Button } from '@/shared/components/ui/button';
 import { formatDate, formatRange } from '@/shared/utils/date';
 import { formatNip } from '@/shared/utils/nip';
 import type { PerjalananDinasRekapItem } from '../../types';

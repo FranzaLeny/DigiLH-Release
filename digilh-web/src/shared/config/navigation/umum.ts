@@ -184,14 +184,17 @@ export const UMUM_MENU: NavItem[] = [
 		icon: MailIcon,
 		title: 'Persuratan',
 		description:
-			'Pencatatan surat keluar, surat masuk, surat pengantar, buku register surat tugas/SPD, serta pengelolaan penomoran surat.',
+			'Pencatatan surat keluar, surat masuk, surat pengantar, cetak buku agenda surat, serta master kop surat, klasifikasi surat, penomoran surat, dan jenis naskah.',
 		keywords: [
 			'agenda surat',
 			'penomoran surat',
 			'registrasi surat',
 			'persuratan',
 			'tata naskah',
-			'penomoran'
+			'penomoran',
+			'kop surat',
+			'klasifikasi surat',
+			'jenis naskah'
 		],
 		subItems: [
 			{
@@ -257,41 +260,6 @@ export const UMUM_MENU: NavItem[] = [
 					'cetak agenda',
 					'export agenda'
 				]
-			}
-		]
-	},
-	{
-		icon: FolderIcon,
-		title: 'Data Umum',
-		description:
-			'Master data kepegawaian, kop surat, klasifikasi surat, penomoran surat, jenis naskah, pangkat golongan, dan SKPD.',
-		keywords: [
-			'data umum',
-			'master data',
-			'kepegawaian',
-			'tata usaha',
-			'jenis naskah',
-			'penomoran surat'
-		],
-		subItems: [
-			{
-				title: 'Pegawai',
-				url: '/umum/pegawai',
-				access: ['pegawai', ['list']],
-				description:
-					'Master biodata aparatur sipil negara (ASN/PPPK/Non-ASN), NIP, jabatan, dan struktur kepegawaian.',
-				keywords: [
-					'pegawai',
-					'asn',
-					'pns',
-					'pppk',
-					'sdm',
-					'biodata',
-					'nip',
-					'daftar pegawai',
-					'staff',
-					'tenaga kerja'
-				]
 			},
 			{
 				title: 'Kop Surat',
@@ -316,15 +284,6 @@ export const UMUM_MENU: NavItem[] = [
 				]
 			},
 			{
-				title: 'Pangkat Golongan',
-				url: '/umum/pangkat-golongan',
-				access: ['pangkat_golongan', ['list']],
-				description:
-					'Master referensi jenjang pangkat, golongan, dan ruang kepegawaian aparatur sipil negara.',
-				keywords: ['pangkat', 'golongan', 'ruang', 'eselon', 'jenjang karir', 'pangkat asn', 'grade']
-			},
-
-			{
 				title: 'Penomoran Surat',
 				url: '/umum/penomoran',
 				access: ['penomoran', ['list']],
@@ -347,6 +306,49 @@ export const UMUM_MENU: NavItem[] = [
 				description:
 					'Master jenis naskah dinas beserta kode dan pengaturan penomoran terpusat untuk penomoran surat.',
 				keywords: ['jenis naskah', 'naskah dinas', 'master naskah', 'penomoran surat', 'penomoran']
+			}
+		]
+	},
+	{
+		icon: FolderIcon,
+		title: 'Data Umum',
+		description: 'Master data kepegawaian, pangkat golongan, dan SKPD.',
+		keywords: [
+			'data umum',
+			'master data',
+			'kepegawaian',
+			'tata usaha',
+			'pegawai',
+			'pangkat golongan',
+			'skpd'
+		],
+		subItems: [
+			{
+				title: 'Pegawai',
+				url: '/umum/pegawai',
+				access: ['pegawai', ['list']],
+				description:
+					'Master biodata aparatur sipil negara (ASN/PPPK/Non-ASN), NIP, jabatan, dan struktur kepegawaian.',
+				keywords: [
+					'pegawai',
+					'asn',
+					'pns',
+					'pppk',
+					'sdm',
+					'biodata',
+					'nip',
+					'daftar pegawai',
+					'staff',
+					'tenaga kerja'
+				]
+			},
+			{
+				title: 'Pangkat Golongan',
+				url: '/umum/pangkat-golongan',
+				access: ['pangkat_golongan', ['list']],
+				description:
+					'Master referensi jenjang pangkat, golongan, dan ruang kepegawaian aparatur sipil negara.',
+				keywords: ['pangkat', 'golongan', 'ruang', 'eselon', 'jenjang karir', 'pangkat asn', 'grade']
 			},
 			{
 				title: 'SKPD',

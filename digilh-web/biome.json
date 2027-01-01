@@ -42,7 +42,8 @@
 			"**/*.json",
 			"**/*.css",
 			"**/*.html",
-			"!.agents"
+			"!.agents",
+			"!src/shared/components/ui/shadcn"
 		]
 	},
 	"formatter": {
@@ -90,6 +91,17 @@
 			"performance": { "noImgElement": "off" },
 			"preset": "recommended",
 			"style": {
+				"noRestrictedImports": {
+					"level": "error",
+					"options": {
+						"paths": {
+							"../shadcn/button": "Gunakan ../button sebagai pengganti ../shadcn/button.",
+							"../ui/shadcn/button": "Gunakan ../ui/button sebagai pengganti ../ui/shadcn/button.",
+							"./shadcn/button": "Gunakan ./button sebagai pengganti ./shadcn/button.",
+							"@/shared/components/ui/shadcn/button": "Gunakan @/shared/components/ui/button sebagai pengganti ui/shadcn/button."
+						}
+					}
+				},
 				"useConsistentTypeDefinitions": {
 					"fix": "safe",
 					"level": "error",
@@ -118,15 +130,8 @@
 			"linter": { "rules": { "correctness": { "noUnusedVariables": "off" } } }
 		},
 		{
-			"assist": { "actions": { "source": { "organizeImports": "off" } } },
-			"includes": ["src/shared/components/ui/shadcn/**/*.tsx"],
-			"linter": {
-				"rules": {
-					"a11y": { "noLabelWithoutControl": "off", "noRedundantRoles": "off" },
-					"correctness": { "noComponentHookFactories": "off" },
-					"suspicious": { "noDocumentCookie": "off", "noDoubleEquals": "off" }
-				}
-			}
+			"includes": ["src/shared/components/ui/button.tsx"],
+			"linter": { "rules": { "style": { "noRestrictedImports": "off" } } }
 		},
 		{ "assist": { "actions": { "source": { "useSortedKeys": "on" } } }, "includes": ["biome.json"] }
 	],

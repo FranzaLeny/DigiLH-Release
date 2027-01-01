@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 
 import { useSessionContext } from '@/features/sistem/auth/providers/session-provider';
+import { SkpdSearchParam } from '@/features/umum/skpd/components/common/field-skpd';
 import { Loading } from '@/shared/components/ui/loading';
 import { StatusBadge } from '@/shared/components/ui/status';
 import {
@@ -94,6 +95,7 @@ export const PenomoranListPage = () => {
 				status={{ items: STATUS_PENOMORAN, name: 'status', clearParams: ['page'] }}
 				tahun={{ clearParams: ['page'], defaultValue: tahun, multiple: false }}
 			>
+				<SkpdSearchParam clearParams={['page']} multiple={false} params={{ usedBy: 'penomoran' }} />
 				<JenisNaskahSearchParam label='Jenis' />
 			</TableActionSection>
 			<TableSection>

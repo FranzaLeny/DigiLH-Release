@@ -5,6 +5,7 @@ import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 
 import { FormSkpdField } from '@/features/umum/skpd/components/common/field-skpd';
+import { QUERY_KEYS as SKPD_QUERY_KEYS } from '@/features/umum/skpd/constants';
 import type { SkpdListItem } from '@/features/umum/skpd/types';
 import { FormDateField } from '@/shared/components/field/date';
 import { FormNumberField } from '@/shared/components/field/number';
@@ -12,8 +13,8 @@ import { FormSelectField } from '@/shared/components/field/select';
 import { FormTahunField } from '@/shared/components/field/tahun';
 import { FormTextField } from '@/shared/components/field/text';
 import { FormTextareaField } from '@/shared/components/field/textarea';
+import { Button } from '@/shared/components/ui/button';
 import { LoadingOverlay } from '@/shared/components/ui/loading';
-import { Button } from '@/shared/components/ui/shadcn/button';
 import { STATUS } from '@/shared/constants/status';
 import {
 	WC_BULAN,
@@ -97,7 +98,10 @@ export const EditForm = ({ onClose, data }: EditFormProps) => {
 		};
 		await updatePenomoran(data.id, payload)
 			.then(async () => {
-				await invalidateQueries(queryKey, { removeQuery: data.id });
+				await Promise.all([
+					invalidateQueries(queryKey, { removeQuery: data.id }),
+					invalidateQueries(SKPD_QUERY_KEYS.prerequisitesAll)
+				]);
 				toast.success('Berhasil', { description: 'Data berhasil diubah' });
 				hadleClose();
 			})

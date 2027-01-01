@@ -5,8 +5,8 @@ import { notFound, useParams, useRouter } from 'next/navigation';
 import { useState } from 'react';
 
 import { useSessionContext } from '@/features/sistem/auth/providers/session-provider';
+import { Button } from '@/shared/components/ui/button';
 import { PageLoading } from '@/shared/components/ui/loading';
-import { Button } from '@/shared/components/ui/shadcn/button';
 import { PATHNAME } from '../../constants';
 import { usePengujianDetail } from '../../hooks';
 import { getPengujianActions } from '../../service';

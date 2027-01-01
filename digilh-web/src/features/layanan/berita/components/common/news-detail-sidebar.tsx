@@ -1,8 +1,8 @@
 import { ArrowRightIcon, EyeIcon, FlameIcon } from 'lucide-react';
 
+import { Button } from '@/shared/components/ui/button';
 import { Link } from '@/shared/components/ui/link';
 import { Badge } from '@/shared/components/ui/shadcn/badge';
-import { Button } from '@/shared/components/ui/shadcn/button';
 import type { BeritaListItem } from '../../types';
 import type { TocItem } from '../../utils';
 import { NewsDetailToc } from './news-detail-toc';

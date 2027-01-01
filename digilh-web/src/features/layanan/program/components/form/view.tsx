@@ -13,7 +13,7 @@ import {
 import { useRouter } from 'next/navigation';
 
 import { ReadonlyAuthorField, ReadonlyField } from '@/shared/components/field/readonly';
-import { Button } from '@/shared/components/ui/shadcn/button';
+import { Button } from '@/shared/components/ui/button';
 import type { Program } from '../../types';
 import { ProgramCard } from '../common/program-card';
 

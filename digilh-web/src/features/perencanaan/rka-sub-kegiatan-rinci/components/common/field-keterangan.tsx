@@ -5,8 +5,7 @@ import { useEffect, useId, useState } from 'react';
 import { type Control, type FieldValues, type Path, useController } from 'react-hook-form';
 
 import { FieldWrapper } from '@/shared/components/field/field-wrapper';
-import { Badge } from '@/shared/components/ui/shadcn/badge';
-import { Button } from '@/shared/components/ui/shadcn/button';
+import { Button } from '@/shared/components/ui/button';
 import {
 	Combobox,
 	ComboboxContent,
@@ -14,7 +13,8 @@ import {
 	ComboboxInput,
 	ComboboxItem,
 	ComboboxList
-} from '@/shared/components/ui/shadcn/combobox';
+} from '@/shared/components/ui/combobox';
+import { Badge } from '@/shared/components/ui/shadcn/badge';
 import { cn } from '@/shared/utils/css';
 import { useGetRkaSubGiatRinciKetList } from '../../hooks';
 import type { RkaSubGiatRinciKetRow } from '../../types';

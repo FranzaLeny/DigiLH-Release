@@ -1,8 +1,8 @@
 'use client';
 
 import { useSession } from '@/features/sistem/auth/service';
+import { Button } from '@/shared/components/ui/button';
 import { Link } from '@/shared/components/ui/link';
-import { Button } from '@/shared/components/ui/shadcn/button';
 import { StatusBadge } from '@/shared/components/ui/status';
 import { formatLongDate } from '@/shared/utils/date';
 import { getPengaduanActions } from '../../service';

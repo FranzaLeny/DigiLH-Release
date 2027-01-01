@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 
 import { SelectKopSurat } from '@/features/umum/kop-surat/components/common/field-kop-surat';
 import { SelectField } from '@/shared/components/field/select';
-import { Button } from '@/shared/components/ui/shadcn/button';
+import { Button } from '@/shared/components/ui/button';
 import { Input } from '@/shared/components/ui/shadcn/input';
 import { Label } from '@/shared/components/ui/shadcn/label';
 import { Separator } from '@/shared/components/ui/shadcn/separator';

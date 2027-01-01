@@ -11,8 +11,8 @@ import { FormSkpdField } from '@/features/umum/skpd/components/common/field-skpd
 import { FormNumberField } from '@/shared/components/field/number';
 import { FormTextField } from '@/shared/components/field/text';
 import { FormTimeField, FormTimePicker } from '@/shared/components/field/time';
+import { Button } from '@/shared/components/ui/button';
 import { LoadingOverlay } from '@/shared/components/ui/loading';
-import { Button } from '@/shared/components/ui/shadcn/button';
 import { Checkbox } from '@/shared/components/ui/shadcn/checkbox';
 import { STATUS } from '@/shared/constants/status';
 import { useReactQuery } from '@/shared/hooks/use-react-query';

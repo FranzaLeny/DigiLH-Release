@@ -10,7 +10,7 @@ import type {
 	SuratKlasifikasiListItem
 } from '@/features/umum/klasifikasi-surat/types';
 import { FieldWrapper } from '@/shared/components/field/field-wrapper';
-import { Button } from '@/shared/components/ui/shadcn/button';
+import { Button } from '@/shared/components/ui/button';
 import {
 	Combobox,
 	ComboboxContent,
@@ -19,7 +19,7 @@ import {
 	ComboboxItem,
 	ComboboxList,
 	ComboboxTrigger
-} from '@/shared/components/ui/shadcn/combobox';
+} from '@/shared/components/ui/combobox';
 import { Spinner } from '@/shared/components/ui/shadcn/spinner';
 import { STATUS } from '@/shared/constants/status';
 import {

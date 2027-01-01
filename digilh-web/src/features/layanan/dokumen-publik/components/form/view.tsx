@@ -13,7 +13,7 @@ import {
 import { useRouter } from 'next/navigation';
 
 import { ReadonlyField } from '@/shared/components/field/readonly';
-import { Button } from '@/shared/components/ui/shadcn/button';
+import { Button } from '@/shared/components/ui/button';
 import type { DokumenPublikDetail } from '../../types';
 
 type ViewFormProps = { onClose?: () => void; data: DokumenPublikDetail };

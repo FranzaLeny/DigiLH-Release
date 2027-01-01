@@ -6,8 +6,8 @@ import { toast } from 'sonner';
 
 import { QUERY_KEYS as PENOMORAN_QUERY_KEYS } from '@/features/umum/penomoran/constants';
 import { CheckboxField } from '@/shared/components/field/checkbox';
+import { Button } from '@/shared/components/ui/button';
 import { LoadingOverlay } from '@/shared/components/ui/loading';
-import { Button } from '@/shared/components/ui/shadcn/button';
 import { STATUS } from '@/shared/constants/status';
 import { useReactQuery } from '@/shared/hooks/use-react-query';
 import { getResponseError } from '@/shared/lib/api-client';

@@ -39,6 +39,7 @@ export const LabBakuMutuConfirmPage = ({ isModal }: { isModal?: boolean }) => {
 	return (
 		<DialogSection
 			className='sm:max-w-xl'
+			isAlert={action === 'delete'}
 			isIntercept={isModal ?? false}
 			title={BAKU_MUTU_TITLES[action] || action}
 		>

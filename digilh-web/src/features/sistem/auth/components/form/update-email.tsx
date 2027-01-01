@@ -6,9 +6,9 @@ import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 
 import { FormTextField } from '@/shared/components/field/text';
+import { Button } from '@/shared/components/ui/button';
 import { LoadingOverlay } from '@/shared/components/ui/loading';
 import { Alert, AlertDescription, AlertTitle } from '@/shared/components/ui/shadcn/alert';
-import { Button } from '@/shared/components/ui/shadcn/button';
 import {
 	Card,
 	CardContent,

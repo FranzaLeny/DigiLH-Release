@@ -29,6 +29,7 @@ export const RkaSubGiatConfirmPage = ({ isModal }: { isModal?: boolean }) => {
 	return (
 		<DialogSection
 			className='sm:max-w-xl'
+			isAlert={action === 'delete'}
 			isIntercept={isModal ?? false}
 			title={TITLES[action as keyof typeof TITLES] || action}
 		>

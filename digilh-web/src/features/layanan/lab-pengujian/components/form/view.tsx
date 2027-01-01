@@ -4,8 +4,8 @@ import { ActivityIcon, CalendarIcon, FileTextIcon, MapPinIcon, UserCheckIcon } f
 import { useRouter } from 'next/navigation';
 
 import { ReadonlyField } from '@/shared/components/field/readonly';
+import { Button } from '@/shared/components/ui/button';
 import { Badge } from '@/shared/components/ui/shadcn/badge';
-import { Button } from '@/shared/components/ui/shadcn/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/components/ui/shadcn/card';
 import { STATUS } from '@/shared/constants/status';
 import { formatDate } from '@/shared/utils/date';

@@ -24,7 +24,11 @@ export const DokumenPublikConfirmPage = ({ isModal }: { isModal?: boolean }) => 
 	if (!data || !hasAccess) return notFound();
 
 	return (
-		<DialogSection isIntercept={isModal ?? false} title='Konfirmasi Aksi Dokumen Publik'>
+		<DialogSection
+			isAlert={action === 'delete'}
+			isIntercept={isModal ?? false}
+			title='Konfirmasi Aksi Dokumen Publik'
+		>
 			{(onClose) => <ConfirmForm action={action} data={data} onClose={onClose} />}
 		</DialogSection>
 	);

@@ -2,9 +2,9 @@ import { FileQuestionIcon, HomeIcon } from 'lucide-react';
 import type { Metadata } from 'next';
 
 import { TITLES } from '@/features/sistem/site-settings/constants';
+import { Button } from '@/shared/components/ui/button';
 import { ButtonBack } from '@/shared/components/ui/button-back';
 import { Link } from '@/shared/components/ui/link';
-import { Button } from '@/shared/components/ui/shadcn/button';
 import {
 	Card,
 	CardContent,

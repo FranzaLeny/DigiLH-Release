@@ -4,8 +4,8 @@ import { XIcon } from 'lucide-react';
 import { useId, useState } from 'react';
 import { type Control, type FieldValues, type Path, useController } from 'react-hook-form';
 
+import { Button } from '@/shared/components/ui/button';
 import { Badge } from '@/shared/components/ui/shadcn/badge';
-import { Button } from '@/shared/components/ui/shadcn/button';
 import { cn } from '@/shared/utils/css';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '../ui/shadcn/input-group';
 import { FieldWrapper } from './field-wrapper';

@@ -21,7 +21,7 @@ import { FormPegawaiField } from '@/features/umum/pegawai/components/common/fiel
 import type { PegawaiListItem } from '@/features/umum/pegawai/types';
 import { FormSelectField } from '@/shared/components/field/select';
 import { FormTextField } from '@/shared/components/field/text';
-import { Button } from '@/shared/components/ui/shadcn/button';
+import { Button } from '@/shared/components/ui/button';
 import {
 	Dialog,
 	DialogContent,

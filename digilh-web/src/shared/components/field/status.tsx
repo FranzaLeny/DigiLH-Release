@@ -6,7 +6,7 @@ import { type Control, type FieldValues, type Path, useController } from 'react-
 
 import { STATUS_LABEL } from '@/shared/constants/status';
 import { debounce } from '@/shared/utils/debounce';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/shadcn/select';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 import { FieldWrapper } from './field-wrapper';
 
 type SelectValueType<Value, Multiple extends boolean | undefined> = Multiple extends true

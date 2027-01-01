@@ -10,8 +10,8 @@ import { ITEMS_JENIS_PEGAWAI } from '@/features/umum/pegawai/constants';
 import type { JenisPegawai } from '@/features/umum/pegawai/types';
 import { useReportSettingsContext } from '@/features/umum/presensi/providers/report-settings-provider';
 import { SkpdSearchParam } from '@/features/umum/skpd/components/common/field-skpd';
+import { Button } from '@/shared/components/ui/button';
 import { Loading, PageLoading } from '@/shared/components/ui/loading';
-import { Button } from '@/shared/components/ui/shadcn/button';
 import {
 	Select,
 	SelectContent,

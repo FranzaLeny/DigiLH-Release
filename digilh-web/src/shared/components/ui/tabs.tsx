@@ -111,7 +111,7 @@ const TabsList = ({
 	return (
 		<div
 			className={cn(
-				'bg-card relative flex w-fit max-w-full items-center overflow-hidden rounded-lg border p-1 shadow-sm',
+				'bg-card relative mx-auto flex w-fit max-w-full items-center overflow-hidden rounded-lg border p-1 shadow-sm',
 				className
 			)}
 			data-slot='tabs-list-wrapper'

@@ -5,8 +5,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { useGetKopSuratDetail } from '@/features/umum/kop-surat/hooks';
 import { useGetPegawaiDetail } from '@/features/umum/pegawai/hooks';
+import { Button } from '@/shared/components/ui/button';
 import { Link } from '@/shared/components/ui/link';
-import { Button } from '@/shared/components/ui/shadcn/button';
 import { type AutoFitResult, measureAndCalculateAutoFit } from '@/shared/utils/auto-fit-print';
 import { formatCSSPage, formatCSSVariable, PAPER_SIZES } from '@/shared/utils/print-css';
 import { PATHNAME } from '../../constants';

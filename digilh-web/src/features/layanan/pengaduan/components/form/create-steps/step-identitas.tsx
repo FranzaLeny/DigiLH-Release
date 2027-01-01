@@ -6,7 +6,7 @@ import { useFormContext } from 'react-hook-form';
 import type { PengaduanCreateInput } from '@/features/layanan/pengaduan/types';
 import { FormPhoneField } from '@/shared/components/field/phone';
 import { FormTextField } from '@/shared/components/field/text';
-import { Button } from '@/shared/components/ui/shadcn/button';
+import { Button } from '@/shared/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/components/ui/shadcn/tooltip';
 
 export const StepIdentitas = () => {

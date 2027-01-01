@@ -6,9 +6,10 @@ import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 
 import { FormSkpdField } from '@/features/umum/skpd/components/common/field-skpd';
+import { QUERY_KEYS as SKPD_QUERY_KEYS } from '@/features/umum/skpd/constants';
 import { FormTahunField } from '@/shared/components/field/tahun';
+import { Button } from '@/shared/components/ui/button';
 import { LoadingOverlay } from '@/shared/components/ui/loading';
-import { Button } from '@/shared/components/ui/shadcn/button';
 import {
 	Dialog,
 	DialogContent,
@@ -60,7 +61,10 @@ export const DialogSalinTahun = ({
 
 		await copyPenomoranToNextYear(payload)
 			.then(async (res) => {
-				await invalidateQueries(QUERY_KEYS.all);
+				await Promise.all([
+					invalidateQueries(QUERY_KEYS.all, { isIntercept: true, refetchType: 'all' }),
+					invalidateQueries(SKPD_QUERY_KEYS.prerequisitesAll, { isIntercept: true, refetchType: 'all' })
+				]);
 				const count = res?.items?.length ?? 0;
 				toast.success('Berhasil', {
 					description: `${count} penomoran surat berhasil disalin ke tahun ${data.tahunTujuan}`

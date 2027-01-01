@@ -42,7 +42,10 @@ export const FeaturesSection = async ({
 		>
 			<div className='layout-content mx-auto px-4 sm:px-6'>
 				<div className='mb-10 text-center md:text-left'>
-					<Badge className='mb-2' variant='success'>
+					<Badge
+						className='mb-2 rounded-4xl border border-emerald-800/20 bg-emerald-50 px-3 py-1 text-xs font-medium tracking-normal text-emerald-900 normal-case dark:border-emerald-500/30 dark:bg-emerald-950/60 dark:text-emerald-300'
+						variant='default'
+					>
 						{badge}
 					</Badge>
 					<h2

@@ -3,8 +3,8 @@
 import { RefreshCw } from 'lucide-react';
 
 import { StatusSearchParam } from '@/shared/components/field/status';
+import { Button } from '@/shared/components/ui/button';
 import { Loading } from '@/shared/components/ui/loading';
-import { Button } from '@/shared/components/ui/shadcn/button';
 import { Skeleton } from '@/shared/components/ui/shadcn/skeleton';
 import { TablePagination, TableSearch } from '@/shared/components/ui/table-data';
 import { usePaginationQuery } from '@/shared/hooks/use-pagination-query';

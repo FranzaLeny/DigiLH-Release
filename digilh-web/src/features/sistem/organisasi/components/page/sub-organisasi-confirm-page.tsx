@@ -30,6 +30,7 @@ export const SubOrganisasiConfirmPage = ({
 	return (
 		<DialogSection
 			className='sm:max-w-lg'
+			isAlert
 			isIntercept={isModal ?? false}
 			title={TITLES.subOrganisasiDelete}
 		>

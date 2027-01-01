@@ -4,7 +4,7 @@ import { BoxIcon, CheckCircleIcon, HashIcon, TypeIcon, UserIcon } from 'lucide-r
 import { useRouter } from 'next/navigation';
 
 import { ReadonlyAuthorField, ReadonlyField } from '@/shared/components/field/readonly';
-import { Button } from '@/shared/components/ui/shadcn/button';
+import { Button } from '@/shared/components/ui/button';
 import type { Skpd } from '../../types';
 
 type ViewFormProps = { onClose?: () => void; data: Skpd };

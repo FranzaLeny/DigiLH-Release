@@ -19,10 +19,10 @@ import { PenomoranSearchParam } from '@/features/umum/penomoran/components/commo
 import { SkpdSearchParam } from '@/features/umum/skpd/components/common/field-skpd';
 import { useGetSkpdDetail } from '@/features/umum/skpd/hooks';
 import { PATHNAME as SURAT_PENGANTAR_PATHNAME } from '@/features/umum/surat-pengantar/constants';
+import { Button } from '@/shared/components/ui/button';
 import { Link } from '@/shared/components/ui/link';
 import { Loading } from '@/shared/components/ui/loading';
 import { Badge } from '@/shared/components/ui/shadcn/badge';
-import { Button } from '@/shared/components/ui/shadcn/button';
 import { StatusBadge } from '@/shared/components/ui/status';
 import {
 	TableActionSection,

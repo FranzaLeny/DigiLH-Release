@@ -5,7 +5,7 @@ import { useState } from 'react';
 
 import { useGetPerjalananDinasList } from '@/features/umum/perjalanan-dinas/hooks';
 import type { PerjalananDinasListItem } from '@/features/umum/perjalanan-dinas/types';
-import { Button } from '@/shared/components/ui/shadcn/button';
+import { Button } from '@/shared/components/ui/button';
 import { Checkbox } from '@/shared/components/ui/shadcn/checkbox';
 import {
 	Dialog,

@@ -4,7 +4,7 @@ import { CropIcon, ZoomInIcon, ZoomOutIcon } from 'lucide-react';
 import { useState } from 'react';
 import Cropper, { type Area, type Point } from 'react-easy-crop';
 
-import { Button } from '@/shared/components/ui/shadcn/button';
+import { Button } from '@/shared/components/ui/button';
 import {
 	Dialog,
 	DialogContent,
@@ -13,6 +13,7 @@ import {
 	DialogHeader,
 	DialogTitle
 } from '@/shared/components/ui/shadcn/dialog';
+import { Slider } from '@/shared/components/ui/shadcn/slider';
 import { Spinner } from '@/shared/components/ui/shadcn/spinner';
 import { getCroppedImg } from '@/shared/utils/crop-image';
 
@@ -97,15 +98,14 @@ export const ImageCropDialog = ({
 					{/* Zoom Controls */}
 					<div className='flex items-center gap-3 px-1'>
 						<ZoomOutIcon className='text-muted-foreground size-4' />
-						<input
+						<Slider
 							aria-label='Tingkat perbesaran foto'
-							className='bg-muted accent-primary h-1.5 w-full cursor-pointer appearance-none rounded-lg'
+							className='flex-1'
 							max={3}
 							min={1}
-							onChange={(e) => setZoom(Number(e.target.value))}
+							onValueChange={(val) => setZoom(Array.isArray(val) ? (val[0] ?? 1) : val)}
 							step={0.05}
-							type='range'
-							value={zoom}
+							value={[zoom]}
 						/>
 						<ZoomInIcon className='text-muted-foreground size-4' />
 						<span className='text-muted-foreground w-12 text-right font-mono text-xs'>

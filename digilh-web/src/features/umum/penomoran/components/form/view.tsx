@@ -11,7 +11,7 @@ import {
 import { useRouter } from 'next/navigation';
 
 import { ReadonlyAuthorField, ReadonlyField } from '@/shared/components/field/readonly';
-import { Button } from '@/shared/components/ui/shadcn/button';
+import { Button } from '@/shared/components/ui/button';
 import { formatLongDate } from '@/shared/utils/date';
 import { KATEGORI_PENOMORAN_OPTIONS } from '../../constants';
 import type { Penomoran } from '../../types';

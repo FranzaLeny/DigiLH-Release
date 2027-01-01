@@ -1,14 +1,19 @@
 'use client';
 
-import type { DateRange, PropsBase, PropsRange, PropsRangeRequired } from '@daypicker/react';
 import { id as localeId } from 'date-fns/locale';
-import { CalendarIcon } from 'lucide-react';
+import { CalendarIcon, XIcon } from 'lucide-react';
 import { useCallback, useEffect, useId, useMemo, useState } from 'react';
+import type { DateRange, PropsBase, PropsRange, PropsRangeRequired } from 'react-day-picker';
 
 import { Calendar } from '@/shared/components/ui/shadcn/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/components/ui/shadcn/popover';
 import { formatDate } from '@/shared/utils/date';
-import { InputGroup, InputGroupAddon, InputGroupInput } from '../ui/shadcn/input-group';
+import {
+	InputGroup,
+	InputGroupAddon,
+	InputGroupButton,
+	InputGroupInput
+} from '../ui/shadcn/input-group';
 import { FieldWrapper } from './field-wrapper';
 
 export type DateRangeSelectProps = Omit<
@@ -18,6 +23,7 @@ export type DateRangeSelectProps = Omit<
 	disabledDate?: PropsBase & (PropsRangeRequired | PropsRange)['disabled'];
 	disabled?: boolean;
 	readOnly?: boolean;
+	isClearable?: boolean;
 	placeholder?: string;
 	formatPattern?: string;
 	name?: string;
@@ -26,6 +32,7 @@ export type DateRangeSelectProps = Omit<
 	mode?: 'range';
 	onInputChange?: (value: string | null) => void;
 	onSelect?: (value?: DateRange | undefined) => void;
+	onClear?: () => void;
 	dateRangeSeparator?: string;
 	defaultSelected?: DateRange;
 	id?: string;
@@ -36,12 +43,14 @@ export const DateRangeSelect = (props: DateRangeSelectProps) => {
 	const {
 		readOnly,
 		disabled,
+		isClearable = true,
 		formatPattern = 'PPP',
 		placeholder = 'Pilih range tanggal...',
 		className,
 		name,
 		mode = 'range',
 		onInputChange,
+		onClear,
 		dateRangeSeparator = 's/d',
 		defaultSelected,
 		id: propsId,
@@ -72,6 +81,8 @@ export const DateRangeSelect = (props: DateRangeSelectProps) => {
 		return '';
 	}, [rest.selected, formatPattern, selected, dateRangeSeparator]);
 
+	const canClear = isClearable && !disabled && !readOnly && Boolean(stringValue);
+
 	const handleInputChange = useCallback(
 		(e: React.ChangeEvent<HTMLInputElement>) => {
 			onInputChange?.(e.target.value || null);
@@ -97,6 +108,19 @@ export const DateRangeSelect = (props: DateRangeSelectProps) => {
 		[rest.onSelect]
 	);
 
+	const handleClear = useCallback(
+		(e: React.MouseEvent<HTMLButtonElement>) => {
+			e.preventDefault();
+			e.stopPropagation();
+			if (!canClear) return;
+			setSelected(undefined);
+			onClear?.();
+			onInputChange?.(null);
+			rest?.onSelect?.(undefined);
+		},
+		[canClear, onClear, onInputChange, rest.onSelect]
+	);
+
 	return (
 		<Popover open={disabled || readOnly ? false : undefined}>
 			<PopoverTrigger nativeButton={false} render={<InputGroup className={className} />}>
@@ -113,6 +137,20 @@ export const DateRangeSelect = (props: DateRangeSelectProps) => {
 					value={stringValue}
 				/>
 				<InputGroupAddon align='inline-end' className='cursor-pointer'>
+					{canClear && (
+						<InputGroupButton
+							aria-label='Hapus rentang tanggal'
+							className='ml-auto size-5 rounded-full'
+							onClick={handleClear}
+							onPointerDown={(e) => e.stopPropagation()}
+							size='icon-xs'
+							tabIndex={-1}
+							type='button'
+							variant='ghost'
+						>
+							<XIcon />
+						</InputGroupButton>
+					)}
 					<CalendarIcon className='text-muted-foreground mr-2 size-4' />
 				</InputGroupAddon>
 			</PopoverTrigger>

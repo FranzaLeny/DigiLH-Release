@@ -12,9 +12,9 @@ import {
 import { useRouter, useSearchParams } from 'next/navigation';
 
 import { useSessionContext } from '@/features/sistem/auth/providers/session-provider';
+import { Button } from '@/shared/components/ui/button';
 import { Loading } from '@/shared/components/ui/loading';
 import { Badge } from '@/shared/components/ui/shadcn/badge';
-import { Button } from '@/shared/components/ui/shadcn/button';
 import {
 	TableActionSection,
 	TableBodyData,

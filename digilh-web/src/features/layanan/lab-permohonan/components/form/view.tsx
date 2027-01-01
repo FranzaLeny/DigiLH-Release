@@ -12,7 +12,7 @@ import {
 import { useRouter } from 'next/navigation';
 
 import { ReadonlyField } from '@/shared/components/field/readonly';
-import { Button } from '@/shared/components/ui/shadcn/button';
+import { Button } from '@/shared/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/components/ui/shadcn/card';
 import { StatusBadge } from '@/shared/components/ui/status';
 import { STATUS } from '@/shared/constants/status';

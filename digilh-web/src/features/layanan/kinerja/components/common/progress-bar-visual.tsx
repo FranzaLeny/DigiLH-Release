@@ -1,7 +1,23 @@
+import { Progress } from '@/shared/components/ui/shadcn/progress';
+import { cn } from '@/shared/utils/css';
+
 type ProgressBarVisualProps = {
 	value?: number | string | null;
 	statusColor?: string;
 	className?: string;
+};
+
+const getIndicatorColor = (color: string) => {
+	switch (color) {
+		case 'blue':
+			return '[&_[data-slot=progress-indicator]]:bg-blue-600';
+		case 'amber':
+			return '[&_[data-slot=progress-indicator]]:bg-amber-500';
+		case 'rose':
+			return '[&_[data-slot=progress-indicator]]:bg-rose-500';
+		default:
+			return '[&_[data-slot=progress-indicator]]:bg-emerald-600';
+	}
 };
 
 export const ProgressBarVisual = ({
@@ -16,32 +32,15 @@ export const ProgressBarVisual = ({
 
 	const percentage = Math.min(Math.max(numericVal, 0), 100);
 
-	const getBarColor = (color: string) => {
-		switch (color) {
-			case 'blue':
-				return 'bg-blue-600';
-			case 'amber':
-				return 'bg-amber-500';
-			case 'rose':
-				return 'bg-rose-500';
-			default:
-				return 'bg-emerald-600';
-		}
-	};
-
 	return (
-		<div
+		<Progress
 			aria-label={`Progress ${percentage}%`}
-			aria-valuemax={100}
-			aria-valuemin={0}
-			aria-valuenow={percentage}
-			className={`bg-muted h-1.5 w-full overflow-hidden rounded-full ${className}`}
-			role='progressbar'
-		>
-			<div
-				className={`h-full rounded-full transition-all duration-500 ${getBarColor(statusColor)}`}
-				style={{ width: `${percentage}%` }}
-			/>
-		</div>
+			className={cn(
+				'gap-0 [&_[data-slot=progress-indicator]]:rounded-full [&_[data-slot=progress-indicator]]:duration-500',
+				getIndicatorColor(statusColor),
+				className
+			)}
+			value={percentage}
+		/>
 	);
 };

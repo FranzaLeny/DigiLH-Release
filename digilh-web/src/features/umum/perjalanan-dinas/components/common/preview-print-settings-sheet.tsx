@@ -2,7 +2,7 @@ import { AlertTriangle, Printer, RotateCcw } from 'lucide-react';
 
 import { NumberField } from '@/shared/components/field/number';
 import { SelectField } from '@/shared/components/field/select';
-import { Button } from '@/shared/components/ui/shadcn/button';
+import { Button } from '@/shared/components/ui/button';
 import { Checkbox } from '@/shared/components/ui/shadcn/checkbox';
 import { Label } from '@/shared/components/ui/shadcn/label';
 import {
@@ -11,7 +11,7 @@ import {
 	SheetDescription,
 	SheetHeader,
 	SheetTitle
-} from '@/shared/components/ui/shadcn/sheet';
+} from '@/shared/components/ui/sheet';
 import type { AutoFitResult } from '@/shared/utils/auto-fit-print';
 import { PAPER_SIZE_OPTIONS, PAPER_SIZES, type PaperSizeKey } from '@/shared/utils/print-css';
 

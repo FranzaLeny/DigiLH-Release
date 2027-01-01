@@ -1,10 +1,12 @@
 'use client';
 
 import { SearchIcon } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 import { useSearchModal } from '@/features/sistem/search/providers/search-provider';
+import { Kbd } from '@/shared/components/ui/shadcn/kbd';
 import { SidebarTrigger } from '@/shared/components/ui/shadcn/sidebar';
 import { cn } from '@/shared/utils/css';
 import { ModeToggle } from './mode-toggle';
@@ -14,6 +16,7 @@ export const AppHeader = ({ className, style }: React.ComponentProps<'header'>) 
 	const [title, setTitle] = useState('');
 	const pathName = usePathname();
 	const { openSearch } = useSearchModal();
+	const shouldReduceMotion = useReducedMotion();
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: <pathName>
 	useEffect(() => {
@@ -21,17 +24,23 @@ export const AppHeader = ({ className, style }: React.ComponentProps<'header'>) 
 			const docTitle = document?.title;
 			const [mainTitle, template] = (docTitle || '').split('|');
 			const titleTrimmed = mainTitle?.trim() || template?.trim() || '';
-			setTitle(titleTrimmed);
+			if (!titleTrimmed) return;
+			setTitle((prev) => (prev === titleTrimmed ? prev : titleTrimmed));
 		};
 
 		updateTitle();
+		const rafId = requestAnimationFrame(updateTitle);
 
-		const titleEl = document.querySelector('title');
-		if (!titleEl) return;
+		if (!document.head) {
+			return () => cancelAnimationFrame(rafId);
+		}
 
 		const observer = new MutationObserver(updateTitle);
-		observer.observe(titleEl, { childList: true, characterData: true, subtree: true });
-		return () => observer.disconnect();
+		observer.observe(document.head, { childList: true, characterData: true, subtree: true });
+		return () => {
+			cancelAnimationFrame(rafId);
+			observer.disconnect();
+		};
 	}, [pathName]);
 
 	return (
@@ -42,9 +51,22 @@ export const AppHeader = ({ className, style }: React.ComponentProps<'header'>) 
 			)}
 			style={style}
 		>
-			<div className='flex grow items-center gap-2'>
+			<div className='flex min-w-0 grow items-center gap-2 overflow-hidden'>
 				<SidebarTrigger />
-				<h1 className='max-w-[40%] truncate text-lg font-medium'>{title}</h1>
+				<AnimatePresence initial={false} mode='wait'>
+					{title && (
+						<motion.h1
+							animate={{ opacity: 1, y: 0 }}
+							className='min-w-0 truncate text-lg font-medium'
+							exit={shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: -4 }}
+							initial={shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 4 }}
+							key={title}
+							transition={{ duration: shouldReduceMotion ? 0 : 0.16, ease: 'easeOut' }}
+						>
+							{title}
+						</motion.h1>
+					)}
+				</AnimatePresence>
 			</div>
 			<div className='flex shrink-0 items-center gap-2'>
 				<button
@@ -55,9 +77,7 @@ export const AppHeader = ({ className, style }: React.ComponentProps<'header'>) 
 				>
 					<SearchIcon className='size-3.5' />
 					<span>Cari menu...</span>
-					<kbd className='bg-background text-muted-foreground pointer-events-none ml-2 inline-flex h-5 items-center gap-1 rounded border px-1.5 font-mono text-[10px] font-medium shadow-xs select-none'>
-						Ctrl K
-					</kbd>
+					<Kbd className='bg-background ml-2 border font-mono text-[10px] shadow-xs'>Ctrl K</Kbd>
 				</button>
 				<button
 					aria-label='Cari menu atau fitur'

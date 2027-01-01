@@ -4,8 +4,8 @@ import { FileCheck2Icon, PrinterIcon } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
 import { ReadonlyField } from '@/shared/components/field/readonly';
+import { Button } from '@/shared/components/ui/button';
 import { Link } from '@/shared/components/ui/link';
-import { Button } from '@/shared/components/ui/shadcn/button';
 import { StatusBadge } from '@/shared/components/ui/status';
 import { STATUS } from '@/shared/constants/status';
 import { formatDate } from '@/shared/utils/date';

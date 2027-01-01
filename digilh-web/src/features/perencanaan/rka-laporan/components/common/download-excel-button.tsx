@@ -8,7 +8,7 @@ import { toast } from 'sonner';
 import { QUERY_KEYS as RAK_QUERY_KEYS } from '@/features/keuangan/rak/constants';
 import { useRakExportWorker } from '@/features/keuangan/rak/hooks/use-rak-export-worker';
 import { getFormRakPerencanaan } from '@/features/keuangan/rak/service';
-import { Button } from '@/shared/components/ui/shadcn/button';
+import { Button } from '@/shared/components/ui/button';
 import {
 	DropdownMenu,
 	DropdownMenuContent,

@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 
 import { useReportSettings } from '@/features/perencanaan/rka-laporan/hooks';
-import { Button } from '@/shared/components/ui/shadcn/button';
+import { Button } from '@/shared/components/ui/button';
 import { Spinner } from '@/shared/components/ui/shadcn/spinner';
 import { QUERY_KEYS } from '../../constants';
 import { useRakExportWorker } from '../../hooks/use-rak-export-worker';

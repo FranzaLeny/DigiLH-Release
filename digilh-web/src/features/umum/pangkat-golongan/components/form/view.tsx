@@ -4,7 +4,7 @@ import { CheckCircleIcon, FileTextIcon } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
 import { ReadonlyAuthorField, ReadonlyField } from '@/shared/components/field/readonly';
-import { Button } from '@/shared/components/ui/shadcn/button';
+import { Button } from '@/shared/components/ui/button';
 import { formatPangkat } from '@/shared/utils/format';
 import type { PangkatGolongan } from '../../types';
 

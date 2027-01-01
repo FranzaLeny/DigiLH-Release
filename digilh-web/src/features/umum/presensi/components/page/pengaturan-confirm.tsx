@@ -43,7 +43,12 @@ export const PresensiPengaturanConfirmPage = ({
 	const title = actionConfigs[action]?.title || 'Konfirmasi Pengaturan Presensi';
 
 	return (
-		<DialogSection className='sm:max-w-lg' isIntercept={isModal ?? false} title={title}>
+		<DialogSection
+			className='sm:max-w-lg'
+			isAlert={action === 'delete'}
+			isIntercept={isModal ?? false}
+			title={title}
+		>
 			{(dialogClose) => (
 				<PengaturanConfirmForm
 					action={action}

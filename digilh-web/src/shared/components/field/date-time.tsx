@@ -6,7 +6,7 @@ import { CalendarIcon, XIcon } from 'lucide-react';
 import { useId, useMemo, useState } from 'react';
 import { type Control, type FieldValues, type Path, useController } from 'react-hook-form';
 
-import { Button } from '@/shared/components/ui/shadcn/button';
+import { Button } from '@/shared/components/ui/button';
 import { Calendar } from '@/shared/components/ui/shadcn/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/components/ui/shadcn/popover';
 import { ScrollArea, ScrollBar } from '@/shared/components/ui/shadcn/scroll-area';

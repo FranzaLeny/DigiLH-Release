@@ -1,7 +1,7 @@
 import { AlertTriangle, CheckCircle2, InfoIcon, PencilLine } from 'lucide-react';
 
+import { Button } from '@/shared/components/ui/button';
 import { Link } from '@/shared/components/ui/link';
-import { Button } from '@/shared/components/ui/shadcn/button';
 import { TabsContent } from '@/shared/components/ui/tabs';
 import { STATUS } from '@/shared/constants/status';
 import { PATHNAME } from '../../constants';

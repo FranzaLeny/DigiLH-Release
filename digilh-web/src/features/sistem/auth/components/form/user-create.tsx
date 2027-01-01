@@ -6,8 +6,8 @@ import { toast } from 'sonner';
 
 import { FormSelectField } from '@/shared/components/field/select';
 import { FormTextField } from '@/shared/components/field/text';
+import { Button } from '@/shared/components/ui/button';
 import { LoadingOverlay } from '@/shared/components/ui/loading';
-import { Button } from '@/shared/components/ui/shadcn/button';
 import { useReactQuery } from '@/shared/hooks/use-react-query';
 import { resetFormEmpty } from '@/shared/utils/form';
 import { zodResolver } from '@/shared/utils/zod';

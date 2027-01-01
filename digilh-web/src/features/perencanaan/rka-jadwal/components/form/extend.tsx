@@ -7,8 +7,8 @@ import { toast } from 'sonner';
 
 import { FormDateTimeField } from '@/shared/components/field/date-time';
 import { ReadonlyField } from '@/shared/components/field/readonly';
+import { Button } from '@/shared/components/ui/button';
 import { LoadingOverlay } from '@/shared/components/ui/loading';
-import { Button } from '@/shared/components/ui/shadcn/button';
 import { useReactQuery } from '@/shared/hooks/use-react-query';
 import { getFieldErrors } from '@/shared/lib/api-client';
 import { formatFullDateTime } from '@/shared/utils/date';

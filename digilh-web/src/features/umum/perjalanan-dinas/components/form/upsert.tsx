@@ -6,8 +6,8 @@ import { type Path, useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 
 import { QUERY_KEYS as NOTA_DINAS_QUERY_KEYS } from '@/features/umum/nota-dinas-pd/constants';
+import { Button } from '@/shared/components/ui/button';
 import { LoadingOverlay } from '@/shared/components/ui/loading';
-import { Button } from '@/shared/components/ui/shadcn/button';
 import { Tabs, TabsList, TabsTrigger } from '@/shared/components/ui/tabs';
 import { useReactQuery } from '@/shared/hooks/use-react-query';
 import { getFieldErrors, getResponseError } from '@/shared/lib/api-client';

@@ -3,7 +3,7 @@
 import { ArrowLeftIcon, LockIcon, UsersIcon } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
-import { Button } from '@/shared/components/ui/shadcn/button';
+import { Button } from '@/shared/components/ui/button';
 import { formatCurrency } from '@/shared/utils/number';
 import type { RkaSkpdDetail } from '../../types';
 import { PaguProgressBar, PaguSummaryCard } from '../common/pagu-summary-card';
@@ -55,14 +55,14 @@ export const RkaSkpdDetailForm = ({ skpdData, onClose }: RkaSkpdDetailFormProps)
 				<h3 className='border-b pb-2 text-sm font-semibold'>Visual Progress Alokasi Anggaran</h3>
 
 				<PaguProgressBar
-					barClassName='bg-emerald-500'
 					label='Pagu Sub Kegiatan terhadap Batasan Pagu SKPD'
 					percentage={pctSubGiat}
+					variant='emerald'
 				/>
 				<PaguProgressBar
-					barClassName='bg-blue-500'
 					label='Pagu Rincian Belanja terhadap Batasan Pagu SKPD'
 					percentage={pctRincian}
+					variant='blue'
 				/>
 			</div>
 

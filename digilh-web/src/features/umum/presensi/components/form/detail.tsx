@@ -4,7 +4,7 @@ import { CalendarIcon, ClockIcon } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
 import { ReadonlyField } from '@/shared/components/field/readonly';
-import { Button } from '@/shared/components/ui/shadcn/button';
+import { Button } from '@/shared/components/ui/button';
 import { formatDate } from '@/shared/utils/date';
 import { getVerificationLabel } from '../../service';
 import type { PresensiLog } from '../../types';

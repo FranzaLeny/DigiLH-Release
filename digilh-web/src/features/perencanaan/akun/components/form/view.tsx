@@ -13,7 +13,7 @@ import {
 import { useRouter } from 'next/navigation';
 
 import { ReadonlyField } from '@/shared/components/field/readonly';
-import { Button } from '@/shared/components/ui/shadcn/button';
+import { Button } from '@/shared/components/ui/button';
 import { joinArrayString } from '@/shared/utils/format';
 import { FLAG_FIELDS, JENIS_AKUN, JENIS_AKUN_BELANJA } from '../../constants';
 import type { AkunPerencanaan } from '../../types';

@@ -4,9 +4,9 @@ import { getImageProps } from 'next/image';
 
 import { getServerOrganisasi } from '@/features/sistem/organisasi/server';
 import type { OrganisasiDetail } from '@/features/sistem/organisasi/types';
+import { Button } from '@/shared/components/ui/button';
 import { Link } from '@/shared/components/ui/link';
 import { Badge } from '@/shared/components/ui/shadcn/badge';
-import { Button } from '@/shared/components/ui/shadcn/button';
 import { KeywordsPills, SearchSection, ServiceButton } from './hero-client';
 
 // Data dummy bawaan sebagai fallback jika API belum menyediakan data
@@ -62,7 +62,10 @@ export const HeroSection = async (props: Props) => {
 					<div className='flex flex-col items-center text-center lg:col-span-7 lg:items-start lg:text-left'>
 						{/* Official Institution Badge */}
 						<div className='pb-4 uppercase'>
-							<Badge variant='success'>
+							<Badge
+								className='rounded-4xl border border-emerald-800/20 bg-emerald-50 px-3 py-1 text-xs font-medium tracking-normal text-emerald-900 normal-case dark:border-emerald-500/30 dark:bg-emerald-950/60 dark:text-emerald-300'
+								variant='default'
+							>
 								<LandmarkIcon className='size-3.5 text-emerald-700 dark:text-emerald-400' />
 								{badge}
 							</Badge>

@@ -1,7 +1,7 @@
 import { type LucideIcon, MoreVerticalIcon } from 'lucide-react';
 
+import { Button } from '../button';
 import { Link } from '../link';
-import { Button } from '../shadcn/button';
 import {
 	DropdownMenu,
 	DropdownMenuContent,

@@ -18,7 +18,7 @@ import { DateRangeField } from '@/shared/components/field/date-range';
 import { FormTahunField } from '@/shared/components/field/tahun';
 import { FormTextField } from '@/shared/components/field/text';
 import { FormTextareaField } from '@/shared/components/field/textarea';
-import { Button } from '@/shared/components/ui/shadcn/button';
+import { Button } from '@/shared/components/ui/button';
 import { TableCell } from '@/shared/components/ui/shadcn/table';
 import { TabsContent } from '@/shared/components/ui/tabs';
 import { STATUS } from '@/shared/constants/status';

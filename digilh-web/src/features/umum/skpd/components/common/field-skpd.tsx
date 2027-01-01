@@ -6,7 +6,7 @@ import { useCallback, useEffect, useId, useMemo, useState } from 'react';
 import { type Control, type FieldValues, type Path, useController } from 'react-hook-form';
 
 import { FieldWrapper } from '@/shared/components/field/field-wrapper';
-import { Button } from '@/shared/components/ui/shadcn/button';
+import { Button } from '@/shared/components/ui/button';
 import {
 	Combobox,
 	ComboboxContent,
@@ -15,7 +15,7 @@ import {
 	ComboboxItem,
 	ComboboxList,
 	ComboboxTrigger
-} from '@/shared/components/ui/shadcn/combobox';
+} from '@/shared/components/ui/combobox';
 import { Spinner } from '@/shared/components/ui/shadcn/spinner';
 import {
 	mergeSelectedItems,
@@ -209,7 +209,10 @@ export const SelectSkpd = <Multiple extends boolean | undefined = false>(
 					showClear={canClear}
 				/>
 			)}
-			<ComboboxContent align='start' className='min-w-64'>
+			<ComboboxContent
+				align='start'
+				className='w-max max-w-[min(42rem,var(--available-width))] min-w-[max(16rem,var(--anchor-width))]'
+			>
 				{searchInPopup && (
 					<ComboboxInput
 						aria-invalid={invalid}
@@ -243,7 +246,9 @@ export const SelectSkpd = <Multiple extends boolean | undefined = false>(
 							unselectable='on'
 							value={item}
 						>
-							<span className='truncate'>{toTitleCase(item.nama)}</span>
+							<span className='min-w-0 flex-1 leading-snug whitespace-normal'>
+								{toTitleCase(item.nama)}
+							</span>
 							<SkpdJenisBadge isSkpd={item.isSkpd} isSubUnit={item.isSubUnit} />
 						</ComboboxItem>
 					)}

@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 
 import { SelectSkpd } from '@/features/umum/skpd/components/common/field-skpd';
 import { TahunSearchParam } from '@/shared/components/field/tahun';
-import { Button } from '@/shared/components/ui/shadcn/button';
+import { Button } from '@/shared/components/ui/button';
 import {
 	Select,
 	SelectContent,

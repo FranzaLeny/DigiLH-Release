@@ -66,6 +66,7 @@ export const QUERY_KEYS = {
 	all: ['skpd'] as const,
 	list: () => [...QUERY_KEYS.all, 'listSkpd'] as const,
 	detail: (id: string) => [...QUERY_KEYS.all, 'detailSkpd', id] as const,
+	prerequisitesAll: ['prerequisites'] as const,
 	prerequisites: (id?: string | null, params?: { tahun?: number }) =>
 		[...(id ? QUERY_KEYS.detail(id) : QUERY_KEYS.all), 'prerequisites', params] as const
 } as const;

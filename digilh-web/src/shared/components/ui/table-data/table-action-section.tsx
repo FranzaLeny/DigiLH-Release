@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation';
 
 import { STATUS_VALUES } from '@/shared/constants/status';
 import { cn } from '@/shared/utils/css';
-import { Button } from '../shadcn/button';
+import { Button } from '../button';
 import { CreateButton } from './table-primitives';
 import { type SearchInputProps, TableSearch } from './table-search';
 

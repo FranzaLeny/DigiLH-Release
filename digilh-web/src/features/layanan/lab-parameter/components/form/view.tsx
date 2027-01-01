@@ -11,7 +11,7 @@ import {
 import { useRouter } from 'next/navigation';
 
 import { ReadonlyField } from '@/shared/components/field/readonly';
-import { Button } from '@/shared/components/ui/shadcn/button';
+import { Button } from '@/shared/components/ui/button';
 import { KELOMPOK_PARAMETER_LABELS } from '../../constants';
 import type { KelompokParameter, LabParameterDetail } from '../../types';
 

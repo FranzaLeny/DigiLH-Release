@@ -4,7 +4,7 @@ import { useEffect, useId, useMemo, useState } from 'react';
 import { type Control, type FieldValues, type Path, useController } from 'react-hook-form';
 
 import { FieldWrapper } from '@/shared/components/field/field-wrapper';
-import { Button } from '@/shared/components/ui/shadcn/button';
+import { Button } from '@/shared/components/ui/button';
 import {
 	Combobox,
 	ComboboxContent,
@@ -13,7 +13,7 @@ import {
 	ComboboxItem,
 	ComboboxList,
 	ComboboxTrigger
-} from '@/shared/components/ui/shadcn/combobox';
+} from '@/shared/components/ui/combobox';
 import { cn } from '@/shared/utils/css';
 import type { LabMetodeParameterItem } from '../../types';
 

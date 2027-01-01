@@ -1,17 +1,15 @@
 import { ChevronRightIcon, FolderIcon } from 'lucide-react';
 
-import { cn } from '@/shared/utils/css';
+import { CommandItem } from '@/shared/components/ui/shadcn/command';
 import type { SearchMenuItem } from '../../types';
 
 type SearchItemProps = {
 	item: SearchMenuItem;
-	isActive: boolean;
 	onSelect: (item: SearchMenuItem) => void;
-	onMouseEnter: () => void;
 	query?: string;
 };
 
-export const SearchItem = ({ item, isActive, onSelect, onMouseEnter, query }: SearchItemProps) => {
+export const SearchItem = ({ item, onSelect, query }: SearchItemProps) => {
 	const Icon = item.icon ?? FolderIcon;
 	const trimmedQuery = query?.trim().toLowerCase() ?? '';
 
@@ -20,36 +18,18 @@ export const SearchItem = ({ item, isActive, onSelect, onMouseEnter, query }: Se
 		: [];
 
 	return (
-		<div
-			className={cn(
-				'group flex cursor-pointer items-start gap-3 rounded-lg px-3 py-2.5 transition-colors',
-				isActive ? 'bg-primary/10 text-primary' : 'text-foreground hover:bg-muted/70'
-			)}
-			onClick={() => onSelect(item)}
-			onKeyDown={(e) => {
-				if (e.key === 'Enter' || e.key === ' ') {
-					e.preventDefault();
-					onSelect(item);
-				}
-			}}
-			onMouseEnter={onMouseEnter}
-			role='option'
-			tabIndex={-1}
+		<CommandItem
+			className='data-selected:bg-primary/10 data-selected:text-primary items-start gap-3 rounded-lg px-3 py-2.5 [&>svg]:hidden'
+			onSelect={() => onSelect(item)}
+			value={item.id}
 		>
-			<div
-				className={cn(
-					'mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-md border transition-colors',
-					isActive
-						? 'border-primary/30 bg-primary/20 text-primary'
-						: 'border-border/60 bg-muted/50 text-muted-foreground group-hover:text-foreground'
-				)}
-			>
+			<div className='border-border/60 bg-muted/50 text-muted-foreground group-data-selected/command-item:border-primary/30 group-data-selected/command-item:bg-primary/20 group-data-selected/command-item:text-primary mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-md border transition-colors'>
 				<Icon className='size-4' />
 			</div>
 
 			<div className='flex min-w-0 flex-1 flex-col gap-0.5'>
 				<div className='flex items-center gap-2'>
-					<span className={cn('truncate text-sm font-medium', isActive && 'text-primary')}>
+					<span className='group-data-selected/command-item:text-primary truncate text-sm font-medium'>
 						{item.title}
 					</span>
 					{item.parentTitle && (
@@ -80,13 +60,8 @@ export const SearchItem = ({ item, isActive, onSelect, onMouseEnter, query }: Se
 			</div>
 
 			<div className='flex shrink-0 items-center self-center pl-1'>
-				<ChevronRightIcon
-					className={cn(
-						'text-muted-foreground/50 size-4 transition-transform',
-						isActive && 'text-primary translate-x-0.5'
-					)}
-				/>
+				<ChevronRightIcon className='text-muted-foreground/50 group-data-selected/command-item:text-primary size-4 transition-transform group-data-selected/command-item:translate-x-0.5' />
 			</div>
-		</div>
+		</CommandItem>
 	);
 };

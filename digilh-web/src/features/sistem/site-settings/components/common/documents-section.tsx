@@ -3,9 +3,9 @@ import { cacheTag } from 'next/cache';
 
 import { getDokumenPublikList } from '@/features/layanan/dokumen-publik/service';
 import type { DokumenPublikDetail } from '@/features/layanan/dokumen-publik/types';
+import { Button } from '@/shared/components/ui/button';
 import { Link } from '@/shared/components/ui/link';
 import { Badge } from '@/shared/components/ui/shadcn/badge';
-import { Button } from '@/shared/components/ui/shadcn/button';
 import { STATUS } from '@/shared/constants/status';
 
 type DocumentsSectionProps = { badge?: string; title?: string; description?: string };
@@ -50,7 +50,10 @@ export const DocumentsSection = async ({
 			<div className='layout-content mx-auto px-4 sm:px-6'>
 				<div className='mb-10 flex flex-col justify-between gap-4 md:flex-row md:items-end'>
 					<div className='text-center md:text-left'>
-						<Badge className='mb-2' variant='success'>
+						<Badge
+							className='mb-2 rounded-4xl border border-emerald-800/20 bg-emerald-50 px-3 py-1 text-xs font-medium tracking-normal text-emerald-900 normal-case dark:border-emerald-500/30 dark:bg-emerald-950/60 dark:text-emerald-300'
+							variant='default'
+						>
 							{badge}
 						</Badge>
 						<h2

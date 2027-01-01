@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 
 import { KATEGORI_PENOMORAN_OPTIONS } from '@/features/umum/penomoran/constants';
 import { ReadonlyAuthorField, ReadonlyField } from '@/shared/components/field/readonly';
-import { Button } from '@/shared/components/ui/shadcn/button';
+import { Button } from '@/shared/components/ui/button';
 import type { SuratKlasifikasi } from '../../types';
 
 type ViewFormProps = { onClose?: () => void; data: SuratKlasifikasi };

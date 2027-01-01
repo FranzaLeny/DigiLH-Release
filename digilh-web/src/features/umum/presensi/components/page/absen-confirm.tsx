@@ -35,7 +35,12 @@ export const PresensiAbsenConfirmPage = ({
 	const title = actionConfigs[action]?.title || 'Konfirmasi Pengajuan Absen';
 
 	return (
-		<DialogSection className='sm:max-w-lg' isIntercept={isModal ?? false} title={title}>
+		<DialogSection
+			className='sm:max-w-lg'
+			isAlert={action === 'delete'}
+			isIntercept={isModal ?? false}
+			title={title}
+		>
 			{(dialogClose) => (
 				<AbsenConfirmForm action={action} data={absenData} onClose={onClose ?? dialogClose} />
 			)}

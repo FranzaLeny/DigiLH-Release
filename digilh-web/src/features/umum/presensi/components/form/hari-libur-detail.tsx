@@ -3,8 +3,8 @@
 import { useRouter } from 'next/navigation';
 
 import { ReadonlyField } from '@/shared/components/field/readonly';
+import { Button } from '@/shared/components/ui/button';
 import { Link } from '@/shared/components/ui/link';
-import { Button } from '@/shared/components/ui/shadcn/button';
 import { getStorageUrl } from '@/shared/utils/storage';
 import type { PresensiHariLiburDetail } from '../../types';
 import { CalendarView } from './calendar-view';

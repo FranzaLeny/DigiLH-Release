@@ -17,8 +17,8 @@ import { toast } from 'sonner';
 
 import { INITIAL_DEFAULT_VALUES } from '@/features/umum/kop-surat/constants';
 import { useGetKopSuratDetail } from '@/features/umum/kop-surat/hooks';
+import { Button } from '@/shared/components/ui/button';
 import { LoadingOverlay } from '@/shared/components/ui/loading';
-import { Button } from '@/shared/components/ui/shadcn/button';
 import { formatLongDate, formatRange } from '@/shared/utils/date';
 import { resolveNomorSuratPreview } from '@/shared/utils/format';
 import { QUERY_KEYS } from '../../constants';

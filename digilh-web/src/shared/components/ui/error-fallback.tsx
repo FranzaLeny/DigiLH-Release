@@ -1,7 +1,7 @@
 import { AlertTriangleIcon, HomeIcon, RotateCcwIcon } from 'lucide-react';
 
+import { Button, buttonVariants } from '@/shared/components/ui/button';
 import { Link } from '@/shared/components/ui/link';
-import { Button, buttonVariants } from '@/shared/components/ui/shadcn/button';
 import {
 	Card,
 	CardContent,

@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 
-import { Button } from '@/shared/components/ui/shadcn/button';
+import { Button } from '@/shared/components/ui/button';
 import { STATUS_LABEL } from '@/shared/constants/status';
 import type { KopSurat } from '../../types';
 import { FooterSurat, PreviewKopSurat } from '../common/preview';

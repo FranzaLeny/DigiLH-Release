@@ -29,7 +29,7 @@ export const PermohonanConfirmPage = ({ isModal }: { isModal?: boolean }) => {
 	const title = TITLES.delete;
 
 	return (
-		<DialogSection className='sm:max-w-lg' isIntercept={isModal ?? false} title={title}>
+		<DialogSection className='sm:max-w-lg' isAlert isIntercept={isModal ?? false} title={title}>
 			{(onClose) => (
 				<ConfirmForm action={action} canExecute={canExecute} defaultValues={data} onClose={onClose} />
 			)}

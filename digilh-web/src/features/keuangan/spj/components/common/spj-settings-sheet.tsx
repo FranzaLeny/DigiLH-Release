@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 
 import { PegawaiField } from '@/features/umum/pegawai/components/common/field-pegawai';
-import { Button } from '@/shared/components/ui/shadcn/button';
+import { Button } from '@/shared/components/ui/button';
 import { Input } from '@/shared/components/ui/shadcn/input';
 import { Label } from '@/shared/components/ui/shadcn/label';
 import { RadioGroup, RadioGroupItem } from '@/shared/components/ui/shadcn/radio-group';

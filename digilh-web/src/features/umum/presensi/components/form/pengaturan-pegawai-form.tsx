@@ -6,8 +6,8 @@ import { toast } from 'sonner';
 
 import { SelectPegawai } from '@/features/umum/pegawai/components/common/field-pegawai';
 import type { PegawaiListItem } from '@/features/umum/pegawai/types';
+import { Button } from '@/shared/components/ui/button';
 import { Loading } from '@/shared/components/ui/loading';
-import { Button } from '@/shared/components/ui/shadcn/button';
 import { STATUS } from '@/shared/constants/status';
 import { useReactQuery } from '@/shared/hooks/use-react-query';
 import { getResponseError } from '@/shared/lib/api-client';

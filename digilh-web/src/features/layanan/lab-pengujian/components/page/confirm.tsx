@@ -35,7 +35,12 @@ export const PengujianConfirmPage = ({ isModal }: { isModal?: boolean }) => {
 	const title = TITLES[action as keyof typeof TITLES] || 'Konfirmasi LHU';
 
 	return (
-		<DialogSection className='sm:max-w-xl' isIntercept={isModal ?? false} title={title}>
+		<DialogSection
+			className='sm:max-w-xl'
+			isAlert={action === 'delete'}
+			isIntercept={isModal ?? false}
+			title={title}
+		>
 			{(onClose) => <ConfirmForm action={action} data={data} onClose={onClose} />}
 		</DialogSection>
 	);

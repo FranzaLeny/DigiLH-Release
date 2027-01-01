@@ -10,7 +10,7 @@ import { SelectPenomoran } from '@/features/umum/penomoran/components/common/fie
 import { SelectSkpd } from '@/features/umum/skpd/components/common/field-skpd';
 import { NumberField } from '@/shared/components/field/number';
 import { SelectTahun } from '@/shared/components/field/tahun';
-import { Button } from '@/shared/components/ui/shadcn/button';
+import { Button } from '@/shared/components/ui/button';
 import { Tabs, TabsList, TabsTrigger } from '@/shared/components/ui/tabs';
 import { STATUS } from '@/shared/constants/status';
 import { AGENDA_TAB_ITEMS } from '../../constants';

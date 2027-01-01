@@ -1,5 +1,6 @@
 import { WalletIcon } from 'lucide-react';
 
+import { Progress, ProgressLabel, ProgressValue } from '@/shared/components/ui/shadcn/progress';
 import { cn } from '@/shared/utils/css';
 
 type PaguSummaryCardProps = {
@@ -27,21 +28,34 @@ export const PaguSummaryCard = ({
 	);
 };
 
-type PaguProgressBarProps = { label: string; percentage: number; barClassName: string };
+type PaguProgressVariant = 'emerald' | 'blue';
 
-export const PaguProgressBar = ({ label, percentage, barClassName }: PaguProgressBarProps) => {
+const PAGU_INDICATOR_VARIANTS: Record<PaguProgressVariant, string> = {
+	emerald: '[&_[data-slot=progress-indicator]]:bg-emerald-500',
+	blue: '[&_[data-slot=progress-indicator]]:bg-blue-500'
+};
+
+type PaguProgressBarProps = { label: string; percentage: number; variant?: PaguProgressVariant };
+
+export const PaguProgressBar = ({
+	label,
+	percentage,
+	variant = 'emerald'
+}: PaguProgressBarProps) => {
+	const safePercentage = Math.min(Math.max(percentage, 0), 100);
+
 	return (
-		<div className='space-y-2'>
-			<div className='flex justify-between text-xs font-medium'>
-				<span>{label}</span>
-				<span>{percentage.toFixed(1)}%</span>
-			</div>
-			<div className='bg-muted h-3 w-full overflow-hidden rounded-full'>
-				<div
-					className={cn('h-full rounded-full transition-all duration-500', barClassName)}
-					style={{ width: `${percentage}%` }}
-				/>
-			</div>
-		</div>
+		<Progress
+			className={cn(
+				'gap-2 [&_[data-slot=progress-indicator]]:rounded-full [&_[data-slot=progress-indicator]]:duration-500 [&_[data-slot=progress-track]]:h-3',
+				PAGU_INDICATOR_VARIANTS[variant]
+			)}
+			value={safePercentage}
+		>
+			<ProgressLabel className='text-xs'>{label}</ProgressLabel>
+			<ProgressValue className='text-foreground text-xs font-medium'>
+				{() => `${safePercentage.toFixed(1)}%`}
+			</ProgressValue>
+		</Progress>
 	);
 };

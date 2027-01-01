@@ -10,8 +10,8 @@ import type {
 	LabMetodeParameterItem,
 	LabParameterListItem
 } from '@/features/layanan/lab-parameter/types';
+import { Button } from '@/shared/components/ui/button';
 import { Badge } from '@/shared/components/ui/shadcn/badge';
-import { Button } from '@/shared/components/ui/shadcn/button';
 import {
 	Dialog,
 	DialogContent,

@@ -30,7 +30,12 @@ export const UserConfirmPage = ({ isModal }: { isModal?: boolean }) => {
 	const title = config.title || 'Konfirmasi User';
 
 	return (
-		<DialogSection className='sm:max-w-lg' isIntercept={isModal ?? false} title={title}>
+		<DialogSection
+			className='sm:max-w-lg'
+			isAlert={userAction === 'delete'}
+			isIntercept={isModal ?? false}
+			title={title}
+		>
 			{(onClose) => <ConfirmForm action={userAction} data={data} onClose={onClose} />}
 		</DialogSection>
 	);

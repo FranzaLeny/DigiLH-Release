@@ -13,9 +13,9 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 
+import { Button } from '@/shared/components/ui/button';
 import { Link } from '@/shared/components/ui/link';
 import { Badge } from '@/shared/components/ui/shadcn/badge';
-import { Button } from '@/shared/components/ui/shadcn/button';
 import {
 	Dialog,
 	DialogClose,
@@ -134,7 +134,14 @@ export const ServicesInteractiveList = ({ items }: { items: ServiceItem[] }) => 
 						<>
 							<DialogHeader className='text-left'>
 								<div className='flex flex-wrap items-center gap-2'>
-									{selectedService.sasaran && <Badge variant='success'>{selectedService.sasaran}</Badge>}
+									{selectedService.sasaran && (
+										<Badge
+											className='rounded-4xl border border-emerald-800/20 bg-emerald-50 px-3 py-1 text-xs font-medium tracking-normal text-emerald-900 normal-case dark:border-emerald-500/30 dark:bg-emerald-950/60 dark:text-emerald-300'
+											variant='default'
+										>
+											{selectedService.sasaran}
+										</Badge>
+									)}
 									{selectedService.waktuProses && (
 										<span className='text-muted-foreground flex items-center gap-1 text-xs'>
 											<ClockIcon className='h-3 w-3 text-emerald-700 dark:text-emerald-400' />

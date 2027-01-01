@@ -48,7 +48,7 @@ export const RkaSubGiatRinciConfirmPage = ({ isModal }: { isModal?: boolean }) =
 
 	if (isModal) {
 		return (
-			<DialogSection isIntercept={isModal ?? false} title={title}>
+			<DialogSection isAlert isIntercept={isModal ?? false} title={title}>
 				{(onClose) => renderBody(onClose)}
 			</DialogSection>
 		);

@@ -8,8 +8,8 @@ import { useSessionContext } from '@/features/sistem/auth/providers/session-prov
 import { FormSortableCardListField } from '@/shared/components/field/sortable-card-list';
 import { FormTextField } from '@/shared/components/field/text';
 import { FormTextareaField } from '@/shared/components/field/textarea';
+import { Button } from '@/shared/components/ui/button';
 import { LoadingOverlay } from '@/shared/components/ui/loading';
-import { Button } from '@/shared/components/ui/shadcn/button';
 import { useReactQuery } from '@/shared/hooks/use-react-query';
 import { getFieldErrors } from '@/shared/lib/api-client';
 import { zodResolver } from '@/shared/utils/zod';

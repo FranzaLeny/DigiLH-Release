@@ -20,8 +20,8 @@ import {
 } from 'lucide-react';
 import { Fragment } from 'react';
 
+import { Button } from '@/shared/components/ui/button';
 import { Link } from '@/shared/components/ui/link';
-import { Button } from '@/shared/components/ui/shadcn/button';
 import {
 	DropdownMenu,
 	DropdownMenuContent,

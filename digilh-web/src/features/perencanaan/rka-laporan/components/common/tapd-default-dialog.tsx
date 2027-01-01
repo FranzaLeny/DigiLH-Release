@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 
 import { useGetTapdList } from '@/features/perencanaan/tapd/hooks';
 import { Select } from '@/shared/components/field/select';
-import { Button } from '@/shared/components/ui/shadcn/button';
+import { Button } from '@/shared/components/ui/button';
 import {
 	Dialog,
 	DialogContent,

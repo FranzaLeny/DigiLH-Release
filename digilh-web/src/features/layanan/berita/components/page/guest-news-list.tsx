@@ -4,9 +4,17 @@ import { ChevronLeftIcon, NewspaperIcon, SearchIcon, XIcon } from 'lucide-react'
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 
+import { Button } from '@/shared/components/ui/button';
 import { Link } from '@/shared/components/ui/link';
 import { Badge } from '@/shared/components/ui/shadcn/badge';
-import { Button } from '@/shared/components/ui/shadcn/button';
+import {
+	Empty,
+	EmptyContent,
+	EmptyDescription,
+	EmptyHeader,
+	EmptyMedia,
+	EmptyTitle
+} from '@/shared/components/ui/shadcn/empty';
 import { Input } from '@/shared/components/ui/shadcn/input';
 import {
 	Pagination,
@@ -97,7 +105,12 @@ export const GuestNewsListPage = () => {
 							Kembali ke Beranda
 						</Button>
 						<span className='text-border text-xs'>/</span>
-						<Badge variant='success'>Kabar & Informasi Resmi</Badge>
+						<Badge
+							className='rounded-4xl border border-emerald-800/20 bg-emerald-50 px-3 py-1 text-xs font-medium tracking-normal text-emerald-900 normal-case dark:border-emerald-500/30 dark:bg-emerald-950/60 dark:text-emerald-300'
+							variant='default'
+						>
+							Kabar & Informasi Resmi
+						</Badge>
 					</div>
 
 					<h1 className='text-foreground text-3xl font-bold tracking-tight sm:text-4xl'>
@@ -178,31 +191,35 @@ export const GuestNewsListPage = () => {
 						<p className='text-muted-foreground text-sm'>Memuat daftar berita...</p>
 					</div>
 				) : items.length === 0 ? (
-					<div className='border-border flex min-h-75 flex-col items-center justify-center rounded-2xl border border-dashed p-8 text-center'>
-						<div className='bg-muted text-muted-foreground mb-3 flex size-12 items-center justify-center rounded-full'>
-							<NewspaperIcon className='size-6' />
-						</div>
-						<h3 className='text-foreground text-base font-bold'>Tidak Ada Berita Ditemukan</h3>
-						<p className='text-muted-foreground mt-1 max-w-sm text-xs'>
-							{search
-								? `Tidak ditemukan berita yang cocok dengan kata kunci "${search}". Coba kata kunci lain atau bersihkan filter.`
-								: 'Belum ada publikasi berita untuk kategori yang dipilih saat ini.'}
-						</p>
+					<Empty className='border-border min-h-75 rounded-2xl border p-8'>
+						<EmptyHeader>
+							<EmptyMedia className='text-muted-foreground size-12 rounded-full' variant='icon'>
+								<NewspaperIcon />
+							</EmptyMedia>
+							<EmptyTitle className='text-base font-bold'>Tidak Ada Berita Ditemukan</EmptyTitle>
+							<EmptyDescription className='text-xs'>
+								{search
+									? `Tidak ditemukan berita yang cocok dengan kata kunci "${search}". Coba kata kunci lain atau bersihkan filter.`
+									: 'Belum ada publikasi berita untuk kategori yang dipilih saat ini.'}
+							</EmptyDescription>
+						</EmptyHeader>
 						{(search || selectedCategoryId !== 'all') && (
-							<Button
-								className='mt-4 text-xs'
-								onClick={() => {
-									setSearch('');
-									setSelectedCategoryId('all');
-									setPage(1);
-								}}
-								size='sm'
-								variant='outline'
-							>
-								Reset Pencarian
-							</Button>
+							<EmptyContent>
+								<Button
+									className='text-xs'
+									onClick={() => {
+										setSearch('');
+										setSelectedCategoryId('all');
+										setPage(1);
+									}}
+									size='sm'
+									variant='outline'
+								>
+									Reset Pencarian
+								</Button>
+							</EmptyContent>
 						)}
-					</div>
+					</Empty>
 				) : (
 					<div className='space-y-10'>
 						<div className='grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3'>

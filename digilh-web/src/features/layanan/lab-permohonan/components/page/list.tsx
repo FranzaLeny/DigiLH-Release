@@ -11,9 +11,9 @@ import { notFound, usePathname, useRouter, useSearchParams } from 'next/navigati
 
 import { useSessionContext } from '@/features/sistem/auth/providers/session-provider';
 import { Select } from '@/shared/components/field/select';
+import { Button } from '@/shared/components/ui/button';
 import { Loading, PageLoading } from '@/shared/components/ui/loading';
 import { Badge } from '@/shared/components/ui/shadcn/badge';
-import { Button } from '@/shared/components/ui/shadcn/button';
 import { StatusBadge } from '@/shared/components/ui/status';
 import {
 	TableActionSection,
