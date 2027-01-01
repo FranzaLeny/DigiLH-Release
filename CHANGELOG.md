@@ -2,6 +2,18 @@
 
 Seluruh perubahan penting pada ekosistem DigiLH dicatat di dokumen ini mengikuti format [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan [Semantic Versioning](https://semver.org/lang/id/).
 
+## [v0.2.9] - 2027-01-01
+
+Rilis v0.2.9 menghadirkan animasi perayaan Tahun Baru 2027 berbasis kembang api pada digilh-web yang tampil saat kunjungan pertama atau setelah login berhasil selama periode perayaan.
+
+### Ditambahkan
+- Menambahkan utilitas state dan batas periode untuk perayaan Tahun Baru 2027 pada digilh-web
+- Menambahkan komponen kanvas kembang api berbasis WebGL dan Canvas 2D pada digilh-web
+- Menambahkan dialog overlay perayaan Tahun Baru pada digilh-web
+
+### Diubah
+- Memperbarui versi aplikasi digilh-web dan root package.json
+
 ## [v0.2.8] - 2027-01-01
 
 Rilis v0.2.8 pada aplikasi digilh-web menghadirkan pembaruan komponen tabel lokal dengan menghapus properti nowrap pada sel tabel, menambahkan kontainer overflow untuk tabel yang dapat diurutkan, serta memperbarui referensi impor terkait.

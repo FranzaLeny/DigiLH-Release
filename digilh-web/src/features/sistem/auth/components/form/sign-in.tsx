@@ -25,6 +25,7 @@ import {
 import { zodResolver } from '@/shared/utils/zod';
 import { type InputSigninSchema, type OutputSigninSchema, SigninSchema } from '../../schema';
 import { type ErrorCode, getDefaultSignInValues, signIn } from '../../service';
+import { markNewYearCelebrationPending } from '../common/new-year-utils';
 
 const SIGN_IN_RATE_LIMIT_STORAGE_KEY = 'digilh:auth:sign-in-rate-limit-until';
 
@@ -72,6 +73,7 @@ export const SignInForm = () => {
 	const handleSuccess = async () => {
 		clearCountdown();
 		setTahun(Number(getValues('tahun')));
+		markNewYearCelebrationPending();
 		toast.success('Berhasil masuk');
 		const rawCallbackUrl = searchParams.get('callbackUrl');
 		const callbackUrl =

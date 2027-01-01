@@ -5,6 +5,7 @@ import { SpeedInsights } from '@vercel/speed-insights/next';
 import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 
+import { NewYearCelebration } from '@/features/sistem/auth/components/common/new-year-celebration';
 import { ScrollToTop } from '@/shared/components/ui/scroll-to-top';
 import { ROOT_METADATA } from '@/shared/config/app-config';
 import { RootProvider } from '@/shared/providers/root-provider';
@@ -54,6 +55,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
 				<RootProvider>
 					{children}
 					<ScrollToTop />
+					<NewYearCelebration />
 				</RootProvider>
 				<Analytics />
 				<SpeedInsights />
