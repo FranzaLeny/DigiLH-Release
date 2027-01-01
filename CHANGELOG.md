@@ -4,7 +4,7 @@ Seluruh perubahan penting pada ekosistem DigiLH dicatat di dokumen ini mengikuti
 
 ## [v0.2.7] - 2027-01-01
 
-Rilis v0.2.7 menghadirkan pembersihan dan standardisasi komponen UI shadcn serta penambahan fitur salin Nota Dinas PD pada digilh-web, penataan ulang menu navigasi sidebar, penyesuaian threshold coverage serta pembaruan fixture pada digilh-api, dan otomatisasi back-merge fast-forward serta script coverage kustom pada CI/CD.
+Rilis v0.2.7 menghadirkan pembersihan dan standardisasi komponen UI shadcn serta penambahan fitur salin Nota Dinas PD pada digilh-web, penataan ulang menu navigasi sidebar, perbaikan refetch otomatis prasyarat SKPD dan daftar penomoran, serta pembaruan dependensi dan versi pada digilh-web dan digilh-api.
 
 ### Ditambahkan
 - Menambahkan komponen shadcn baru seperti accordion, alert-dialog, command, empty, item, kbd, progress, slider, toggle, dan toggle-group pada digilh-web
@@ -14,23 +14,19 @@ Rilis v0.2.7 menghadirkan pembersihan dan standardisasi komponen UI shadcn serta
 ### Diubah
 - Meralat dan memigrasi import komponen UI serta migrasi Badge variant success ke default pada digilh-web
 - Menata ulang menu navigasi sidebar menjadi grup Perencanaan & Keuangan, Layanan Publik & Lab, serta Persuratan
-- Menaikkan coverageThreshold di bunfig.toml menjadi lines = 1 dan functions = 1 pada digilh-api
-- Memperbarui workflow hotfix-sync.yml untuk menggunakan fast-forward push dengan fallback PR
-- Mengganti bun-coverage-report-action dengan script laporan coverage kustom pada workflow CI API
 
 ### Diperbaiki
 - Memperbaiki refetch otomatis prasyarat SKPD dan daftar penomoran setelah mutasi atau salin tahun pada digilh-web
-- Merapikan deklarasi variabel let menjadi const pada fixture pengujian digilh-api
 
 ### Dihapus
 - Menghapus form-alert.tsx dan search.tsx dari direktori komponen shadcn digilh-web
 
 ### Pemeliharaan
-- Memperbarui versi dependensi dan versi aplikasi pada digilh-web, digilh-api, dan root
+- Memperbarui versi dependensi dan versi aplikasi pada digilh-web dan digilh-api
 
 ## [v0.2.6] - 2027-01-01
 
-Rilis v0.2.6 membawa peningkatan fitur pada pengelolaan form RAK perencanaan, penyelarasan struktur modular pada digilh-api dan digilh-web, serta penguatan stabilitas melalui penambahan error boundary dan unit testing. Rilis ini juga mengaktifkan alur kerja back-merge otomatis untuk menjaga konsistensi antara branch main dan dev.
+Rilis v0.2.6 membawa peningkatan fitur pada pengelolaan form RAK perencanaan, penyelarasan struktur modular pada digilh-api dan digilh-web, serta penguatan stabilitas melalui penambahan error boundary dan unit testing.
 
 ### Ditambahkan
 - Endpoint dan fitur ekspor Excel untuk form RAK perencanaan
@@ -43,7 +39,7 @@ Rilis v0.2.6 membawa peningkatan fitur pada pengelolaan form RAK perencanaan, pe
 - Migrasi komponen Tabs ke Base UI yang lebih responsif
 - Sentralisasi helper format angka dan data di shared utils
 - Pemisahan file panjang menjadi modul-modul yang lebih terfokus
-- Pembaruan versi aplikasi digilh-api, digilh-web, dan root
+- Pembaruan versi aplikasi digilh-api dan digilh-web
 
 ### Diperbaiki
 - Pembersihan kelas duplikat dengan mengaktifkan rule noDuplicateClasses
@@ -58,7 +54,6 @@ Rilis v0.2.6 membawa peningkatan fitur pada pengelolaan form RAK perencanaan, pe
 - Pemberlakuan permission syncSipd: ['keuangan'] pada endpoint PATCH keuangan
 
 ### Pemeliharaan
-- Pengaktifan workflow back-merge otomatis dari main ke dev
 - Pemecahan file integration test API menjadi sub-suite terisolasi
 
 ### Breaking Changes
@@ -188,7 +183,6 @@ Rilis v0.2.1 menghadirkan modul Nota Dinas Perjalanan Dinas lengkap dengan integ
 - Penghapusan wrapper db pada digilh-api dan digilh-sync serta perintah script db/seed individual (digilh-api, digilh-sync).
 
 ### Pemeliharaan
-- Pembaruan seluruh GitHub Actions ke versi mayor terbaru (.github).
 - Pemberlakuan pengaman anti-production pada perkakas dev dan seeding (tools).
 
 ### Breaking Changes
@@ -197,7 +191,7 @@ Rilis v0.2.1 menghadirkan modul Nota Dinas Perjalanan Dinas lengkap dengan integ
 
 ## [v0.2.0] - 2026-12-18
 
-Rilis v0.2.0 menghadirkan modul Surat Pengantar terpadu pada API dan Web, penambahan skrip seed dan backup data demo, generator catatan rilis otomatis berbasis Gemini pada pipeline CI/CD, serta peningkatan runner dev lokal dan perbaikan manajemen cache.
+Rilis v0.2.0 menghadirkan modul Surat Pengantar terpadu pada API dan Web, penambahan skrip seed dan backup data demo, serta peningkatan runner dev lokal dan perbaikan manajemen cache.
 
 ### Ditambahkan
 - Modul Surat Pengantar beserta migrasi Drizzle pada digilh-api
@@ -205,14 +199,12 @@ Rilis v0.2.0 menghadirkan modul Surat Pengantar terpadu pada API dan Web, penamb
 - Skrip seed dan backup data dummy demo pada digilh-api
 - Logging console.error pada routeErrorHandler khusus lingkungan Vercel preview
 - Antarmuka lengkap Surat Pengantar dan penyesuaian cetak berbasis tema pada digilh-web
-- Skrip generator catatan rilis, judul, annotated tag, dan CHANGELOG otomatis berbasis Gemini
 - Runner dev lokal terpadu berbasis Bun dan konfigurasi mprocs
 
 ### Diubah
 - Pemisahan data mentah Surat Pengantar dengan relasi surat_keluar_id nullable dan guard NOT EXISTS
 - Penyelarasan alur edit, register, revoke, dan delete baris Surat Keluar melalui Surat Pengantar
 - Pembaruan invalidasi cache lintas modul saat aksi surat-pengantar, surat-keluar, lab-pengujian, perjalanan-dinas, dan surat-masuk
-- Pembaruan alur pipeline rilis publik untuk menampilkan paket yang berubah dan meneruskan artifact catatan rilis
 - Pembaruan dependensi dan skema Biome pada digilh-api dan digilh-web
 
 ### Diperbaiki
@@ -225,7 +217,6 @@ Rilis v0.2.0 menghadirkan modul Surat Pengantar terpadu pada API dan Web, penamb
 
 ### Pemeliharaan
 - Pembaruan versi pada digilh-api, digilh-web, dan root package.json
-- Pembaruan dokumentasi aturan Git dan panduan rilis
 
 ### Breaking Changes
 - Baris Surat Keluar yang terhubung dengan Surat Pengantar dilindungi dari perubahan atau penghapusan langsung melalui endpoint surat-keluar (422 MANAGED_BY_SURAT_PENGANTAR).
