@@ -47,3 +47,15 @@ export const eselonToString = (eselon: number | null): string => {
 	};
 	return eselonMap[numberEselon] || '';
 };
+
+export interface PangkatSnapshotInput {
+	pangkat: string | null;
+	golongan: string;
+	ruang: string | null;
+}
+
+export const formatPangkatSnapshot = (pg?: PangkatSnapshotInput | null): string | null => {
+	if (!pg) return null;
+	const gol = pg.ruang ? `${pg.golongan}/${pg.ruang}` : pg.golongan;
+	return pg.pangkat ? `${pg.pangkat} (${gol})` : gol;
+};

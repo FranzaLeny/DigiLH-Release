@@ -57,7 +57,7 @@ export const DISABLED_ACTIONS: Partial<Record<number, BeritaAction[]>> = {
 
 export const TITLE = 'Berita';
 
-export const TITLES: Record<BeritaAction | 'list', string> = {
+export const TITLES: Record<BeritaAction | 'list' | 'kategoriCreate', string> = {
 	list: `Daftar ${TITLE}`,
 	create: `Buat ${TITLE}`,
 	view: `Detail ${TITLE}`,
@@ -66,7 +66,8 @@ export const TITLES: Record<BeritaAction | 'list', string> = {
 	publish: `Publikasikan ${TITLE}`,
 	archive: `Arsipkan ${TITLE}`,
 	draft: `Kembalikan ke Draf ${TITLE}`,
-	submit: `Kirim ${TITLE}`
+	submit: `Kirim ${TITLE}`,
+	kategoriCreate: 'Tambah Kategori Berita'
 };
 
 export const PATHNAME = '/layanan/berita' as Route;

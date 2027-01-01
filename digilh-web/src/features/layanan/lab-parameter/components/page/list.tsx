@@ -133,20 +133,14 @@ export const LabParameterListPage = () => {
 								<TableCell className='text-center font-mono'>{item.urutan}</TableCell>
 								<TableCell className='text-center'>
 									<Link href={`${PATHNAME}/${item.id}/metode`}>
-										<Badge
-											className='hover:bg-secondary/80 cursor-pointer transition-colors'
-											variant='secondary'
-										>
+										<Badge className='hover:bg-secondary/80 transition-colors' variant='secondary'>
 											{metodeCount} Metode
 										</Badge>
 									</Link>
 								</TableCell>
 								<TableCell className='text-center'>
 									<Link href={`${PATHNAME}/${item.id}/baku-mutu`}>
-										<Badge
-											className='hover:bg-secondary/80 cursor-pointer transition-colors'
-											variant='secondary'
-										>
+										<Badge className='hover:bg-secondary/80 transition-colors' variant='secondary'>
 											{bakuMutuCount} Baku Mutu
 										</Badge>
 									</Link>

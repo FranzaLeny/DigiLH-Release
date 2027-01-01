@@ -225,7 +225,7 @@ export const ConfirmForm = ({ data, action, onClose }: ConfirmFormProps) => {
 	return (
 		<>
 			<LoadingOverlay isLoading={isPending}>{config.label}...</LoadingOverlay>
-			<div className='confirm-content animate-soft-pulse flex flex-col gap-4 py-3'>
+			<div className='confirm-content animate-soft-pulse gap-4 py-3'>
 				<div>
 					<p className='text-muted-foreground mb-3 text-sm'>
 						{warningActionMessage
@@ -291,7 +291,7 @@ export const ConfirmForm = ({ data, action, onClose }: ConfirmFormProps) => {
 					<p className='text-sm font-bold'>Apakah Anda Yakin?</p>
 				</div>
 			</div>
-			<div className='confirm-actions mt-4 flex justify-end gap-2'>
+			<div className='confirm-actions mt-4'>
 				<Button disabled={isPending} onClick={handleClose} variant='outline'>
 					Kembali
 				</Button>

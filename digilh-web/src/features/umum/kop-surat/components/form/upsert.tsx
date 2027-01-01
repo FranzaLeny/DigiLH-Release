@@ -314,7 +314,7 @@ export const UpsertKopSuratForm = ({ onClose, data, id }: CreateFormProps) => {
 				</Tabs>
 			</form>
 
-			<div className='bg-card mt-2 flex flex-wrap justify-center gap-4 rounded-lg border p-4 shadow-sm *:min-w-25 lg:justify-end'>
+			<div className='card mt-2 flex flex-wrap justify-center gap-4 p-4 *:min-w-25 lg:justify-end'>
 				<Popover>
 					<PopoverTrigger render={<Button className='md:grow' disabled={isLoading} variant='outline' />}>
 						Lihat Kop Surat

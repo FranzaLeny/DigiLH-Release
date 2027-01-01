@@ -8,7 +8,7 @@ import {
 	incrementPenomoranNomorUrut
 } from '@modules/umum/penomoran/penomoran.repository';
 import { resolveTemplatePenomoran } from '@modules/umum/penomoran/penomoran.service';
-import { findManyPelaksana } from '@modules/umum/perjalanan-dinas/perjalanan-dinas.repository';
+import { findManyPelaksana } from '@modules/umum/perjalanan-dinas/perjalanan-dinas-pelaksana.repository';
 import { findSkpdById } from '@modules/umum/skpd/skpd.repository';
 import type { SuratKeluarInsert } from '@modules/umum/surat-keluar/surat-keluar.model';
 import {

@@ -13,7 +13,7 @@ import { SkpdSearchParam } from '@/features/umum/skpd/components/common/field-sk
 import { DateButtonSelect } from '@/shared/components/field/date';
 import { Loading, PageLoading } from '@/shared/components/ui/loading';
 import { Button } from '@/shared/components/ui/shadcn/button';
-import { Tabs, TabsList, TabsTrigger } from '@/shared/components/ui/shadcn/tabs';
+import { Tabs, TabsList, TabsTrigger } from '@/shared/components/ui/tabs';
 import { useGetPresensiReportHarian } from '../../hooks';
 import { ReportHarianTable } from '../common/report-harian/report-harian-table';
 
@@ -145,7 +145,7 @@ export const PresensiReportHarianPage = () => {
 				render={<section />}
 				value={activeTab}
 			>
-				<TabsList className='sticky left-4 mx-auto w-fit flex-wrap lg:w-full lg:max-w-[21cm] print:hidden'>
+				<TabsList className='sticky left-4 mx-auto lg:w-full lg:max-w-[21cm] print:hidden'>
 					{ITEMS_JENIS_PEGAWAI.map((jenis) => (
 						<TabsTrigger key={jenis.value} value={jenis.value}>
 							{jenis.label}

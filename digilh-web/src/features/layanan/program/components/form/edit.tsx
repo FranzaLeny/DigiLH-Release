@@ -13,7 +13,7 @@ import { useReactQuery } from '@/shared/hooks/use-react-query';
 import { getFieldErrors } from '@/shared/lib/api-client';
 import { resetFormEmpty } from '@/shared/utils/form';
 import { zodResolver } from '@/shared/utils/zod';
-import { revalidateProgram } from '../../action';
+import { revalidateProgram } from '../../actions';
 import { QUERY_KEYS } from '../../constants';
 import { type InputUpdateSchema, type OutputUpdateSchema, ProgramUpdateSchema } from '../../schema';
 import { updateProgram } from '../../service';

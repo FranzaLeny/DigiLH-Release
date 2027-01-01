@@ -214,3 +214,48 @@ export const parseRange = (value: string | number | null | undefined) => {
 
 	return null;
 };
+
+export const formatNumber = (value: number | null | undefined): string => {
+	return new Intl.NumberFormat('id-ID').format(Number(value || 0));
+};
+
+export const formatTax = (tax: number, hasValue: number): string => {
+	if (!hasValue) return '-';
+	if (!tax) return '0%';
+	return `${tax}%`;
+};
+
+export const formatPagu = (pagu: number, hasValue?: boolean): string => {
+	const check = typeof hasValue === 'boolean' ? hasValue : pagu;
+	if (!check) return '-';
+	return formatNumber(pagu);
+};
+
+export const formatSelisih = (selisih: number, hasValue: boolean): string => {
+	if (!hasValue) return '-';
+	if (selisih === 0) return '0';
+	const formatted = formatNumber(Math.abs(selisih));
+	return selisih < 0 ? `(${formatted})` : formatted;
+};
+
+export type AccountingNumberOptions = {
+	prefix?: string;
+	emptyDisplay?: string;
+	fractionDigits?: number;
+};
+
+export const formatAccountingNumber = (
+	value: number | null | undefined,
+	options?: AccountingNumberOptions
+): string => {
+	const { prefix = '', emptyDisplay = '-', fractionDigits } = options ?? {};
+	if (!value) return emptyDisplay;
+
+	const localeOptions: Intl.NumberFormatOptions | undefined =
+		fractionDigits !== undefined
+			? { minimumFractionDigits: fractionDigits, maximumFractionDigits: fractionDigits }
+			: undefined;
+
+	const formatted = `${prefix}${Math.abs(value).toLocaleString('id-ID', localeOptions)}`;
+	return value < 0 ? `(${formatted})` : formatted;
+};

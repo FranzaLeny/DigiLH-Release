@@ -7,7 +7,7 @@ import { SyncSpjUpsertSchema } from './spj.validator';
 
 export const syncSpjFromSipdHandler = factory.createHandlers(
 	zValidator('json', SyncSpjUpsertSchema, 'Sinkronisasi Data SPJ dari SIPD'),
-	authMiddleware(),
+	authMiddleware({ syncSipd: ['keuangan'] }),
 	async (c) => {
 		const session = c.get('session');
 		const items = c.req.valid('json');

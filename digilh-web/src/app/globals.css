@@ -273,6 +273,15 @@ html {
 		transparent 100%
 	);
 }
+
+@utility no-scrollbar {
+	-ms-overflow-style: none;
+	scrollbar-width: none;
+	&::-webkit-scrollbar {
+		display: none;
+	}
+}
+
 @layer components {
 	:where(
 		.table-print > thead > tr > th,

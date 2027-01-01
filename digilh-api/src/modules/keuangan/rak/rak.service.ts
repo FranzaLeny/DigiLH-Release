@@ -1,4 +1,6 @@
-import { findAkunByKodes, findRakList } from './rak.repository';
+import { findManyAkunByCodes } from '@modules/perencanaan/akun/akun.repository';
+
+import { findAkunByKodes, findRakList, findRkaSubGiatAkunForRakForm } from './rak.repository';
 
 const uniq = <T>(arr: T[]): T[] => Array.from(new Set(arr));
 const keyBy = <T>(arr: T[], key: keyof T): Record<string, T> =>
@@ -21,6 +23,12 @@ interface RakGroupedItem {
 	nilai: number;
 	nilaiRak: number;
 	id: string;
+	kodeGiat?: string;
+	kodeProgram?: string;
+	kodeSkpd?: string;
+	kodeSubGiat?: string;
+	kodeSubSkpd?: string;
+	namaSubGiat?: string;
 }
 
 interface ResponseLaporanRak {
@@ -34,9 +42,11 @@ interface ResponseLaporanRak {
 	kegiatan: string; // [kode] nama kegiatan
 	subKegiatan: string; // [kode] nama sub kegiatan
 	nilaiAnggaran: number;
+	tahun?: number;
+	isPerubahan?: number;
 }
 
-const formatKodeNama = (kode?: string, nama?: string): string => {
+const formatKodeNama = (kode?: string | null, nama?: string | null): string => {
 	if (!kode && !nama) return '';
 	if (!kode) return nama || '';
 	if (!nama) return `${kode}`;
@@ -166,4 +176,123 @@ export const getLaporanRak = async (query: {
 	}));
 
 	return results;
+};
+
+export const getFormRakFromPerencanaan = async (query: {
+	jadwalId?: string;
+	skpdId?: string;
+	rkaSkpdId?: string;
+	rkaSubGiatId?: string;
+	withZeroData?: boolean;
+}): Promise<ResponseLaporanRak[]> => {
+	const rows = await findRkaSubGiatAkunForRakForm({ query });
+
+	if (!rows || rows.length === 0) {
+		return [];
+	}
+
+	const tahun = rows[0].tahun;
+
+	const uniqKodesAkun = uniq(
+		rows
+			.map((r) => r.kodeAkun)
+			.filter(Boolean)
+			.flatMap((kode) => {
+				const parts = kode.split('.');
+				return parts.map((_, index) => parts.slice(0, index + 1).join('.'));
+			})
+			.filter(Boolean)
+	);
+
+	const akunTahunList = await findAkunByKodes({ kodes: uniqKodesAkun, tahun });
+	const akunNamaMap = new Map<string, string>();
+	for (const a of akunTahunList) {
+		akunNamaMap.set(a.kodeAkun, a.namaAkun);
+	}
+
+	const missingKodes = uniqKodesAkun.filter((kode) => !akunNamaMap.has(kode));
+	if (missingKodes.length > 0) {
+		const fallbackAkunList = await findManyAkunByCodes({ codes: missingKodes });
+		for (const a of fallbackAkunList) {
+			if (!akunNamaMap.has(a.kodeAkun)) {
+				akunNamaMap.set(a.kodeAkun, a.namaAkun);
+			}
+		}
+	}
+
+	const grouped: Record<
+		string,
+		Omit<ResponseLaporanRak, 'laporan'> & { laporan: Record<string, RakGroupedItem> }
+	> = {};
+
+	for (const item of rows) {
+		const id = item.rkaSubGiatId;
+		if (!grouped[id]) {
+			grouped[id] = {
+				subGiatId: id,
+				urusan: formatKodeNama(item.kodeUrusan, item.namaUrusan),
+				bidangUrusan: formatKodeNama(item.kodeBidangUrusan, item.namaBidangUrusan),
+				skpd: formatKodeNama(item.kodeSkpd, item.namaSkpd),
+				subSkpd: formatKodeNama(item.kodeSubSkpd || item.kodeSkpd, item.namaSubSkpd || item.namaSkpd),
+				program: formatKodeNama(item.kodeProgram, item.namaProgram),
+				kegiatan: formatKodeNama(item.kodeGiat, item.namaGiat),
+				subKegiatan: formatKodeNama(item.kodeSubGiat, item.namaSubGiat),
+				nilaiAnggaran: 0,
+				tahun: item.tahun,
+				isPerubahan: item.isPerubahan,
+				laporan: {}
+			};
+		}
+
+		const nilai = Number(item.nilai) || 0;
+		grouped[id].nilaiAnggaran += nilai;
+
+		const parts = item.kodeAkun.split('.');
+		parts.forEach((_, index) => {
+			const akunKey = parts.slice(0, index + 1).join('.');
+			const isAncestor = item.kodeAkun !== akunKey;
+			if (!grouped[id].laporan[akunKey]) {
+				grouped[id].laporan[akunKey] = {
+					kodeAkun: akunKey,
+					namaAkun: akunNamaMap.get(akunKey) || akunKey,
+					isGroup: isAncestor,
+					rak: Array(12).fill(0),
+					spj: { realisasi: Array(12).fill(0), nilaiRealisasi: 0 },
+					subGiatId: item.subGiatId,
+					jadwalId: item.jadwalId,
+					nilai,
+					nilaiRak: 0,
+					id: `${id}-${akunKey}`,
+					kodeGiat: item.kodeGiat,
+					kodeProgram: item.kodeProgram,
+					kodeSkpd: item.kodeSkpd,
+					kodeSubGiat: item.kodeSubGiat,
+					kodeSubSkpd: item.kodeSubSkpd || item.kodeSkpd,
+					namaSubGiat: item.namaSubGiat
+				};
+			} else {
+				grouped[id].laporan[akunKey].nilai += nilai;
+				if (isAncestor) {
+					grouped[id].laporan[akunKey].isGroup = true;
+				}
+			}
+		});
+	}
+
+	return Object.values(grouped).map((group) => ({
+		subGiatId: group.subGiatId,
+		laporan: Object.values(group.laporan).sort((a, b) =>
+			a.kodeAkun.localeCompare(b.kodeAkun, undefined, { numeric: true })
+		),
+		urusan: group.urusan,
+		bidangUrusan: group.bidangUrusan,
+		skpd: group.skpd,
+		subSkpd: group.subSkpd,
+		program: group.program,
+		kegiatan: group.kegiatan,
+		subKegiatan: group.subKegiatan,
+		nilaiAnggaran: group.nilaiAnggaran,
+		tahun: group.tahun,
+		isPerubahan: group.isPerubahan
+	}));
 };

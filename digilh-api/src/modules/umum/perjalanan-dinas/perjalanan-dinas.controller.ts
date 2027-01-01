@@ -29,12 +29,10 @@ import {
 	PerjalananDinasReportPelaksanaSchema,
 	PerjalananDinasUpdateSchema
 } from './perjalanan-dinas.validator';
+import { getPerjalananDinasRegister } from './perjalanan-dinas-agenda.service';
 import { getOrGenerateLaporan } from './perjalanan-dinas-laporan.service';
-import {
-	getPerjalananDinasRegister,
-	proposePerjalananDinas,
-	registerPerjalananDinas
-} from './perjalanan-dinas-register.service';
+import { proposePerjalananDinas } from './perjalanan-dinas-propose.service';
+import { registerPerjalananDinas } from './perjalanan-dinas-register.service';
 
 export const getPerjalananDinasListHandler = factory.createHandlers(
 	authMiddleware({ perjalanan_dinas: ['list'] }),

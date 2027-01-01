@@ -6,7 +6,7 @@ import { notFound, useParams } from 'next/navigation';
 
 import { DialogSection } from '@/shared/components/template/dialog-section';
 import { PageLoading } from '@/shared/components/ui/loading';
-import { TITLES } from '../../constants';
+import { QUERY_KEYS, TITLES } from '../../constants';
 import { getUser } from '../../service';
 import type { AuthUser } from '../../types';
 import { UserEditForm } from '../form/user-edit';
@@ -22,7 +22,7 @@ export const UserEditPage = ({ isModal }: { isModal?: boolean }) => {
 	const { userId } = useParams<{ userId: string }>();
 
 	const { data, isFetching } = useQuery({
-		queryKey: ['user', userId],
+		queryKey: QUERY_KEYS.userDetail(userId),
 		queryFn: () => getUser({ query: { id: userId } }).then((res) => res.data as AuthUser)
 	});
 

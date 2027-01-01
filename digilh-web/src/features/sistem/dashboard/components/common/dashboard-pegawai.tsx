@@ -23,6 +23,7 @@ import { Skeleton } from '@/shared/components/ui/shadcn/skeleton';
 import { APP_DOWNLOAD_URL } from '@/shared/config/app-config';
 import { cn } from '@/shared/utils/css';
 import { formatDate } from '@/shared/utils/date';
+import { DashboardStatCard } from './dashboard-stat-card';
 
 type DashboardPegawaiProps = { pegawai: MePegawai };
 
@@ -199,76 +200,36 @@ export const DashboardPegawai = ({ pegawai }: DashboardPegawaiProps) => {
 
 			{/* Stats Cards Section dengan support Dark Mode penuh */}
 			<div className='flex w-full flex-wrap gap-4 *:min-w-xs *:flex-1'>
-				{/* Card Hari Hadir */}
-				<Card className='overflow-hidden border-none bg-linear-to-br from-emerald-500/10 to-teal-500/10 shadow-sm transition-all duration-200 hover:scale-[1.02] dark:from-emerald-500/20 dark:to-teal-500/20'>
-					<CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
-						<CardTitle className='text-sm font-bold text-emerald-800 dark:text-emerald-300'>
-							Hari Hadir
-						</CardTitle>
-						<CheckCircle2Icon className='h-5 w-5 text-emerald-600 dark:text-emerald-400' />
-					</CardHeader>
-					<CardContent>
-						{loadingReport ? (
-							<Skeleton className='h-8 w-20 bg-emerald-200/50' />
-						) : (
-							<div className='text-3xl font-bold text-emerald-950 dark:text-emerald-50'>
-								{stats.totalHadir} Hari
-							</div>
-						)}
-						<p className='mt-1 text-xs text-emerald-700 dark:text-emerald-400'>
-							Kehadiran terisi lengkap di bulan ini
-						</p>
-					</CardContent>
-				</Card>
-
-				{/* Card Absen Tidak Lengkap */}
-				<Card className='overflow-hidden border-none bg-linear-to-br from-rose-500/10 to-red-500/10 shadow-sm transition-all duration-200 hover:scale-[1.02] dark:from-rose-500/20 dark:to-red-500/20'>
-					<CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
-						<CardTitle className='text-sm font-bold text-rose-800 dark:text-rose-300'>
-							Absen Tidak Lengkap
-						</CardTitle>
-						<AlertCircleIcon className='h-5 w-5 text-rose-600 dark:text-rose-400' />
-					</CardHeader>
-					<CardContent>
-						{loadingReport ? (
-							<Skeleton className='h-8 w-20 bg-rose-200/50' />
-						) : (
-							<div className='text-3xl font-bold text-rose-950 dark:text-rose-50'>
-								{stats.totalTidakLengkap} Hari
-							</div>
-						)}
-						<p className='mt-1 text-xs text-rose-700 dark:text-rose-400'>
-							Hanya melakukan absen Masuk/Pulang saja
-						</p>
-					</CardContent>
-				</Card>
-
-				<Card className='overflow-hidden border-none bg-linear-to-br from-blue-500/10 to-indigo-500/10 shadow-sm transition-all duration-200 hover:scale-[1.02] dark:from-blue-500/20 dark:to-indigo-500/20'>
-					<CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
-						<CardTitle className='text-sm font-bold text-blue-800 dark:text-blue-300'>
-							Total Jam Kerja
-						</CardTitle>
-						<ClockIcon className='h-5 w-5 text-blue-600 dark:text-blue-400' />
-					</CardHeader>
-					<CardContent>
-						{loadingReport ? (
-							<Skeleton className='h-8 w-20 bg-blue-200/50' />
-						) : (
-							<div className='text-3xl font-bold text-blue-950 dark:text-blue-50'>
-								{stats.totalJamKerja} Jam
-							</div>
-						)}
-						<p className='mt-1 text-xs text-blue-700 dark:text-blue-400'>
-							Akumulasi jam kerja bulan berjalan
-						</p>
-					</CardContent>
-				</Card>
+				<DashboardStatCard
+					description='Kehadiran terisi lengkap di bulan ini'
+					icon={CheckCircle2Icon}
+					isLoading={loadingReport}
+					title='Hari Hadir'
+					tone='emerald'
+					value={`${stats.totalHadir} Hari`}
+				/>
+				<DashboardStatCard
+					description='Hanya melakukan absen Masuk/Pulang saja'
+					icon={AlertCircleIcon}
+					isLoading={loadingReport}
+					title='Absen Tidak Lengkap'
+					tone='rose'
+					value={`${stats.totalTidakLengkap} Hari`}
+				/>
+				<DashboardStatCard
+					description='Akumulasi jam kerja bulan berjalan'
+					icon={ClockIcon}
+					isLoading={loadingReport}
+					title='Total Jam Kerja'
+					tone='blue'
+					value={`${stats.totalJamKerja} Jam`}
+				/>
 			</div>
 
 			{/* Main Grid: Aktivitas Hari Ini & Kalender */}
 			<div className='grid gap-6 @2xl:grid-cols-[1fr_400px]'>
 				{/* Kolom Aktivitas Hari Ini (Kiri) */}
-				<Card className='flex h-105 flex-col overflow-hidden'>
+				<Card className='h-105'>
 					<CardHeader className='flex flex-initial flex-row items-center justify-between border-b pb-4'>
 						<div>
 							<CardTitle className='text-base font-bold'>Aktivitas Absen Hari Ini</CardTitle>
@@ -364,7 +325,7 @@ export const DashboardPegawai = ({ pegawai }: DashboardPegawaiProps) => {
 				</Card>
 
 				{/* Kolom Kalender Kehadiran (Kanan) */}
-				<Card className='flex h-105 flex-col'>
+				<Card className='h-105'>
 					<CardHeader className='border-b pb-4'>
 						<CardTitle className='flex items-center gap-2 text-base font-bold'>
 							<CalendarDaysIcon className='size-4 text-blue-600 dark:text-blue-400' />

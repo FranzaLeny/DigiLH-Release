@@ -1,6 +1,7 @@
 import { STATUS } from '@core/constants/status';
 import db, { type DbTransaction } from '@core/lib/db';
 import { AppError, resolveOrThrow, unprocessableEntity, validateOrThrow } from '@core/utils/error';
+import { formatPangkatSnapshot } from '@core/utils/pegawai';
 import { findPegawaiById } from '@modules/umum/pegawai/pegawai.repository';
 import {
 	decrementPenomoranNomorUrut,
@@ -31,14 +32,6 @@ import {
 } from './surat-masuk.repository';
 
 export type GetSuratMasukListOptions = FindManySuratMasukOptions & { page?: number };
-
-const formatPangkatSnapshot = (
-	pg?: { pangkat: string | null; golongan: string; ruang: string | null } | null
-): string | null => {
-	if (!pg) return null;
-	const gol = pg.ruang ? `${pg.golongan}/${pg.ruang}` : pg.golongan;
-	return pg.pangkat ? `${pg.pangkat} (${gol})` : gol;
-};
 
 const validatePenomoranSuratMasuk = async (params: {
 	penomoranId: string;

@@ -21,6 +21,10 @@ export const PAPER_SIZES: Record<PaperSizeKey, PaperDimension> = {
 	letter: { width: 216, height: 279, label: 'Letter (216 × 279 mm)' }
 };
 
+export const PAPER_SIZE_OPTIONS: Array<{ value: PaperSizeKey; label: string }> = (
+	Object.keys(PAPER_SIZES) as PaperSizeKey[]
+).map((key) => ({ value: key, label: PAPER_SIZES[key].label }));
+
 export type CSSPageType = {
 	marginTop: number;
 	marginBottom: number;

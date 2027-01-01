@@ -73,7 +73,7 @@ export const ConfirmForm = ({ data, action, onClose }: ConfirmFormProps) => {
 				<p>{config?.dialogMessage(data?.pegawai?.nama || '', data?.tanggal || '')}</p>
 				<p className='text-sm font-bold'>Apakah Anda Yakin?</p>
 			</div>
-			<div className='confirm-actions mt-4 flex justify-end gap-3 border-t pt-4'>
+			<div className='confirm-actions mt-4 gap-3 border-t pt-4'>
 				<Button disabled={isPending} onClick={onClose} variant='destructive'>
 					Kembali
 				</Button>

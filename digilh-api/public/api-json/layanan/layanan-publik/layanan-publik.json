@@ -112,6 +112,12 @@
 							}
 						},
 						"description": "List of active public services"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
 					}
 				},
 				"summary": "List Layanan Publik",
@@ -195,6 +201,12 @@
 							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
 						},
 						"description": "Data not found"
+					},
+					"422": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "LAYANAN_PUBLIK_LOCKED"
 					}
 				},
 				"security": [{ "bearerAuth": [] }],

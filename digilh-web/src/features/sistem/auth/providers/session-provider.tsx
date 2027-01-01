@@ -3,8 +3,7 @@
 import type { SessionQueryParams } from 'better-auth';
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useState } from 'react';
 
-import { adminRoles } from '../auth-access';
-import { getMePegawai, useSession } from '../service';
+import { getMePegawai, isAdminRole, useSession } from '../service';
 import type { AuthSession, AuthUser, MePegawai } from '../types';
 
 type SessionContextType = {
@@ -45,7 +44,7 @@ export const SessionProvider = ({ children }: { children: ReactNode }) => {
 			refetchPegawai();
 		}
 	}, [isPending, refetchPegawai]);
-	const isAdmin = data?.user?.role?.split(',')?.includes(adminRoles) || false;
+	const isAdmin = isAdminRole(data?.user?.role);
 	const value: SessionContextType = {
 		session: data?.session,
 		user: data?.user,

@@ -13,7 +13,7 @@ import type {
 } from '@/features/umum/perjalanan-dinas/schema';
 import { FormAutocompleteField } from '@/shared/components/field/autocomplete';
 import { FormTextField } from '@/shared/components/field/text';
-import { TabsContent } from '@/shared/components/ui/shadcn/tabs';
+import { TabsContent } from '@/shared/components/ui/tabs';
 import { LIST_ALAT_ANGKUT, LIST_TINGKAT_PD } from '../../../constants';
 
 type TabAnggaranProps = {

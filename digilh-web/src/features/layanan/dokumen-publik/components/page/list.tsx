@@ -11,7 +11,6 @@ import {
 } from 'lucide-react';
 
 import { useSessionContext } from '@/features/sistem/auth/providers/session-provider';
-import { getPermissions } from '@/features/sistem/auth/service';
 import { Loading } from '@/shared/components/ui/loading';
 import { StatusBadge } from '@/shared/components/ui/status';
 import {
@@ -34,7 +33,7 @@ import {
 	STATUS_DOKUMEN_PUBLIK,
 	TITLES
 } from '../../constants';
-import { getDokumenPublikActions } from '../../service';
+import { getDokumenPublikActions, getKategoriDokumenActions } from '../../service';
 import type { DokumenPublikListItem } from '../../types';
 
 const ACTION_ICONS: { key: DokumenPublikAction; Icon: LucideIcon; isConfirm?: boolean }[] = [
@@ -66,7 +65,7 @@ export const DokumenPublikListPage = () => {
 	const { user } = useSessionContext();
 	const actions = getDokumenPublikActions({ userRole: user?.role });
 	const canCreate = actions.has('create');
-	const canCreateKategori = getPermissions('kategori_dokumen', user?.role).has('create');
+	const canCreateKategori = getKategoriDokumenActions({ userRole: user?.role }).has('create');
 
 	const { data, meta, isLoading, isRefetching, refetch } = usePaginationQuery<DokumenPublikListItem>(
 		{ endpoint: API_PATH, queryKey: QUERY_KEYS.list(), pathname: PATHNAME, params: PARAMS }

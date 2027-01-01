@@ -20,7 +20,7 @@ import { FormTextField } from '@/shared/components/field/text';
 import { FormTextareaField } from '@/shared/components/field/textarea';
 import { Button } from '@/shared/components/ui/shadcn/button';
 import { TableCell } from '@/shared/components/ui/shadcn/table';
-import { TabsContent } from '@/shared/components/ui/shadcn/tabs';
+import { TabsContent } from '@/shared/components/ui/tabs';
 import { STATUS } from '@/shared/constants/status';
 import { differenceInDays, formatPlainDate, parsePlainDate } from '@/shared/utils/date';
 import type { InputNotaDinasSchema, OutputNotaDinasSchema } from '../../../schema';

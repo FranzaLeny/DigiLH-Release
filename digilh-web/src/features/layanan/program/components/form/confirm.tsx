@@ -9,7 +9,7 @@ import { Button } from '@/shared/components/ui/shadcn/button';
 import { STATUS_LABEL } from '@/shared/constants/status';
 import { useReactQuery } from '@/shared/hooks/use-react-query';
 import { getResponseError } from '@/shared/lib/api-client';
-import { revalidateProgram } from '../../action';
+import { revalidateProgram } from '../../actions';
 import { PATHNAME, type ProgramAction, QUERY_KEYS, TITLES } from '../../constants';
 import {
 	activateProgram,

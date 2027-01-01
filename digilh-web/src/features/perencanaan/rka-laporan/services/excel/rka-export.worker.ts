@@ -88,7 +88,7 @@ self.onmessage = async (
 				: payload.pendapatan?.anggotaTapd
 		);
 
-		generateSheetSettings({
+		await generateSheetSettings({
 			workbook,
 			namaTtd: settings?.namaKepalaSkpd,
 			namaSkpd:
@@ -158,7 +158,6 @@ self.onmessage = async (
 				} else if (dummyRincian.length > 0 && isEmptyRincian) {
 					rincianGiat.rincian = dummyRincian;
 				}
-				// if (i > 0) break; // TODO: Remove this if we want to export all rincian
 
 				await generateSheetRkaRinci({
 					workbook,

@@ -108,7 +108,7 @@ export const PengaduanReportPage = () => {
 		!isPending && getPengaduanActions({ status: data.status, userRole: user?.role }).has('view');
 
 	return (
-		<div className='mx-auto h-fit h-fit min-h-screen w-fit space-y-2 print:p-0'>
+		<div className='mx-auto h-fit min-h-screen w-fit space-y-2 print:p-0'>
 			<div className='sticky top-14 z-10 flex flex-col flex-wrap gap-3 rounded p-2 backdrop-blur-lg md:flex-row md:gap-6 print:hidden'>
 				<form className='md:grow' onSubmit={handleEmailChange}>
 					<ButtonGroup className='w-full'>

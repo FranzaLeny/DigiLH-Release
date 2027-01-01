@@ -204,7 +204,7 @@ export const VerificationForm = ({ data, onClose }: VerificationFormProps) => {
 				</DialogContent>
 			</Dialog>
 
-			<div className='form-actions mt-6 flex justify-end border-t pt-4'>
+			<div className='form-actions mt-6 border-t pt-4'>
 				<Button className='text-xs font-medium' onClick={onClose} type='button' variant='outline'>
 					Kembali
 				</Button>

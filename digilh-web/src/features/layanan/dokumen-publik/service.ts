@@ -3,11 +3,15 @@ import { STATUS } from '@/shared/constants/status';
 import { apiDelete, apiGet, apiPatch, apiPost } from '@/shared/lib/api-client';
 import {
 	ACCESS,
+	ACCESS_KATEGORI,
 	ACTIONS,
 	ACTIONS_PERMISSION,
 	API_PATH,
 	DISABLED_ACTIONS,
-	type DokumenPublikAction
+	type DokumenPublikAction,
+	KATEGORI_ACTIONS,
+	KATEGORI_ACTIONS_PERMISSION,
+	type KategoriDokumenAction
 } from './constants';
 import type {
 	DokumenPublikCreateInput,
@@ -83,6 +87,24 @@ export const getDokumenPublikActions = (args: {
 		const permission = ACTIONS_PERMISSION[action];
 		if (permission && !permissions.has(permission)) {
 			actions.delete(action);
+		}
+	}
+
+	return actions;
+};
+
+export const getKategoriDokumenActions = ({
+	userRole
+}: {
+	userRole?: string | null;
+}): Set<KategoriDokumenAction> => {
+	const actions = new Set<KategoriDokumenAction>();
+	if (!userRole) return actions;
+
+	const permissions = getPermissions(ACCESS_KATEGORI, userRole);
+	for (const action of KATEGORI_ACTIONS) {
+		if (permissions.has(KATEGORI_ACTIONS_PERMISSION[action])) {
+			actions.add(action);
 		}
 	}
 

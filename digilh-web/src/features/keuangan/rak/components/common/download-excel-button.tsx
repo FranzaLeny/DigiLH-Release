@@ -10,7 +10,7 @@ import { Button } from '@/shared/components/ui/shadcn/button';
 import { Spinner } from '@/shared/components/ui/shadcn/spinner';
 import { QUERY_KEYS } from '../../constants';
 import { useRakExportWorker } from '../../hooks/use-rak-export-worker';
-import { getLaporanRak } from '../../service';
+import { getFormRakPerencanaan, getLaporanRak } from '../../service';
 
 type DownloadExcelButtonProps = { jadwalId?: string | null; skpdId?: string | null; tahun: number };
 
@@ -31,13 +31,32 @@ export const DownloadExcelButton = ({ jadwalId, skpdId, tahun }: DownloadExcelBu
 				queryFn: () => getLaporanRak({ skpdId, jadwalId })
 			});
 
-			if (!res?.items || res.items.length === 0) {
-				toast.error('Tidak ada data RAK untuk diexport');
+			if (res?.items && res.items.length > 0) {
+				const namaSkpd = res.items[0]?.skpd || 'SKPD';
+				await exportRak(res.items, tahun, settings, namaSkpd);
 				return;
 			}
 
-			const namaSkpd = res.items[0]?.skpd || 'SKPD';
-			await exportRak(res.items, tahun, settings, namaSkpd);
+			// Fallback: jika data RAK belum tersedia, bentuk Form RAK kosong dari data perencanaan
+			const formRes = await queryClient.query({
+				queryKey: QUERY_KEYS.formPerencanaan({ skpdId, jadwalId }),
+				queryFn: () => getFormRakPerencanaan({ skpdId, jadwalId })
+			});
+
+			if (!formRes?.items || formRes.items.length === 0) {
+				toast.error('Tidak ada data RAK maupun data perencanaan untuk diexport');
+				return;
+			}
+
+			const firstItem = formRes.items[0];
+			const resolvedTahun = firstItem?.tahun || tahun;
+			const namaSkpd = firstItem?.skpd || 'SKPD';
+			const subTahapLabel = firstItem?.isPerubahan === 1 ? 'PERGESERAN' : 'RAK';
+			toast.info('Data RAK belum tersedia, mengunduh Form RAK kosong dari data perencanaan');
+			await exportRak(formRes.items, resolvedTahun, settings, namaSkpd, {
+				emptyMonths: true,
+				subTahapLabel
+			});
 		} catch (error) {
 			console.error(error);
 			toast.error('Gagal mengunduh dokumen Excel RAK');
@@ -49,12 +68,7 @@ export const DownloadExcelButton = ({ jadwalId, skpdId, tahun }: DownloadExcelBu
 	const isDisabled = !jadwalId || !skpdId || isDownloading || isExporting;
 
 	return (
-		<Button
-			className='cursor-pointer'
-			disabled={isDisabled}
-			onClick={handleDownload}
-			variant='outline'
-		>
+		<Button disabled={isDisabled} onClick={handleDownload} variant='outline'>
 			{isDownloading || isExporting ? (
 				<Spinner className='size-4' />
 			) : (

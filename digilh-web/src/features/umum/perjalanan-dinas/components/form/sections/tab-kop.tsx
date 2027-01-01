@@ -3,7 +3,7 @@
 import { type Control, useWatch } from 'react-hook-form';
 
 import { FormKopSuratField } from '@/features/umum/kop-surat/components/common/field-kop-surat';
-import { TabsContent } from '@/shared/components/ui/shadcn/tabs';
+import { TabsContent } from '@/shared/components/ui/tabs';
 import { STATUS } from '@/shared/constants/status';
 import type { InputCreateSchema, OutputCreateSchema } from '../../../schema';
 

@@ -288,12 +288,7 @@ export const CreateForm = ({ isPublic }: { isPublic?: boolean }) => {
 						<TabsList>
 							{STEPS.map((step) =>
 								isPublic && step.id === 'penerima' ? null : (
-									<TabsTrigger
-										className='1'
-										disabled={isPending || isSubmitting}
-										key={step.id}
-										value={step.id}
-									>
+									<TabsTrigger disabled={isPending || isSubmitting} key={step.id} value={step.id}>
 										{step.title}
 									</TabsTrigger>
 								)
@@ -320,7 +315,7 @@ export const CreateForm = ({ isPublic }: { isPublic?: boolean }) => {
 					</Tabs>
 				</form>
 			</FormProvider>
-			<div className='bg-card mt-2 grid grid-cols-2 gap-4 rounded-lg border p-4 shadow-sm lg:grid-cols-4 lg:p-6'>
+			<div className='card mt-2 grid grid-cols-2 gap-4 lg:grid-cols-4'>
 				<Button
 					className='col-start-1 row-start-2 lg:row-start-1'
 					disabled={isSubmitting}

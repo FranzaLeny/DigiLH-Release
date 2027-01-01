@@ -10,6 +10,7 @@ import { STATUS_LABEL } from '@/shared/constants/status';
 import { cn } from '@/shared/utils/css';
 import { formatDate, formatTime } from '@/shared/utils/date';
 import { formatNip } from '@/shared/utils/nip';
+import { QUERY_KEYS } from '../../constants';
 import type { Pengaduan } from '../../types';
 import { FotoBukti } from '../common/foto-bukti';
 
@@ -38,7 +39,7 @@ export const DetailPengaduan = (props: DetailPengaduanProps) => {
 	const buktiTindakan = data.buktiTindakan?.split(',').filter(Boolean) || [];
 
 	const { data: grCode } = useQuery({
-		queryKey: ['qr-code', data.id + data.updatedBy + data.createdBy],
+		queryKey: QUERY_KEYS.qrCode(`${data.id}${data.updatedBy}${data.createdBy}`),
 		queryFn: async () => {
 			const qr = await toDataURL(data.id).catch(() => null);
 			const penerima = data.createdByUser ? qr : null;

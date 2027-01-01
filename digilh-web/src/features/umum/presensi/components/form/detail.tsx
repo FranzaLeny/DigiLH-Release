@@ -56,7 +56,7 @@ export const LogDetailView = ({ data, onClose }: LogDetailViewProps) => {
 					value={data.tipe}
 				/>
 			</div>
-			<div className='form-actions mt-6 flex justify-end border-t pt-4'>
+			<div className='form-actions mt-6 border-t pt-4'>
 				<Button className='text-xs font-medium' onClick={handleClose} type='button' variant='outline'>
 					Kembali
 				</Button>

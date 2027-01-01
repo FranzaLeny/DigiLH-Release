@@ -1,5 +1,3 @@
-'use client';
-
 import { CalendarIcon, ClockIcon, EyeIcon, UserIcon } from 'lucide-react';
 
 import { ImageStorage } from '@/shared/components/ui/image';

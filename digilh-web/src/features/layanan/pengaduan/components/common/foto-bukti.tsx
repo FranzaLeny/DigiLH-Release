@@ -6,11 +6,10 @@ export const FotoBukti = ({ src, children }: { src?: string; children?: React.Re
 			<div className='relative h-fit w-full'>
 				<ImageStorage
 					alt={`Bukti Pengaduan`}
-					className='object-fill object-center'
+					className='w-full object-fill object-center'
 					height={300}
 					quality={50}
 					src={src}
-					style={{ width: '100%' }}
 					width={400}
 				/>
 			</div>

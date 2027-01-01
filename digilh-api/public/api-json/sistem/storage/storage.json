@@ -6,6 +6,18 @@
 				"required": ["error", "message"],
 				"type": "object"
 			},
+			"Meta": {
+				"properties": {
+					"currentPage": { "type": "integer" },
+					"limit": { "type": "integer" },
+					"nextPage": { "type": ["integer", "null"] },
+					"prevPage": { "type": ["integer", "null"] },
+					"total": { "type": "integer" },
+					"totalPages": { "type": "integer" }
+				},
+				"required": ["total", "totalPages", "currentPage", "nextPage", "prevPage", "limit"],
+				"type": "object"
+			},
 			"StorageDeleteResponse": {
 				"properties": { "deleted": { "type": "boolean" } },
 				"required": ["deleted"],

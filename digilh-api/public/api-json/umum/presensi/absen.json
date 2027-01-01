@@ -111,6 +111,24 @@
 							}
 						},
 						"description": "Paginated list of Absen"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
 					}
 				},
 				"security": [{ "bearerAuth": [] }],
@@ -149,6 +167,18 @@
 						},
 						"description": "Validation error"
 					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					},
 					"409": {
 						"content": {
 							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
@@ -184,6 +214,24 @@
 						},
 						"description": "Absen deleted successfully"
 					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					},
 					"404": {
 						"content": {
 							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
@@ -210,6 +258,24 @@
 							"application/json": { "schema": { "$ref": "#/components/schemas/AbsenDetail" } }
 						},
 						"description": "Absen details"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
 					},
 					"404": {
 						"content": {
@@ -262,6 +328,18 @@
 						},
 						"description": "Validation error"
 					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					},
 					"404": {
 						"content": {
 							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
@@ -271,6 +349,59 @@
 				},
 				"security": [{ "bearerAuth": [] }],
 				"summary": "Update Absen",
+				"tags": ["Presensi Absen"]
+			}
+		},
+		"/umum/presensi/absen/pegawai": {
+			"get": {
+				"parameters": [
+					{
+						"in": "query",
+						"name": "bulan",
+						"schema": { "maximum": 12, "minimum": 1, "type": "integer" }
+					},
+					{
+						"in": "query",
+						"name": "tahun",
+						"schema": { "maximum": 2100, "minimum": 2000, "type": "integer" }
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"items": { "items": { "$ref": "#/components/schemas/AbsenList" }, "type": "array" }
+									},
+									"required": ["items"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "Daftar absen pegawai yang sedang login"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "List Absen by Pegawai",
 				"tags": ["Presensi Absen"]
 			}
 		}

@@ -116,7 +116,7 @@ export const KeywordsPills = () => {
 			<span className='font-medium'>Populer:</span>
 			{quickKeywords.map((kw) => (
 				<button
-					className='border-border/70 bg-card text-muted-foreground cursor-pointer rounded-md border px-2 py-0.5 transition-colors hover:border-emerald-800 hover:text-emerald-800 dark:hover:text-emerald-400'
+					className='border-border/70 bg-card text-muted-foreground rounded-md border px-2 py-0.5 transition-colors hover:border-emerald-800 hover:text-emerald-800 dark:hover:text-emerald-400'
 					key={kw.label}
 					onClick={() => handleKeywordClick(kw.target)}
 					type='button'

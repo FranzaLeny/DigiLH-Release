@@ -10,7 +10,7 @@ import type {
 	OutputCreateSchema
 } from '@/features/umum/perjalanan-dinas/schema';
 import { FormTextField } from '@/shared/components/field/text';
-import { TabsContent } from '@/shared/components/ui/shadcn/tabs';
+import { TabsContent } from '@/shared/components/ui/tabs';
 
 type TabPenandatanganProps = {
 	control: Control<InputCreateSchema, unknown, OutputCreateSchema>;

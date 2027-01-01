@@ -40,14 +40,14 @@ export const PerjalananDinasLaporanPage = ({ isModal }: { isModal?: boolean }) =
 
 	if (isModal) {
 		return (
-			<DialogSection className='sm:max-w-2xl' title={title}>
+			<DialogSection title={title}>
 				{(onClose) => <LaporanForm data={data} isModal={true} onClose={onClose} />}
 			</DialogSection>
 		);
 	}
 
 	return (
-		<FormSection className='max-w-3xl' title={title}>
+		<FormSection title={title}>
 			<LaporanForm data={data} isModal={false} />
 		</FormSection>
 	);

@@ -107,3 +107,8 @@ export const parseRange = (value: string | number | null | undefined) => {
 
 	return null;
 };
+
+export const formatNumber = (val: string | number | null | undefined): number => {
+	if (!val) return 0;
+	return typeof val === 'number' ? val : Number(val) || 0;
+};

@@ -35,10 +35,10 @@ export const parseNip = (nip: string, isPns = true): NipInfo => {
 	}
 };
 
-export function detectJenisNip(
+export const detectJenisNip = (
 	rawNip?: string | null,
 	withInvalid: boolean = false
-): 'NIP' | 'NIPPPK' | 'INVALID' {
+): 'NIP' | 'NIPPPK' | 'INVALID' => {
 	const digits = rawNip?.replace(/\D/g, '') || '';
 
 	// Pastikan 18 digit & digit ke-15 adalah 1 (pria) atau 2 (wanita)
@@ -60,7 +60,7 @@ export function detectJenisNip(
 	}
 
 	return withInvalid ? 'INVALID' : 'NIP';
-}
+};
 
 export const formatNip = (nip?: string | null, prefix?: string) => {
 	const cleanDigits = nip?.replace(/\D/g, '');

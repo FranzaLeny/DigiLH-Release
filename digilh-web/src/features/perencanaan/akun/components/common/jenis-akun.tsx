@@ -1,5 +1,3 @@
-'use client';
-
 import { FieldWrapper } from '@/shared/components/field/field-wrapper';
 import {
 	Combobox,

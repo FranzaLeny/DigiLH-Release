@@ -1,5 +1,3 @@
-'use client';
-
 import { Badge } from '@/shared/components/ui/shadcn/badge';
 import { cn } from '@/shared/utils/css';
 import { STATUS_MUTU_CONFIG } from '../../constants';

@@ -1,8 +1,7 @@
 'use server';
 
 import { getServerSession } from '@/features/sistem/auth/actions';
-import { getPermissions } from '@/features/sistem/auth/service';
-import { ACCESS, PUBLIC_PENGADUAN_MAX_FILES } from './constants';
+import { PUBLIC_PENGADUAN_MAX_FILES } from './constants';
 import {
 	checkR2ObjectExists,
 	createR2PresignedPutUrl,
@@ -10,6 +9,7 @@ import {
 	isKeyMatchingEntity,
 	isStorageKeyOwnedByUser
 } from './server';
+import { getStorageActions } from './service';
 import type { DeleteStorageFileResult, PresignedRequestParams, StorageEntity } from './types';
 import { cleanStorageKey } from './utils';
 
@@ -47,8 +47,8 @@ export const getStoragePresignedUrlAction = async <E extends StorageEntity>(
 		const session = await getServerSession();
 		if (!session?.user) return null;
 
-		const permissions = getPermissions(ACCESS, session.user.role);
-		if (!permissions.has('create')) return null;
+		const actions = getStorageActions({ userRole: session.user.role });
+		if (!actions.has('create')) return null;
 
 		return await createR2PresignedPutUrl(params);
 	} catch {
@@ -77,11 +77,11 @@ export const deleteStorageFileAction = async (
 			return { success: false, error: 'Prefix key file tidak sesuai entitas.', key: cleanedKey };
 		}
 
-		const permissions = getPermissions(ACCESS, session.user.role);
-		const isFullDelete = permissions.has('delete');
+		const actions = getStorageActions({ userRole: session.user.role });
+		const isFullDelete = actions.has('delete');
 
 		if (!isFullDelete) {
-			if (!permissions.has('deleteOwned') || !isStorageKeyOwnedByUser(cleanedKey, session.user.id)) {
+			if (!actions.has('deleteOwned') || !isStorageKeyOwnedByUser(cleanedKey, session.user.id)) {
 				return {
 					success: false,
 					error: 'Anda hanya dapat menghapus file milik Anda sendiri.',

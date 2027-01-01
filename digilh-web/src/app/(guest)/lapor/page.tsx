@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
 
 import { LaporPage } from '@/features/layanan/pengaduan/components/page/lapor';
+import { TITLES } from '@/features/layanan/pengaduan/constants';
 
 export const metadata: Metadata = {
-	title: 'Layanan Pengaduan',
+	title: TITLES.guestList,
 	description: 'Sampaikan aspirasi dan pengaduan Anda'
 };
 

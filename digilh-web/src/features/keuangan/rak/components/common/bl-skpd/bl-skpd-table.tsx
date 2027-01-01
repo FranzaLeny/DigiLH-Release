@@ -1,12 +1,5 @@
+import { formatAccountingNumber } from '@/shared/utils/number';
 import type { RakRekapNode } from '../../../services/excel/rekap-tree-builder';
-
-const formatRp = (val: number | undefined | null) => {
-	if (!val) return '-';
-	if (val < 0) {
-		return `(${Math.abs(val).toLocaleString('id-ID')})`;
-	}
-	return val.toLocaleString('id-ID');
-};
 
 const MONTH_NAMES = [
 	'Januari',
@@ -79,11 +72,11 @@ export const BlSkpdTable = ({
 					<tr className={getRowClass(item)} key={item.id}>
 						<td className='whitespace-nowrap'>{item.kode}</td>
 						<td className='max-w-50 min-w-45'>{item.uraian}</td>
-						<td className='text-right whitespace-nowrap'>{formatRp(item.anggaran)}</td>
-						<td className='text-right whitespace-nowrap'>{formatRp(item.totalRak)}</td>
+						<td className='text-right whitespace-nowrap'>{formatAccountingNumber(item.anggaran)}</td>
+						<td className='text-right whitespace-nowrap'>{formatAccountingNumber(item.totalRak)}</td>
 						{item.rak.map((val, mIdx) => (
 							<td className='text-right whitespace-nowrap' key={`m-${mIdx}`}>
-								{formatRp(val)}
+								{formatAccountingNumber(val)}
 							</td>
 						))}
 					</tr>
@@ -94,11 +87,11 @@ export const BlSkpdTable = ({
 					<td className='text-center' colSpan={2}>
 						JUMLAH
 					</td>
-					<td className='text-right whitespace-nowrap'>{formatRp(totalAnggaran)}</td>
-					<td className='text-right whitespace-nowrap'>{formatRp(totalRakAll)}</td>
+					<td className='text-right whitespace-nowrap'>{formatAccountingNumber(totalAnggaran)}</td>
+					<td className='text-right whitespace-nowrap'>{formatAccountingNumber(totalRakAll)}</td>
 					{monthTotals.map((tot, mIdx) => (
 						<td className='text-right whitespace-nowrap' key={`total-${mIdx}`}>
-							{formatRp(tot)}
+							{formatAccountingNumber(tot)}
 						</td>
 					))}
 				</tr>

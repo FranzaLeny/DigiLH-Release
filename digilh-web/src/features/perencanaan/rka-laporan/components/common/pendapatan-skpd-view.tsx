@@ -1,25 +1,12 @@
 import { cn } from '@/shared/utils/css';
+import { formatPagu, formatSelisih } from '@/shared/utils/number';
 import { useReportSettings } from '../../hooks';
 import type { LapRkaPendapatan, LapRkaPendapatanRinciItem, ReportSettings } from '../../types';
-import { formatNumber } from '../../utils';
 import { FooterTtd } from './footer-ttd';
 import { FormulirHeader } from './formulir-header';
 import { TapdTable } from './tapd-table';
 
 type PendapatanSkpdViewProps = { data: LapRkaPendapatan; isJadwalPerubahan: boolean };
-
-const formatPagu = (pagu: number, hasValue?: boolean) => {
-	const check = typeof hasValue === 'boolean' ? hasValue : pagu;
-	if (!check) return '-';
-	return formatNumber(pagu);
-};
-
-const formatSelisih = (selisih: number, hasValue: boolean): string => {
-	if (!hasValue) return '-';
-	if (selisih === 0) return '0';
-	const formatted = formatNumber(Math.abs(selisih));
-	return selisih < 0 ? `(${formatted})` : formatted;
-};
 
 const getIndentationClass = (group: number, settings: ReportSettings) => {
 	const isFontArial = settings.fontFamily?.toLocaleLowerCase().includes('arial');

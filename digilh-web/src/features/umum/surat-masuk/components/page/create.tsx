@@ -36,7 +36,7 @@ export const SuratMasukCreatePage = ({ isModal }: { isModal?: boolean }) => {
 
 	if (isModal) {
 		return (
-			<DialogSection className='sm:max-w-2xl' title={title}>
+			<DialogSection title={title}>
 				{(onClose) => (
 					<CreateForm
 						defaultValues={{

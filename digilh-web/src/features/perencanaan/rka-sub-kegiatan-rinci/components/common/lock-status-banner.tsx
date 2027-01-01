@@ -1,5 +1,3 @@
-'use client';
-
 import { LockIcon } from 'lucide-react';
 
 import { Alert, AlertDescription, AlertTitle } from '@/shared/components/ui/shadcn/alert';

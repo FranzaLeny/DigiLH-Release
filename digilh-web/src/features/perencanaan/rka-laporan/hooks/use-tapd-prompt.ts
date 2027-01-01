@@ -4,7 +4,10 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
 import { QUERY_KEYS as RKA_SKPD_QUERY_KEYS } from '@/features/perencanaan/rka-skpd/constants';
-import { QUERY_KEYS as TAPD_QUERY_KEYS } from '@/features/perencanaan/tapd/constants';
+import {
+	ACCESS as TAPD_ACCESS,
+	QUERY_KEYS as TAPD_QUERY_KEYS
+} from '@/features/perencanaan/tapd/constants';
 import { assignTapdToSkpd, getTapdAnggotaList } from '@/features/perencanaan/tapd/service';
 import { useSessionContext } from '@/features/sistem/auth/providers/session-provider';
 import { getPermissions } from '@/features/sistem/auth/service';
@@ -40,7 +43,8 @@ export const useTapdPrompt = ({
 
 	const { canListTapd, canMapTapd } = useMemo(() => {
 		if (!user?.role) return { canListTapd: false, canMapTapd: false };
-		const permissions = getPermissions('prnc_tapd', user.role);
+		// Pengecekan izin lintas fitur (prnc_tapd) dari hook laporan RKA tanpa entitas/status TAPD.
+		const permissions = getPermissions(TAPD_ACCESS, user.role);
 		const canList = permissions.has('list');
 		return { canListTapd: canList, canMapTapd: canList && permissions.has('update') && !!rkaSkpdId };
 	}, [user?.role, rkaSkpdId]);

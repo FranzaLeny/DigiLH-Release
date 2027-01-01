@@ -1,5 +1,3 @@
-'use client';
-
 import { Button } from '@/shared/components/ui/shadcn/button';
 import { STATUS } from '@/shared/constants/status';
 import type { PresensiLog } from '../../types';

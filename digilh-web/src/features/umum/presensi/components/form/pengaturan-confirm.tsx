@@ -150,7 +150,7 @@ export const PengaturanConfirmForm = ({ data, action, onClose }: PengaturanConfi
 
 					<p className='text-foreground text-sm font-bold'>Apakah Anda Yakin?</p>
 				</div>
-				<div className='confirm-actions mt-4 flex justify-end gap-3 border-t px-4 pt-4 pb-4'>
+				<div className='confirm-actions mt-4 gap-3 border-t px-4 pt-4 pb-4'>
 					<Button disabled={isPending} onClick={onClose} type='button' variant='destructive'>
 						Kembali
 					</Button>

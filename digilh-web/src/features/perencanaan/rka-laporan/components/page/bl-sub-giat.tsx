@@ -12,7 +12,7 @@ import { BlSubGiatView } from '../common/bl-sub-giat-view';
 import { LaporanTemplate } from '../common/laporan-template';
 import { TapdDefaultDialog } from '../common/tapd-default-dialog';
 
-export const BlSubGiat = () => {
+export const BlSubGiatPage = () => {
 	const router = useRouter();
 	const pathName = usePathname();
 	const searchParams = useSearchParams();

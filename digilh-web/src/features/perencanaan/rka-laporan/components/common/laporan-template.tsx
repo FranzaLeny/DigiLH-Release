@@ -50,7 +50,6 @@ export const LaporanTemplate = ({
 				<div className='mx-auto flex flex-wrap items-center justify-center gap-2 *:backdrop-blur'>
 					{tollbar}
 					<Button
-						className='cursor-pointer'
 						onClick={() => setOpenSetting(true)}
 						size={isMobile ? 'icon' : 'default'}
 						variant='outline'

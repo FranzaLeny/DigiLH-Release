@@ -161,6 +161,12 @@
 							}
 						},
 						"description": "Daftar dokumen publik paginasi"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
 					}
 				},
 				"summary": "List Dokumen Publik",
@@ -227,6 +233,12 @@
 						},
 						"description": "Dokumen berhasil dihapus"
 					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
 					"401": {
 						"content": {
 							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
@@ -244,6 +256,12 @@
 							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
 						},
 						"description": "Data not found"
+					},
+					"422": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "DOKUMEN_PUBLIK_LOCKED"
 					}
 				},
 				"security": [{ "bearerAuth": [] }],
@@ -265,6 +283,12 @@
 							"application/json": { "schema": { "$ref": "#/components/schemas/DokumenPublikDetail" } }
 						},
 						"description": "Detail dokumen publik"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
 					},
 					"404": {
 						"content": {
@@ -352,6 +376,12 @@
 							}
 						},
 						"description": "Daftar kategori dokumen"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
 					}
 				},
 				"summary": "List Kategori Dokumen",
@@ -418,6 +448,12 @@
 						},
 						"description": "Kategori dokumen berhasil dihapus"
 					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
 					"401": {
 						"content": {
 							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
@@ -435,6 +471,12 @@
 							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
 						},
 						"description": "Data not found"
+					},
+					"422": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "KATEGORI_DOKUMEN_LOCKED"
 					}
 				},
 				"security": [{ "bearerAuth": [] }],
@@ -456,6 +498,12 @@
 							"application/json": { "schema": { "$ref": "#/components/schemas/KategoriDokumenRow" } }
 						},
 						"description": "Detail kategori dokumen"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
 					},
 					"404": {
 						"content": {

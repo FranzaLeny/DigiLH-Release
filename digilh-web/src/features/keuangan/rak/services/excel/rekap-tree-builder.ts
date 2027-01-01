@@ -93,7 +93,11 @@ export const buildRakRekapTree = (groups: LaporanRakGroup[]): RakRekapNode[] => 
 		}
 
 		// 2. SKPD (e.g. "2.11.0.00.0.00.01.0000")
-		const kodeSkpd = firstItem?.kodeSubSkpd || `${kodeBidur}.0.00.0.00.01.0000`;
+		const kodeSkpd =
+			firstItem?.kodeSkpd ||
+			group.skpd?.split(' ')[0] ||
+			firstItem?.kodeSubSkpd ||
+			`${kodeBidur}.0.00.0.00.01.0000`;
 		const namaSkpd = cleanUraian(group.skpd, kodeSkpd) || 'SKPD';
 		let nodeSkpd = nodeBidur.children.get(kodeSkpd);
 		if (!nodeSkpd) {

@@ -1,25 +1,12 @@
 import { cn } from '@/shared/utils/css';
+import { formatPagu, formatSelisih } from '@/shared/utils/number';
 import { useReportSettings } from '../../hooks';
 import type { LapRkaBlSkpd, LapRkaBlSkpdItem, ReportSettings } from '../../types';
-import { formatNumber } from '../../utils';
 import { FooterTtd } from './footer-ttd';
 import { FormulirHeader } from './formulir-header';
 import { TapdTable } from './tapd-table';
 
 type BlSkpdViewProps = { data: LapRkaBlSkpd; isJadwalPerubahan: boolean };
-
-const formatPagu = (pagu: number, hasValue?: boolean) => {
-	const check = typeof hasValue === 'boolean' ? hasValue : pagu;
-	if (!check) return '-';
-	return formatNumber(pagu);
-};
-
-const formatSelisih = (selisih: number, hasValue: boolean): string => {
-	if (!hasValue) return '-';
-	if (selisih === 0) return '0';
-	const formatted = formatNumber(Math.abs(selisih));
-	return selisih < 0 ? `(${formatted})` : formatted;
-};
 
 const buildHierarchyCode = (item: LapRkaBlSkpdItem): string => {
 	if (item.group === 0) return '';
@@ -121,7 +108,7 @@ export const BlSkpdView = ({ data, isJadwalPerubahan }: BlSkpdViewProps) => {
 	const tahunSesudah = rkaJadwal.tahun + 1;
 
 	return (
-		<div className='print-container rounded-md border shadow-sm md:p-8 print:border-none print:shadow-none'>
+		<div className='print-container rounded-md border shadow-sm md:p-8'>
 			<div className='space-y-4'>
 				<FormulirHeader
 					docTitle='REKAPITULASI BELANJA'
@@ -144,7 +131,7 @@ export const BlSkpdView = ({ data, isJadwalPerubahan }: BlSkpdViewProps) => {
 				</table>
 
 				{/* 3. Main Rekap Table */}
-				<table className='table-print border-collapse text-left'>
+				<table className='table-print border-collapse'>
 					<thead className='text-center font-bold'>
 						{isPerubahan ? (
 							<>

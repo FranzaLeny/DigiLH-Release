@@ -124,7 +124,7 @@ export const STATUS_PENOMORAN = [
 	STATUS.LOCKED
 ];
 
-export const TITLES: Record<PenomoranAction | 'confirm', string> = {
+export const TITLES: Record<PenomoranAction | 'confirm' | 'jenisNaskahList', string> = {
 	delete: 'Hapus Penomoran Surat',
 	edit: 'Ubah Penomoran Surat',
 	deactivate: 'Nonaktifkan Penomoran Surat',
@@ -135,7 +135,8 @@ export const TITLES: Record<PenomoranAction | 'confirm', string> = {
 	lock: 'Kunci Penomoran Surat',
 	draft: 'Draftkan Penomoran Surat',
 	archive: 'Arsipkan Penomoran Surat',
-	confirm: 'Konfirmasi Penomoran Surat'
+	confirm: 'Konfirmasi Penomoran Surat',
+	jenisNaskahList: 'Penomoran Surat - Jenis Naskah'
 };
 
 export const PATHNAME: Route = '/umum/penomoran';

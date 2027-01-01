@@ -1,5 +1,3 @@
-'use client';
-
 import type React from 'react';
 
 import { PreviewKopSurat } from '@/features/umum/kop-surat/components/common/preview';

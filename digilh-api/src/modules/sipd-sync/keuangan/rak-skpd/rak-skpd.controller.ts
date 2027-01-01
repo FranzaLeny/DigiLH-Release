@@ -7,7 +7,7 @@ import { SyncRakSkpdUpsertSchema } from './rak-skpd.validator';
 
 export const syncRakSkpdFromSipdHandler = factory.createHandlers(
 	zValidator('json', SyncRakSkpdUpsertSchema, 'Sinkronisasi Data RAK SKPD dari SIPD'),
-	authMiddleware(),
+	authMiddleware({ syncSipd: ['keuangan'] }),
 	async (c) => {
 		const session = c.get('session');
 		const items = c.req.valid('json');

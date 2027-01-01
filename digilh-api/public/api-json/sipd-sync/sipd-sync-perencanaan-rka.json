@@ -1,0 +1,1325 @@
+{
+	"components": {
+		"schemas": {
+			"ErrorResponse": {
+				"properties": { "error": { "type": "string" }, "message": { "type": "string" } },
+				"required": ["error", "message"],
+				"type": "object"
+			},
+			"Meta": {
+				"properties": {
+					"currentPage": { "type": "integer" },
+					"limit": { "type": "integer" },
+					"nextPage": { "type": ["integer", "null"] },
+					"prevPage": { "type": ["integer", "null"] },
+					"total": { "type": "integer" },
+					"totalPages": { "type": "integer" }
+				},
+				"required": ["total", "totalPages", "currentPage", "nextPage", "prevPage", "limit"],
+				"type": "object"
+			},
+			"SipdSyncIdResult": {
+				"properties": { "id": { "format": "uuid", "type": "string" } },
+				"required": ["id"],
+				"type": "object"
+			},
+			"SipdSyncRkaGiatCapaianItem": {
+				"properties": {
+					"id": { "format": "uuid", "type": "string" },
+					"kodeRpjm": { "maxLength": 255, "minLength": 1, "type": ["string", "null"] },
+					"rkaGiatId": { "format": "uuid", "type": "string" },
+					"satuan": { "maxLength": 255, "minLength": 1, "type": ["string", "null"] },
+					"sipdId": { "type": ["integer", "null"] },
+					"target": { "maxLength": 255, "minLength": 1, "type": ["string", "null"] },
+					"targetTeks": { "maxLength": 511, "minLength": 1, "type": ["string", "null"] },
+					"tolakUkur": { "maxLength": 511, "minLength": 1, "type": ["string", "null"] }
+				},
+				"required": ["id", "rkaGiatId"],
+				"type": "object"
+			},
+			"SipdSyncRkaGiatHasilItem": {
+				"properties": {
+					"id": { "format": "uuid", "type": "string" },
+					"rkaGiatId": { "format": "uuid", "type": "string" },
+					"satuan": { "maxLength": 255, "minLength": 1, "type": ["string", "null"] },
+					"satuanSub": { "maxLength": 255, "minLength": 1, "type": ["string", "null"] },
+					"sipdId": { "type": ["integer", "null"] },
+					"target": { "anyOf": [{ "type": "number" }, { "type": "string" }, { "type": "null" }] },
+					"targetSub": { "maxLength": 255, "minLength": 1, "type": ["string", "null"] },
+					"targetSubTeks": { "maxLength": 511, "minLength": 1, "type": ["string", "null"] },
+					"targetTeks": { "maxLength": 511, "minLength": 1, "type": ["string", "null"] },
+					"tolakUkur": { "maxLength": 511, "minLength": 1, "type": ["string", "null"] },
+					"tolakUkurSub": { "maxLength": 511, "minLength": 1, "type": ["string", "null"] }
+				},
+				"required": ["id", "rkaGiatId"],
+				"type": "object"
+			},
+			"SipdSyncRkaGiatItem": {
+				"properties": {
+					"giatId": { "format": "uuid", "type": "string" },
+					"id": { "format": "uuid", "type": "string" },
+					"jadwalId": { "format": "uuid", "type": "string" },
+					"kodeBl": { "maxLength": 255, "minLength": 1, "type": "string" },
+					"sasaran": { "maxLength": 511, "minLength": 1, "type": "string" },
+					"sipdBlId": { "minimum": 1, "type": "integer" }
+				},
+				"required": ["id", "sipdBlId", "giatId", "kodeBl", "sasaran", "jadwalId"],
+				"type": "object"
+			},
+			"SipdSyncRkaGiatOutputItem": {
+				"properties": {
+					"id": { "format": "uuid", "type": "string" },
+					"kodeRenstra": { "maxLength": 255, "minLength": 1, "type": ["string", "null"] },
+					"kodeRpjm": { "maxLength": 255, "minLength": 1, "type": ["string", "null"] },
+					"rkaGiatId": { "format": "uuid", "type": "string" },
+					"satuan": { "maxLength": 255, "minLength": 1, "type": ["string", "null"] },
+					"sipdId": { "type": ["integer", "null"] },
+					"target": { "maxLength": 255, "minLength": 1, "type": ["string", "null"] },
+					"targetTeks": { "maxLength": 511, "minLength": 1, "type": ["string", "null"] },
+					"tolakUkur": { "maxLength": 511, "minLength": 1, "type": ["string", "null"] }
+				},
+				"required": ["id", "rkaGiatId"],
+				"type": "object"
+			},
+			"SipdSyncRkaPembiayaanItem": {
+				"properties": {
+					"akunId": { "format": "uuid", "type": "string" },
+					"daerahId": { "format": "uuid", "type": "string" },
+					"id": { "format": "uuid", "type": "string" },
+					"jadwalId": { "format": "uuid", "type": "string" },
+					"jadwalMurniId": { "format": "uuid", "type": ["string", "null"] },
+					"keterangan": { "maxLength": 511, "type": ["string", "null"] },
+					"koefisien": { "maxLength": 255, "type": ["string", "null"] },
+					"murni": { "default": 0, "minimum": 0, "type": "number" },
+					"nilai": { "default": 0, "minimum": 0, "type": "number" },
+					"rkaSkpdId": { "format": "uuid", "type": "string" },
+					"satuan": { "maxLength": 63, "minLength": 1, "type": "string" },
+					"sipdAkunId": { "type": "integer" },
+					"sipdDaerahId": { "type": "integer" },
+					"sipdId": { "type": "integer" },
+					"sipdIdUnik": { "maxLength": 255, "type": ["string", "null"] },
+					"sipdJadwalId": { "type": "integer" },
+					"sipdUnitId": { "type": "integer" },
+					"skpdId": { "format": "uuid", "type": "string" },
+					"tahun": { "minimum": 2000, "type": "integer" },
+					"total": { "default": 0, "minimum": 0, "type": "number" },
+					"unitId": { "format": "uuid", "type": "string" },
+					"uraian": { "maxLength": 511, "minLength": 1, "type": "string" },
+					"volume": { "default": 1, "minimum": 0, "type": "number" }
+				},
+				"required": [
+					"id",
+					"tahun",
+					"daerahId",
+					"akunId",
+					"uraian",
+					"satuan",
+					"unitId",
+					"skpdId",
+					"rkaSkpdId",
+					"jadwalId",
+					"sipdId",
+					"sipdDaerahId",
+					"sipdUnitId",
+					"sipdAkunId",
+					"sipdJadwalId"
+				],
+				"type": "object"
+			},
+			"SipdSyncRkaPendapatanItem": {
+				"properties": {
+					"akunId": { "format": "uuid", "type": "string" },
+					"daerahId": { "format": "uuid", "type": "string" },
+					"id": { "format": "uuid", "type": "string" },
+					"jadwalId": { "format": "uuid", "type": "string" },
+					"jadwalMurniId": { "format": "uuid", "type": ["string", "null"] },
+					"keterangan": { "maxLength": 511, "type": ["string", "null"] },
+					"koefisien": { "maxLength": 255, "minLength": 1, "type": "string" },
+					"koefisienMurni": { "maxLength": 255, "type": ["string", "null"] },
+					"nilai": { "default": 0, "minimum": 0, "type": "number" },
+					"nilaiMurni": { "minimum": 0, "type": ["number", "null"] },
+					"rkaSkpdId": { "format": "uuid", "type": "string" },
+					"satuan": { "maxLength": 63, "minLength": 1, "type": "string" },
+					"satuanMurni": { "maxLength": 63, "type": ["string", "null"] },
+					"sipdId": { "type": "integer" },
+					"skpdId": { "format": "uuid", "type": "string" },
+					"tahun": { "minimum": 2000, "type": "integer" },
+					"total": { "default": 0, "minimum": 0, "type": "number" },
+					"totalMurni": { "minimum": 0, "type": ["number", "null"] },
+					"unitId": { "format": "uuid", "type": "string" },
+					"uraian": { "maxLength": 511, "minLength": 1, "type": "string" },
+					"volume": { "default": 1, "minimum": 0, "type": "number" },
+					"volumeMurni": { "minimum": 0, "type": ["number", "null"] }
+				},
+				"required": [
+					"id",
+					"tahun",
+					"daerahId",
+					"unitId",
+					"skpdId",
+					"rkaSkpdId",
+					"akunId",
+					"uraian",
+					"satuan",
+					"koefisien",
+					"sipdId",
+					"jadwalId"
+				],
+				"type": "object"
+			},
+			"SipdSyncRkaSkpdItem": {
+				"properties": {
+					"batasanPagu": { "default": 0, "minimum": 0, "type": "number" },
+					"daerahId": { "format": "uuid", "type": "string" },
+					"id": { "format": "uuid", "type": "string" },
+					"jadwalId": { "format": "uuid", "type": "string" },
+					"jadwalMurniId": { "format": "uuid", "type": ["string", "null"] },
+					"pagu": { "minimum": 0, "type": ["number", "null"] },
+					"paguMurni": { "minimum": 0, "type": ["number", "null"] },
+					"skpdId": { "format": "uuid", "type": "string" },
+					"tahun": { "minimum": 1, "type": "integer" },
+					"tapdId": { "format": "uuid", "type": ["string", "null"] },
+					"unitId": { "format": "uuid", "type": "string" }
+				},
+				"required": ["id", "tahun", "daerahId", "skpdId", "unitId", "jadwalId"],
+				"type": "object"
+			},
+			"SipdSyncRkaSkpdKepalaItem": {
+				"properties": {
+					"id": { "format": "uuid", "type": "string" },
+					"jabatanKepalaSkpd": { "maxLength": 127, "minLength": 1, "type": "string" },
+					"kepalaSkpdPegawaiId": { "format": "uuid", "type": ["string", "null"] },
+					"namaKepalaSkpd": { "maxLength": 127, "minLength": 1, "type": "string" },
+					"nipKepalaSkpd": { "maxLength": 63, "minLength": 1, "type": "string" },
+					"pangkatKepalaSkpd": { "maxLength": 127, "type": ["string", "null"] },
+					"rkaSkpdId": { "format": "uuid", "type": "string" },
+					"skpdId": { "format": "uuid", "type": ["string", "null"] },
+					"subSkpdId": { "format": "uuid", "type": ["string", "null"] }
+				},
+				"required": ["id", "rkaSkpdId", "jabatanKepalaSkpd", "namaKepalaSkpd", "nipKepalaSkpd"],
+				"type": "object"
+			},
+			"SipdSyncRkaSubGiatDanaItem": {
+				"properties": {
+					"id": { "format": "uuid", "type": "string" },
+					"kode": { "maxLength": 255, "minLength": 1, "type": "string" },
+					"nama": { "maxLength": 255, "minLength": 1, "type": "string" },
+					"pagu": { "default": 0, "minimum": 0, "type": "number" },
+					"rkaSubGiatId": { "format": "uuid", "type": "string" },
+					"sipdId": { "type": "integer" },
+					"sipdSumberDanaId": { "type": "integer" },
+					"sumberDanaId": { "format": "uuid", "type": "string" }
+				},
+				"required": [
+					"id",
+					"nama",
+					"kode",
+					"rkaSubGiatId",
+					"sumberDanaId",
+					"sipdId",
+					"sipdSumberDanaId"
+				],
+				"type": "object"
+			},
+			"SipdSyncRkaSubGiatItem": {
+				"properties": {
+					"bidurId": { "format": "uuid", "type": "string" },
+					"daerahId": { "format": "uuid", "type": "string" },
+					"giatId": { "format": "uuid", "type": "string" },
+					"id": { "format": "uuid", "type": "string" },
+					"jadwalId": { "format": "uuid", "type": "string" },
+					"jadwalMurniId": { "format": "uuid", "type": ["string", "null"] },
+					"kodeBidur": { "maxLength": 63, "minLength": 1, "type": "string" },
+					"kodeGiat": { "maxLength": 63, "minLength": 1, "type": "string" },
+					"kodeProgram": { "maxLength": 63, "minLength": 1, "type": "string" },
+					"kodeSbl": { "maxLength": 63, "minLength": 1, "type": "string" },
+					"kodeSkpd": { "maxLength": 63, "minLength": 1, "type": "string" },
+					"kodeSubGiat": { "maxLength": 63, "minLength": 1, "type": "string" },
+					"kodeSubSkpd": { "maxLength": 63, "type": ["string", "null"] },
+					"kodeUrusan": { "maxLength": 63, "minLength": 1, "type": "string" },
+					"kuaMurni": { "default": 0, "minimum": 0, "type": "number" },
+					"kuaPak": { "default": 0, "minimum": 0, "type": "number" },
+					"kunciBl": { "default": 0, "type": "integer" },
+					"kunciBlRinci": { "default": 0, "type": "integer" },
+					"namaBidur": { "maxLength": 511, "minLength": 1, "type": "string" },
+					"namaGiat": { "maxLength": 511, "minLength": 1, "type": "string" },
+					"namaProgram": { "maxLength": 511, "minLength": 1, "type": "string" },
+					"namaSkpd": { "maxLength": 511, "minLength": 1, "type": "string" },
+					"namaSubGiat": { "maxLength": 511, "minLength": 1, "type": "string" },
+					"namaSubSkpd": { "maxLength": 511, "type": ["string", "null"] },
+					"namaUrusan": { "maxLength": 511, "minLength": 1, "type": "string" },
+					"outputTeks": { "maxLength": 511, "type": ["string", "null"] },
+					"pagu": { "default": 0, "minimum": 0, "type": "number" },
+					"paguIndikatif": { "default": 0, "minimum": 0, "type": "number" },
+					"paguMurni": { "default": 0, "minimum": 0, "type": "number" },
+					"paguN2Depan": { "default": 0, "minimum": 0, "type": "number" },
+					"paguN2Lalu": { "default": 0, "minimum": 0, "type": "number" },
+					"paguNDepan": { "default": 0, "minimum": 0, "type": "number" },
+					"paguNLalu": { "default": 0, "minimum": 0, "type": "number" },
+					"programId": { "format": "uuid", "type": "string" },
+					"rkaGiatId": { "format": "uuid", "type": "string" },
+					"rkaGiatMurniId": { "format": "uuid", "type": ["string", "null"] },
+					"rkaSkpdId": { "format": "uuid", "type": "string" },
+					"rkaSkpdMurniId": { "format": "uuid", "type": ["string", "null"] },
+					"rkaSubGiatAktifId": { "format": "uuid", "type": "string" },
+					"rkaSubGiatMurniId": { "format": "uuid", "type": ["string", "null"] },
+					"rkpdMurni": { "default": 0, "minimum": 0, "type": "number" },
+					"rkpdPak": { "default": 0, "minimum": 0, "type": "number" },
+					"sipdBidurId": { "type": ["integer", "null"] },
+					"sipdBlId": { "type": ["integer", "null"] },
+					"sipdDaerahId": { "type": ["integer", "null"] },
+					"sipdGiatId": { "type": ["integer", "null"] },
+					"sipdProgramId": { "type": ["integer", "null"] },
+					"sipdSkpdId": { "type": ["integer", "null"] },
+					"sipdSubBlId": { "type": ["integer", "null"] },
+					"sipdSubGiatId": { "type": ["integer", "null"] },
+					"sipdSubSkpdId": { "type": ["integer", "null"] },
+					"skpdId": { "format": "uuid", "type": "string" },
+					"subGiatId": { "format": "uuid", "type": "string" },
+					"subSkpdId": { "format": "uuid", "type": "string" },
+					"waktuAkhir": { "type": "integer" },
+					"waktuAwal": { "type": "integer" }
+				},
+				"required": [
+					"id",
+					"kodeSubGiat",
+					"namaSubGiat",
+					"waktuAwal",
+					"waktuAkhir",
+					"daerahId",
+					"bidurId",
+					"skpdId",
+					"subSkpdId",
+					"programId",
+					"giatId",
+					"subGiatId",
+					"rkaGiatId",
+					"rkaSkpdId",
+					"jadwalId",
+					"kodeUrusan",
+					"namaUrusan",
+					"kodeBidur",
+					"namaBidur",
+					"kodeSkpd",
+					"namaSkpd",
+					"kodeProgram",
+					"namaProgram",
+					"kodeGiat",
+					"namaGiat",
+					"kodeSbl"
+				],
+				"type": "object"
+			},
+			"SipdSyncRkaSubGiatLabelItem": {
+				"properties": {
+					"id": { "format": "uuid", "type": "string" },
+					"namaLabelKabKota": { "maxLength": 511, "type": ["string", "null"] },
+					"namaLabelProv": { "maxLength": 511, "type": ["string", "null"] },
+					"namaLabelPusat": { "maxLength": 511, "type": ["string", "null"] },
+					"rkaSubGiatId": { "format": "uuid", "type": "string" },
+					"sipdId": { "type": ["integer", "null"] },
+					"sipdLabelKabKotaId": { "type": ["integer", "null"] },
+					"sipdLabelProvId": { "type": ["integer", "null"] },
+					"sipdLabelPusatId": { "type": ["integer", "null"] }
+				},
+				"required": ["id", "rkaSubGiatId"],
+				"type": "object"
+			},
+			"SipdSyncRkaSubGiatLokasiItem": {
+				"properties": {
+					"camatId": { "format": "uuid", "type": ["string", "null"] },
+					"id": { "format": "uuid", "type": "string" },
+					"kabKotaId": { "format": "uuid", "type": ["string", "null"] },
+					"lurahId": { "format": "uuid", "type": ["string", "null"] },
+					"namaCamat": { "maxLength": 255, "type": ["string", "null"] },
+					"namaKabKota": { "maxLength": 255, "type": ["string", "null"] },
+					"namaLurah": { "maxLength": 255, "type": ["string", "null"] },
+					"rkaSubGiatId": { "format": "uuid", "type": "string" },
+					"sipdCamatId": { "type": ["integer", "null"] },
+					"sipdId": { "type": ["integer", "null"] },
+					"sipdKabKotaId": { "type": ["integer", "null"] },
+					"sipdLurahId": { "type": ["integer", "null"] }
+				},
+				"required": ["id", "rkaSubGiatId"],
+				"type": "object"
+			},
+			"SipdSyncRkaSubGiatOutputItem": {
+				"properties": {
+					"id": { "format": "uuid", "type": "string" },
+					"rkaSubGiatId": { "format": "uuid", "type": "string" },
+					"satuan": { "maxLength": 63, "minLength": 1, "type": ["string", "null"] },
+					"satuanSub": { "maxLength": 63, "minLength": 1, "type": ["string", "null"] },
+					"sipdId": { "type": ["integer", "null"] },
+					"target": { "maxLength": 255, "minLength": 1, "type": ["string", "null"] },
+					"targetSub": { "type": ["integer", "null"] },
+					"targetSubTeks": { "maxLength": 511, "minLength": 1, "type": ["string", "null"] },
+					"targetTeks": { "maxLength": 511, "minLength": 1, "type": ["string", "null"] },
+					"tolakUkur": { "maxLength": 511, "minLength": 1, "type": ["string", "null"] },
+					"tolakUkurSub": { "maxLength": 511, "minLength": 1, "type": ["string", "null"] }
+				},
+				"required": ["id", "rkaSubGiatId"],
+				"type": "object"
+			},
+			"SipdSyncRkaSubGiatRinciItem": {
+				"properties": {
+					"akunId": { "format": "uuid", "type": ["string", "null"] },
+					"hargaSatuan": { "default": 0, "minimum": 0, "type": "number" },
+					"hargaSatuanMurni": { "default": 0, "minimum": 0, "type": "number" },
+					"id": { "format": "uuid", "type": "string" },
+					"isLokusAkun": { "type": ["integer", "null"] },
+					"jenisBl": {
+						"enum": [
+							"BTL-GAJI",
+							"BARJAS-MODAL",
+							"BUNGA",
+							"SUBSIDI",
+							"HIBAH-BRG",
+							"HIBAH",
+							"BANSOS-BRG",
+							"BANSOS",
+							"BAGI-HASIL",
+							"BANKEU",
+							"BANKEU-KHUSUS",
+							"BTT",
+							"BOS",
+							"BLUD",
+							"TANAH"
+						],
+						"type": "string"
+					},
+					"kelompokId": { "format": "uuid", "type": ["string", "null"] },
+					"keteranganId": { "format": "uuid", "type": ["string", "null"] },
+					"kodeAkun": { "maxLength": 63, "minLength": 1, "type": "string" },
+					"kodeStandarHarga": { "maxLength": 63, "type": ["string", "null"] },
+					"koefisien": { "maxLength": 255, "type": ["string", "null"] },
+					"koefisienMurni": { "maxLength": 255, "type": ["string", "null"] },
+					"kuaMurni": { "maxLength": 255, "type": ["string", "null"] },
+					"kuaPak": { "maxLength": 255, "type": ["string", "null"] },
+					"lokusAkunTeks": { "maxLength": 511, "type": ["string", "null"] },
+					"namaJenisUsul": { "maxLength": 511, "type": ["string", "null"] },
+					"namaStandarHarga": { "maxLength": 511, "type": ["string", "null"] },
+					"namaStandarNfs": { "maxLength": 511, "type": ["string", "null"] },
+					"namaUsulan": { "maxLength": 511, "type": ["string", "null"] },
+					"pajak": { "default": 0, "minimum": 0, "type": "number" },
+					"pajakMurni": { "default": 0, "minimum": 0, "type": "number" },
+					"rkaSubGiatDanaId": { "format": "uuid", "type": ["string", "null"] },
+					"rkaSubGiatId": { "format": "uuid", "type": "string" },
+					"sat1": { "maxLength": 63, "type": ["string", "null"] },
+					"sat2": { "maxLength": 63, "type": ["string", "null"] },
+					"sat3": { "maxLength": 63, "type": ["string", "null"] },
+					"sat4": { "maxLength": 63, "type": ["string", "null"] },
+					"setSisaKontrak": { "default": 0, "maximum": 10, "minimum": 0, "type": "integer" },
+					"sipdAkunId": { "type": ["integer", "null"] },
+					"sipdBltId": { "type": ["integer", "null"] },
+					"sipdDanaId": { "type": ["integer", "null"] },
+					"sipdId": { "type": "integer" },
+					"sipdJenisUsulId": { "type": ["integer", "null"] },
+					"sipdStandarHargaId": { "type": ["integer", "null"] },
+					"sipdStandarNfsId": { "type": ["integer", "null"] },
+					"sipdUnikId": { "maxLength": 63, "type": ["string", "null"] },
+					"sipdUsulanId": { "type": ["integer", "null"] },
+					"spek": { "maxLength": 511, "type": ["string", "null"] },
+					"sshLocked": { "default": 0, "maximum": 10, "minimum": 0, "type": "integer" },
+					"standarHargaId": { "format": "uuid", "type": ["string", "null"] },
+					"totalHarga": { "default": 0, "minimum": 0, "type": "number" },
+					"totalHargaMurni": { "default": 0, "minimum": 0, "type": "number" },
+					"vol1": { "type": ["number", "null"] },
+					"vol2": { "type": ["number", "null"] },
+					"vol3": { "type": ["number", "null"] },
+					"vol4": { "type": ["number", "null"] },
+					"volume": { "type": ["number", "null"] },
+					"volumeMurni": { "type": ["number", "null"] }
+				},
+				"required": ["id", "jenisBl", "kodeAkun", "rkaSubGiatId", "sipdId"],
+				"type": "object"
+			},
+			"SipdSyncRkaSubGiatRinciKelItem": {
+				"properties": {
+					"id": { "format": "uuid", "type": "string" },
+					"isPaket": { "default": 0, "type": "integer" },
+					"nama": { "maxLength": 511, "minLength": 1, "type": "string" },
+					"namaJenisBarjas": { "maxLength": 255, "type": ["string", "null"] },
+					"namaMetodeBarjas": { "maxLength": 255, "type": ["string", "null"] },
+					"rkaSubGiatAktifId": { "format": "uuid", "type": "string" },
+					"sipdDanaId": { "type": ["integer", "null"] },
+					"sipdId": { "type": "integer" },
+					"sipdJenisBarjasId": { "type": ["integer", "null"] },
+					"sipdMetodeBarjasId": { "type": ["integer", "null"] },
+					"sipdUnikId": { "maxLength": 63, "type": ["string", "null"] }
+				},
+				"required": ["id", "nama", "rkaSubGiatAktifId", "sipdId"],
+				"type": "object"
+			},
+			"SipdSyncRkaSubGiatRinciKetItem": {
+				"properties": {
+					"id": { "format": "uuid", "type": "string" },
+					"nama": { "maxLength": 511, "minLength": 1, "type": "string" },
+					"rkaSubGiatAktifId": { "format": "uuid", "type": "string" },
+					"sipdId": { "type": "integer" },
+					"sipdKetSubBlId": { "type": "integer" }
+				},
+				"required": ["id", "nama", "rkaSubGiatAktifId", "sipdKetSubBlId", "sipdId"],
+				"type": "object"
+			},
+			"SipdSyncRkaSubGiatTagItem": {
+				"properties": {
+					"id": { "format": "uuid", "type": "string" },
+					"rkaSubGiatId": { "format": "uuid", "type": "string" },
+					"sipdId": { "type": ["integer", "null"] },
+					"tag": { "maxLength": 255, "minLength": 1, "type": ["string", "null"] }
+				},
+				"required": ["id", "rkaSubGiatId"],
+				"type": "object"
+			}
+		},
+		"securitySchemes": { "bearerAuth": { "bearerFormat": "JWT", "scheme": "bearer", "type": "http" } }
+	},
+	"info": {
+		"description": "API Reference for SIPD RKA Synchronization Endpoints (17 Endpoints)",
+		"title": "SIPD Sync Perencanaan RKA API",
+		"version": "1.0.0"
+	},
+	"openapi": "3.1.0",
+	"paths": {
+		"/sipd-sync/perencanaan/rka/kegiatan": {
+			"patch": {
+				"description": "Sinkronisasi data RKA Kegiatan. Memerlukan permission prnc_rka_giat:update.",
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"items": { "$ref": "#/components/schemas/SipdSyncRkaGiatItem" },
+								"maxItems": 100,
+								"minItems": 1,
+								"type": "array"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": { "items": { "$ref": "#/components/schemas/SipdSyncIdResult" }, "type": "array" }
+							}
+						},
+						"description": "Data berhasil disinkronkan"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Sync RKA Kegiatan SIPD",
+				"tags": ["SIPD Sync"]
+			}
+		},
+		"/sipd-sync/perencanaan/rka/kegiatan/capaian": {
+			"patch": {
+				"description": "Sinkronisasi capaian RKA Kegiatan. Memerlukan permission prnc_rka_giat:update.",
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"items": { "$ref": "#/components/schemas/SipdSyncRkaGiatCapaianItem" },
+								"maxItems": 100,
+								"minItems": 1,
+								"type": "array"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": { "items": { "$ref": "#/components/schemas/SipdSyncIdResult" }, "type": "array" }
+							}
+						},
+						"description": "Data berhasil disinkronkan"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Sync RKA Kegiatan Capaian SIPD",
+				"tags": ["SIPD Sync"]
+			}
+		},
+		"/sipd-sync/perencanaan/rka/kegiatan/hasil": {
+			"patch": {
+				"description": "Sinkronisasi hasil RKA Kegiatan. Memerlukan permission prnc_rka_giat:update.",
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"items": { "$ref": "#/components/schemas/SipdSyncRkaGiatHasilItem" },
+								"maxItems": 100,
+								"minItems": 1,
+								"type": "array"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": { "items": { "$ref": "#/components/schemas/SipdSyncIdResult" }, "type": "array" }
+							}
+						},
+						"description": "Data berhasil disinkronkan"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Sync RKA Kegiatan Hasil SIPD",
+				"tags": ["SIPD Sync"]
+			}
+		},
+		"/sipd-sync/perencanaan/rka/kegiatan/output": {
+			"patch": {
+				"description": "Sinkronisasi output RKA Kegiatan. Memerlukan permission prnc_rka_giat:update.",
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"items": { "$ref": "#/components/schemas/SipdSyncRkaGiatOutputItem" },
+								"maxItems": 100,
+								"minItems": 1,
+								"type": "array"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": { "items": { "$ref": "#/components/schemas/SipdSyncIdResult" }, "type": "array" }
+							}
+						},
+						"description": "Data berhasil disinkronkan"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Sync RKA Kegiatan Output SIPD",
+				"tags": ["SIPD Sync"]
+			}
+		},
+		"/sipd-sync/perencanaan/rka/pembiayaan": {
+			"patch": {
+				"description": "Sinkronisasi data RKA Pembiayaan. Memerlukan permission prnc_rka_pembiayaan:update.",
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"items": { "$ref": "#/components/schemas/SipdSyncRkaPembiayaanItem" },
+								"maxItems": 100,
+								"minItems": 1,
+								"type": "array"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": { "items": { "$ref": "#/components/schemas/SipdSyncIdResult" }, "type": "array" }
+							}
+						},
+						"description": "Data berhasil disinkronkan"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Sync RKA Pembiayaan SIPD",
+				"tags": ["SIPD Sync"]
+			}
+		},
+		"/sipd-sync/perencanaan/rka/pendapatan": {
+			"patch": {
+				"description": "Sinkronisasi data RKA Pendapatan. Memerlukan permission prnc_rka_pendapatan:update.",
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"items": { "$ref": "#/components/schemas/SipdSyncRkaPendapatanItem" },
+								"maxItems": 100,
+								"minItems": 1,
+								"type": "array"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": { "items": { "$ref": "#/components/schemas/SipdSyncIdResult" }, "type": "array" }
+							}
+						},
+						"description": "Data berhasil disinkronkan"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Sync RKA Pendapatan SIPD",
+				"tags": ["SIPD Sync"]
+			}
+		},
+		"/sipd-sync/perencanaan/rka/skpd": {
+			"patch": {
+				"description": "Sinkronisasi data RKA SKPD. Memerlukan permission prnc_rka_skpd:update.",
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"items": { "$ref": "#/components/schemas/SipdSyncRkaSkpdItem" },
+								"maxItems": 100,
+								"minItems": 1,
+								"type": "array"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": { "items": { "$ref": "#/components/schemas/SipdSyncIdResult" }, "type": "array" }
+							}
+						},
+						"description": "Data berhasil disinkronkan"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Sync RKA SKPD SIPD",
+				"tags": ["SIPD Sync"]
+			}
+		},
+		"/sipd-sync/perencanaan/rka/skpd/kepala": {
+			"patch": {
+				"description": "Sinkronisasi data kepala SKPD pada RKA SKPD. Memerlukan permission prnc_rka_skpd:update.",
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"items": { "$ref": "#/components/schemas/SipdSyncRkaSkpdKepalaItem" },
+								"maxItems": 100,
+								"minItems": 1,
+								"type": "array"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": { "items": { "$ref": "#/components/schemas/SipdSyncIdResult" }, "type": "array" }
+							}
+						},
+						"description": "Data berhasil disinkronkan"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Sync RKA SKPD Kepala SIPD",
+				"tags": ["SIPD Sync"]
+			}
+		},
+		"/sipd-sync/perencanaan/rka/sub-kegiatan": {
+			"patch": {
+				"description": "Sinkronisasi data RKA Sub Kegiatan. Memerlukan permission prnc_rka_sub_giat:update.",
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"items": { "$ref": "#/components/schemas/SipdSyncRkaSubGiatItem" },
+								"maxItems": 100,
+								"minItems": 1,
+								"type": "array"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": { "items": { "$ref": "#/components/schemas/SipdSyncIdResult" }, "type": "array" }
+							}
+						},
+						"description": "Data berhasil disinkronkan"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Sync RKA Sub Kegiatan SIPD",
+				"tags": ["SIPD Sync"]
+			}
+		},
+		"/sipd-sync/perencanaan/rka/sub-kegiatan/dana": {
+			"patch": {
+				"description": "Sinkronisasi sumber dana RKA Sub Kegiatan. Memerlukan permission prnc_rka_sub_giat:update.",
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"items": { "$ref": "#/components/schemas/SipdSyncRkaSubGiatDanaItem" },
+								"maxItems": 100,
+								"minItems": 1,
+								"type": "array"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": { "items": { "$ref": "#/components/schemas/SipdSyncIdResult" }, "type": "array" }
+							}
+						},
+						"description": "Data berhasil disinkronkan"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Sync RKA Sub Kegiatan Dana SIPD",
+				"tags": ["SIPD Sync"]
+			}
+		},
+		"/sipd-sync/perencanaan/rka/sub-kegiatan/label": {
+			"patch": {
+				"description": "Sinkronisasi label RKA Sub Kegiatan. Memerlukan permission prnc_rka_sub_giat:update.",
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"items": { "$ref": "#/components/schemas/SipdSyncRkaSubGiatLabelItem" },
+								"maxItems": 100,
+								"minItems": 1,
+								"type": "array"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": { "items": { "$ref": "#/components/schemas/SipdSyncIdResult" }, "type": "array" }
+							}
+						},
+						"description": "Data berhasil disinkronkan"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Sync RKA Sub Kegiatan Label SIPD",
+				"tags": ["SIPD Sync"]
+			}
+		},
+		"/sipd-sync/perencanaan/rka/sub-kegiatan/lokasi": {
+			"patch": {
+				"description": "Sinkronisasi lokasi RKA Sub Kegiatan. Memerlukan permission prnc_rka_sub_giat:update.",
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"items": { "$ref": "#/components/schemas/SipdSyncRkaSubGiatLokasiItem" },
+								"maxItems": 100,
+								"minItems": 1,
+								"type": "array"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": { "items": { "$ref": "#/components/schemas/SipdSyncIdResult" }, "type": "array" }
+							}
+						},
+						"description": "Data berhasil disinkronkan"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Sync RKA Sub Kegiatan Lokasi SIPD",
+				"tags": ["SIPD Sync"]
+			}
+		},
+		"/sipd-sync/perencanaan/rka/sub-kegiatan/output": {
+			"patch": {
+				"description": "Sinkronisasi output RKA Sub Kegiatan. Memerlukan permission prnc_rka_sub_giat:update.",
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"items": { "$ref": "#/components/schemas/SipdSyncRkaSubGiatOutputItem" },
+								"maxItems": 100,
+								"minItems": 1,
+								"type": "array"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": { "items": { "$ref": "#/components/schemas/SipdSyncIdResult" }, "type": "array" }
+							}
+						},
+						"description": "Data berhasil disinkronkan"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Sync RKA Sub Kegiatan Output SIPD",
+				"tags": ["SIPD Sync"]
+			}
+		},
+		"/sipd-sync/perencanaan/rka/sub-kegiatan/rinci": {
+			"patch": {
+				"description": "Sinkronisasi rincian belanja RKA Sub Kegiatan. Memerlukan permission prnc_rka_sub_giat:update.",
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"items": { "$ref": "#/components/schemas/SipdSyncRkaSubGiatRinciItem" },
+								"maxItems": 100,
+								"minItems": 1,
+								"type": "array"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": { "items": { "$ref": "#/components/schemas/SipdSyncIdResult" }, "type": "array" }
+							}
+						},
+						"description": "Data berhasil disinkronkan"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					},
+					"422": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Data RKA Sub Kegiatan tidak ditemukan (RKA_SUB_GIAT_NOT_FOUND)"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Sync RKA Sub Kegiatan Rinci SIPD",
+				"tags": ["SIPD Sync"]
+			}
+		},
+		"/sipd-sync/perencanaan/rka/sub-kegiatan/rinci-kel": {
+			"patch": {
+				"description": "Sinkronisasi kelompok rincian RKA Sub Kegiatan. Memerlukan permission prnc_rka_sub_giat:update.",
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"items": { "$ref": "#/components/schemas/SipdSyncRkaSubGiatRinciKelItem" },
+								"maxItems": 100,
+								"minItems": 1,
+								"type": "array"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": { "items": { "$ref": "#/components/schemas/SipdSyncIdResult" }, "type": "array" }
+							}
+						},
+						"description": "Data berhasil disinkronkan"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Sync RKA Sub Kegiatan Rinci Kelompok SIPD",
+				"tags": ["SIPD Sync"]
+			}
+		},
+		"/sipd-sync/perencanaan/rka/sub-kegiatan/rinci-ket": {
+			"patch": {
+				"description": "Sinkronisasi keterangan rincian RKA Sub Kegiatan. Memerlukan permission prnc_rka_sub_giat:update.",
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"items": { "$ref": "#/components/schemas/SipdSyncRkaSubGiatRinciKetItem" },
+								"maxItems": 100,
+								"minItems": 1,
+								"type": "array"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": { "items": { "$ref": "#/components/schemas/SipdSyncIdResult" }, "type": "array" }
+							}
+						},
+						"description": "Data berhasil disinkronkan"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Sync RKA Sub Kegiatan Rinci Keterangan SIPD",
+				"tags": ["SIPD Sync"]
+			}
+		},
+		"/sipd-sync/perencanaan/rka/sub-kegiatan/tag": {
+			"patch": {
+				"description": "Sinkronisasi tag RKA Sub Kegiatan. Memerlukan permission prnc_rka_sub_giat:update.",
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"items": { "$ref": "#/components/schemas/SipdSyncRkaSubGiatTagItem" },
+								"maxItems": 100,
+								"minItems": 1,
+								"type": "array"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": { "items": { "$ref": "#/components/schemas/SipdSyncIdResult" }, "type": "array" }
+							}
+						},
+						"description": "Data berhasil disinkronkan"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Sync RKA Sub Kegiatan Tag SIPD",
+				"tags": ["SIPD Sync"]
+			}
+		}
+	},
+	"tags": [{ "description": "SIPD Synchronization Bridge", "name": "SIPD Sync" }]
+}

@@ -9,7 +9,7 @@ import { FormTagsField } from '@/shared/components/field/tags';
 import { FormTextareaField } from '@/shared/components/field/textarea';
 import { Button } from '@/shared/components/ui/shadcn/button';
 import { TableCell } from '@/shared/components/ui/shadcn/table';
-import { TabsContent } from '@/shared/components/ui/shadcn/tabs';
+import { TabsContent } from '@/shared/components/ui/tabs';
 import type { InputNotaDinasSchema, OutputNotaDinasSchema } from '../../../schema';
 
 type TabSubstansiProps = { control: Control<InputNotaDinasSchema, unknown, OutputNotaDinasSchema> };

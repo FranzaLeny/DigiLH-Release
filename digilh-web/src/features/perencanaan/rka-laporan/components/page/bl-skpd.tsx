@@ -9,7 +9,7 @@ import { BlSkpdView } from '../common/bl-skpd-view';
 import { LaporanTemplate } from '../common/laporan-template';
 import { TapdDefaultDialog } from '../common/tapd-default-dialog';
 
-export const BlSkpd = () => {
+export const BlSkpdPage = () => {
 	const [showReport, setShowReport] = useState(false);
 	const searchParams = useSearchParams();
 	const jadwalId = searchParams?.get('jadwalId');

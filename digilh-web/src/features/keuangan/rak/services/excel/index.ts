@@ -9,7 +9,7 @@ export {
 	splitKodeRekening
 } from './helpers';
 export { generateSheetRakBlSubGiat } from './rak-bl-sub-giat';
-export { generateRakWorkbook } from './rak-laporan';
+export { generateRakWorkbook, type RakExportOptions } from './rak-laporan';
 export {
 	generateSheetRakRekapBelanja,
 	getRekapGroupFormula,

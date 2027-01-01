@@ -9,7 +9,7 @@ import { LaporanTemplate } from '../common/laporan-template';
 import { PendapatanSkpdView } from '../common/pendapatan-skpd-view';
 import { TapdDefaultDialog } from '../common/tapd-default-dialog';
 
-export const PendapatanSkpd = () => {
+export const PendapatanSkpdPage = () => {
 	const [showReport, setShowReport] = useState(false);
 	const searchParams = useSearchParams();
 	const jadwalId = searchParams?.get('jadwalId');

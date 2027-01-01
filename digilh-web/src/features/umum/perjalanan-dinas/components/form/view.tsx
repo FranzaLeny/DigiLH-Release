@@ -1,5 +1,3 @@
-'use client';
-
 import { BriefcaseIcon, MapPinIcon } from 'lucide-react';
 
 import { ReadonlyField } from '@/shared/components/field/readonly';

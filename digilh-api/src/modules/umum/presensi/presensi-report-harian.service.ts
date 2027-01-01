@@ -116,8 +116,7 @@ export const getPresensiReportHarian = async (
 		jamKerjaHarianTarget: harianTarget,
 		jamKerjaTarget: dailyJamKerjaTarget,
 		items: [],
-		// biome-ignore lint/suspicious/noExplicitAny: Data includes relation
-		jadwalHarian: (resolvedPengaturan as any).jadwalHarian || []
+		jadwalHarian: resolvedPengaturan.jadwalHarian || []
 	};
 
 	for (const pegawai of reportItemMap.values()) {

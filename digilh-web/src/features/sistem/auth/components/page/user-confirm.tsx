@@ -18,7 +18,7 @@ export const UserConfirmPage = ({ isModal }: { isModal?: boolean }) => {
 	const config = actionConfigs[userAction];
 
 	const { data, isFetching } = useQuery({
-		queryKey: [...QUERY_KEYS.all, 'user', userId],
+		queryKey: QUERY_KEYS.userDetail(userId),
 		queryFn: () => getUser({ query: { id: userId } }).then((res) => res.data as AuthUser),
 		enabled: Boolean(config && actions.has(userAction))
 	});

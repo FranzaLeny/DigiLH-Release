@@ -1,4 +1,5 @@
 import { AppError, resolveOrThrow } from '@core/utils/error';
+import { formatNumber } from '@core/utils/number';
 import { findManyAkunByCodes } from '@modules/perencanaan/akun/akun.repository';
 
 import { findManyRinciTotalsForSkpd } from './rka-lap-bl-skpd.repository';
@@ -15,11 +16,6 @@ import {
 } from './rka-lap-ringkasan-skpd.repository';
 import { resolveLaporanSignatures } from './rka-lap-shared.constants';
 import { findRkaSkpdByIdForLaporan } from './rka-lap-shared.repository';
-
-const formatNumber = (val: string | number | null | undefined): number => {
-	if (!val) return 0;
-	return typeof val === 'number' ? val : Number(val) || 0;
-};
 
 const getPrefixes = (code: string): string[] => {
 	const parts = code.split('.');

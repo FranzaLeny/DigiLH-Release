@@ -24,9 +24,6 @@ import { syncSkpdRoutes } from './umum/skpd/skpd.route';
 
 const route = factory.createApp();
 
-// Semua sync routes dilindungi oleh API Key middleware
-// route.use('/*', syncAuthMiddleware({ syncSipd: ['keuangan', 'perencanaan'] }));
-
 // Status endpoint
 route.get('/status', ...getSipdSyncStatusHandler);
 

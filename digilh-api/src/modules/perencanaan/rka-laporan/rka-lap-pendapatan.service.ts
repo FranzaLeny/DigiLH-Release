@@ -1,4 +1,5 @@
 import { AppError, resolveOrThrow } from '@core/utils/error';
+import { formatNumber } from '@core/utils/number';
 import { findManyAkunByCodes } from '@modules/perencanaan/akun/akun.repository';
 
 import type {
@@ -30,11 +31,6 @@ const DEFAULT_RINCIAN_ROW = {
 	nilaiMurni: 0,
 	koefisien: '',
 	koefisienMurni: ''
-};
-
-const formatNumber = (val: string | number | null | undefined): number => {
-	if (!val) return 0;
-	return typeof val === 'number' ? val : Number(val) || 0;
 };
 
 const buildPendapatanAkunTree = (

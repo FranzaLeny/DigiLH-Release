@@ -6,6 +6,18 @@
 				"required": ["error", "message"],
 				"type": "object"
 			},
+			"Meta": {
+				"properties": {
+					"currentPage": { "type": "integer" },
+					"limit": { "type": "integer" },
+					"nextPage": { "type": ["integer", "null"] },
+					"prevPage": { "type": ["integer", "null"] },
+					"total": { "type": "integer" },
+					"totalPages": { "type": "integer" }
+				},
+				"required": ["total", "totalPages", "currentPage", "nextPage", "prevPage", "limit"],
+				"type": "object"
+			},
 			"PangkatGolonganBasic": {
 				"properties": {
 					"golongan": { "type": ["string", "null"] },
@@ -125,5 +137,8 @@
 				"tags": ["Auth (Default)"]
 			}
 		}
-	}
+	},
+	"tags": [
+		{ "description": "Endpoints untuk informasi sesi pengguna saat ini", "name": "Auth (Default)" }
+	]
 }

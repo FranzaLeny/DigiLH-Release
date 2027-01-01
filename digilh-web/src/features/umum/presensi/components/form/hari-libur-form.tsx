@@ -210,7 +210,7 @@ export const HariLiburForm = ({ initialData, onClose, userId }: HariLiburFormPro
 					}
 				/>
 			</form>
-			<div className='form-actions mt-6 flex justify-end gap-3 border-t pt-4'>
+			<div className='form-actions mt-6 gap-3 border-t pt-4'>
 				<Button
 					className='text-xs font-medium'
 					disabled={isSubmitting}

@@ -1,3 +1,4 @@
+import { formatAccountingNumber } from '@/shared/utils/number';
 import type { LaporanRakItem } from '../../../schema';
 
 type BlSubGiatTableProps = {
@@ -8,14 +9,6 @@ type BlSubGiatTableProps = {
 	monthlyTotals: number[];
 	triwulanTotals: number[];
 	semesterTotals: number[];
-};
-
-const formatRp = (val: number | undefined | null) => {
-	if (!val) return '-';
-	if (val < 0) {
-		return `(${Math.abs(val).toLocaleString('id-ID')})`;
-	}
-	return val.toLocaleString('id-ID');
 };
 
 const MONTH_NAMES = [
@@ -84,21 +77,21 @@ export const BlSubGiatTable = ({
 							>
 								<td className='whitespace-nowrap'>{item.kodeAkun}</td>
 								<td className='max-w-50 min-w-45'>{item.namaAkun}</td>
-								<td>{formatRp(item.nilai || item.nilaiRak)}</td>
-								<td>{formatRp(item.nilaiRak)}</td>
-								<td>{formatRp(item.rak?.[0])}</td>
-								<td>{formatRp(item.rak?.[1])}</td>
-								<td>{formatRp(item.rak?.[2])}</td>
-								<td>{formatRp(item.rak?.[3])}</td>
-								<td>{formatRp(item.rak?.[4])}</td>
-								<td>{formatRp(item.rak?.[5])}</td>
-								<td>{formatRp(item.rak?.[6])}</td>
-								<td>{formatRp(item.rak?.[7])}</td>
-								<td>{formatRp(item.rak?.[8])}</td>
-								<td>{formatRp(item.rak?.[9])}</td>
-								<td>{formatRp(item.rak?.[10])}</td>
-								<td>{formatRp(item.rak?.[11])}</td>
-								<td>{formatRp(sisa)}</td>
+								<td>{formatAccountingNumber(item.nilai || item.nilaiRak)}</td>
+								<td>{formatAccountingNumber(item.nilaiRak)}</td>
+								<td>{formatAccountingNumber(item.rak?.[0])}</td>
+								<td>{formatAccountingNumber(item.rak?.[1])}</td>
+								<td>{formatAccountingNumber(item.rak?.[2])}</td>
+								<td>{formatAccountingNumber(item.rak?.[3])}</td>
+								<td>{formatAccountingNumber(item.rak?.[4])}</td>
+								<td>{formatAccountingNumber(item.rak?.[5])}</td>
+								<td>{formatAccountingNumber(item.rak?.[6])}</td>
+								<td>{formatAccountingNumber(item.rak?.[7])}</td>
+								<td>{formatAccountingNumber(item.rak?.[8])}</td>
+								<td>{formatAccountingNumber(item.rak?.[9])}</td>
+								<td>{formatAccountingNumber(item.rak?.[10])}</td>
+								<td>{formatAccountingNumber(item.rak?.[11])}</td>
+								<td>{formatAccountingNumber(sisa)}</td>
 							</tr>
 						);
 					})
@@ -120,34 +113,34 @@ export const BlSubGiatTable = ({
 					{/* Baris 1: Rekap per Bulan */}
 					<tr className='bg-muted/60 font-bold print:bg-gray-200'>
 						<td colSpan={2}>JUMLAH ALOKASI KAS PER BULAN</td>
-						<td>{formatRp(totalPagu)}</td>
-						<td>{formatRp(totalRak)}</td>
+						<td>{formatAccountingNumber(totalPagu)}</td>
+						<td>{formatAccountingNumber(totalRak)}</td>
 						{monthlyTotals.map((tot, mIdx) => (
-							<td key={`month-${mIdx}`}>{formatRp(tot)}</td>
+							<td key={`month-${mIdx}`}>{formatAccountingNumber(tot)}</td>
 						))}
-						<td>{formatRp(totalSisa)}</td>
+						<td>{formatAccountingNumber(totalSisa)}</td>
 					</tr>
 
 					{/* Baris 2: Rekap per Triwulan */}
 					<tr className='bg-muted/60 font-bold print:bg-gray-200'>
 						<td colSpan={2}>JUMLAH ALOKASI KAS BELANJA PER TRIWULAN</td>
-						<td>{formatRp(totalPagu)}</td>
-						<td>{formatRp(totalRak)}</td>
-						<td colSpan={3}>{formatRp(triwulanTotals[0])}</td>
-						<td colSpan={3}>{formatRp(triwulanTotals[1])}</td>
-						<td colSpan={3}>{formatRp(triwulanTotals[2])}</td>
-						<td colSpan={3}>{formatRp(triwulanTotals[3])}</td>
-						<td>{formatRp(totalSisa)}</td>
+						<td>{formatAccountingNumber(totalPagu)}</td>
+						<td>{formatAccountingNumber(totalRak)}</td>
+						<td colSpan={3}>{formatAccountingNumber(triwulanTotals[0])}</td>
+						<td colSpan={3}>{formatAccountingNumber(triwulanTotals[1])}</td>
+						<td colSpan={3}>{formatAccountingNumber(triwulanTotals[2])}</td>
+						<td colSpan={3}>{formatAccountingNumber(triwulanTotals[3])}</td>
+						<td>{formatAccountingNumber(totalSisa)}</td>
 					</tr>
 
 					{/* Baris 3: Rekap per Semester */}
 					<tr className='bg-muted/60 font-bold print:bg-gray-200'>
 						<td colSpan={2}>JUMLAH ALOKASI KAS BELANJA PER SEMESTER</td>
-						<td>{formatRp(totalPagu)}</td>
-						<td>{formatRp(totalRak)}</td>
-						<td colSpan={6}>{formatRp(semesterTotals[0])}</td>
-						<td colSpan={6}>{formatRp(semesterTotals[1])}</td>
-						<td>{formatRp(totalSisa)}</td>
+						<td>{formatAccountingNumber(totalPagu)}</td>
+						<td>{formatAccountingNumber(totalRak)}</td>
+						<td colSpan={6}>{formatAccountingNumber(semesterTotals[0])}</td>
+						<td colSpan={6}>{formatAccountingNumber(semesterTotals[1])}</td>
+						<td>{formatAccountingNumber(totalSisa)}</td>
 					</tr>
 				</tfoot>
 			)}

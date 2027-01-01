@@ -1,5 +1,3 @@
-'use client';
-
 import { CheckCircle2Icon, InfoIcon, XCircleIcon } from 'lucide-react';
 
 import { Card, CardContent } from '@/shared/components/ui/shadcn/card';

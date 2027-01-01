@@ -37,6 +37,7 @@ import { formatLongDate } from '@/shared/utils/date';
 import {
 	formatCSSPage,
 	formatCSSVariable,
+	PAPER_SIZE_OPTIONS,
 	PAPER_SIZES,
 	type PaperSizeKey
 } from '@/shared/utils/print-css';
@@ -52,11 +53,6 @@ const FONT_FAMILIES = [
 	{ value: 'times new roman', label: 'Times New Roman' },
 	{ value: 'default', label: 'Default' }
 ];
-
-const PAPER_SIZE_OPTIONS = (Object.keys(PAPER_SIZES) as PaperSizeKey[]).map((key) => ({
-	value: key,
-	label: PAPER_SIZES[key].label
-}));
 
 type MarginConfig = { top: number; bottom: number; left: number; right: number };
 const MARGIN_CONFIG: MarginConfig = { top: 1.5, bottom: 1.5, left: 1.5, right: 1.5 };
@@ -294,7 +290,7 @@ export const PreviewContainer = ({ data, actions }: PreviewContainerProps) => {
 					onValueChange={(v) => setTabActive(v as 'preview' | 'info')}
 					value={tabActive}
 				>
-					<TabsList className='sticky top-27 left-0 my-1 w-fit max-w-svw scroll-m-4 flex-wrap border bg-transparent p-1 shadow backdrop-blur not-md:w-full md:mx-auto print:hidden'>
+					<TabsList className='bg-card/85 sticky top-27 left-0 my-1 w-fit max-w-full backdrop-blur not-md:w-full md:mx-auto print:hidden'>
 						<TabsTrigger value='preview'>Nota Dinas (Perbup 42/2025)</TabsTrigger>
 						<TabsTrigger value='info'>
 							<InfoIcon className='size-3.5' />

@@ -7,7 +7,7 @@ import { PelaksanaModal } from '@/features/umum/perjalanan-dinas/components/form
 import { SortableTable } from '@/features/umum/perjalanan-dinas/components/form/sortable';
 import { Button } from '@/shared/components/ui/shadcn/button';
 import { TableCell } from '@/shared/components/ui/shadcn/table';
-import { TabsContent } from '@/shared/components/ui/shadcn/tabs';
+import { TabsContent } from '@/shared/components/ui/tabs';
 import { formatDate } from '@/shared/utils/date';
 import { formatNip } from '@/shared/utils/nip';
 import type { InputNotaDinasSchema, OutputNotaDinasSchema } from '../../../schema';

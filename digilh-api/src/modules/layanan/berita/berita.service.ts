@@ -15,24 +15,26 @@ import {
 	type CountBeritaOptions,
 	countBerita,
 	countBeritaByKategoriId,
-	countKategoriBerita,
 	deleteBerita,
-	deleteKategoriBerita,
 	type FindManyBeritaOptions,
-	type FindManyKategoriBeritaOptions,
 	findBeritaById,
 	findBeritaBySlug,
 	findHeadlineBerita,
-	findKategoriBeritaById,
 	findManyBerita,
-	findManyKategoriBerita,
 	findPopularBerita,
 	incrementBeritaViews,
 	insertBerita,
-	insertKategoriBerita,
-	updateBerita,
-	updateKategoriBerita
+	updateBerita
 } from './berita.repository';
+import {
+	countKategoriBerita,
+	deleteKategoriBerita,
+	type FindManyKategoriBeritaOptions,
+	findKategoriBeritaById,
+	findManyKategoriBerita,
+	insertKategoriBerita,
+	updateKategoriBerita
+} from './berita-kategori.repository';
 
 export const slugify = (text: string): string => {
 	return text

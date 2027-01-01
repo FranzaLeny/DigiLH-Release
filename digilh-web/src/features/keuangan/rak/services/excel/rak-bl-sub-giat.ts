@@ -1,4 +1,4 @@
-import type { Workbook, Worksheet } from 'exceljs';
+import type { Fill, Workbook, Worksheet } from 'exceljs';
 
 import {
 	renderTtdKepala,
@@ -17,21 +17,27 @@ import {
 	sanitizeSheetName
 } from './helpers';
 
+const INPUT_FILL: Fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFEFF6FF' } };
+
 type GenerateSheetRakParams = {
 	workbook: Workbook;
 	group: LaporanRakGroup;
 	index: number;
 	tahun: number;
 	settings?: ReportSettings;
+	emptyMonths?: boolean;
+	protectPassword?: string;
 };
 
-export const generateSheetRakBlSubGiat = ({
+export const generateSheetRakBlSubGiat = async ({
 	workbook,
 	group,
 	index,
 	tahun: _tahun,
-	settings
-}: GenerateSheetRakParams): Worksheet => {
+	settings,
+	emptyMonths = false,
+	protectPassword
+}: GenerateSheetRakParams): Promise<Worksheet> => {
 	const numStr = String(index + 1).padStart(2, '0');
 	const subGiatCode = group.subKegiatan || 'SubGiat';
 	const rawSheetName = `${numStr}_${subGiatCode}`;
@@ -252,7 +258,13 @@ export const generateSheetRakBlSubGiat = ({
 
 			MONTH_COLS.forEach((col, m) => {
 				const cell = row.getCell(col.number);
-				cell.value = item.rak?.[m] || 0;
+				if (emptyMonths) {
+					cell.value = null;
+					cell.fill = INPUT_FILL;
+					cell.protection = { locked: false };
+				} else {
+					cell.value = item.rak?.[m] || 0;
+				}
 				cell.name = `S${index + 1}_${item.kodeAkun}_${m + 1}`;
 			});
 
@@ -286,20 +298,23 @@ export const generateSheetRakBlSubGiat = ({
 	fBulan.getCell(COLS.kode1.number).value = 'JUMLAH ALOKASI KAS PER BULAN';
 	ws.mergeCellsWithoutStyle(fBulan.number, COLS.kode1.number, fBulan.number, COLS.uraian.number);
 
-	fBulan.getCell(COLS.pagu.number).value = {
-		formula: `=SUBTOTAL(9,${COLS.pagu.letter}${firstDataRow}:${COLS.pagu.letter}${lastDataRow})`
-	};
-	fBulan.getCell(COLS.totalRak.number).value = {
-		formula: `=SUBTOTAL(9,${COLS.totalRak.letter}${firstDataRow}:${COLS.totalRak.letter}${lastDataRow})`
-	};
+	const hasDataRows = lastDataRow >= firstDataRow;
+	fBulan.getCell(COLS.pagu.number).value = hasDataRows
+		? { formula: `=SUBTOTAL(9,${COLS.pagu.letter}${firstDataRow}:${COLS.pagu.letter}${lastDataRow})` }
+		: 0;
+	fBulan.getCell(COLS.totalRak.number).value = hasDataRows
+		? {
+				formula: `=SUBTOTAL(9,${COLS.totalRak.letter}${firstDataRow}:${COLS.totalRak.letter}${lastDataRow})`
+			}
+		: 0;
 	MONTH_COLS.forEach((col) => {
-		fBulan.getCell(col.number).value = {
-			formula: `=SUBTOTAL(9,${col.letter}${firstDataRow}:${col.letter}${lastDataRow})`
-		};
+		fBulan.getCell(col.number).value = hasDataRows
+			? { formula: `=SUBTOTAL(9,${col.letter}${firstDataRow}:${col.letter}${lastDataRow})` }
+			: 0;
 	});
-	fBulan.getCell(COLS.sisa.number).value = {
-		formula: `=SUBTOTAL(9,${COLS.sisa.letter}${firstDataRow}:${COLS.sisa.letter}${lastDataRow})`
-	};
+	fBulan.getCell(COLS.sisa.number).value = hasDataRows
+		? { formula: `=SUBTOTAL(9,${COLS.sisa.letter}${firstDataRow}:${COLS.sisa.letter}${lastDataRow})` }
+		: 0;
 
 	applyRowBorder({
 		row: fBulan,
@@ -437,6 +452,22 @@ export const generateSheetRakBlSubGiat = ({
 		orientation: 'landscape',
 		lastColumn: COLS.bln12.number
 	});
+
+	if (protectPassword) {
+		await ws.protect(protectPassword, {
+			selectLockedCells: true,
+			selectUnlockedCells: true,
+			formatCells: true,
+			formatColumns: false,
+			formatRows: false,
+			insertColumns: false,
+			insertRows: false,
+			deleteColumns: false,
+			deleteRows: false,
+			sort: false,
+			autoFilter: false
+		});
+	}
 
 	return ws;
 };

@@ -1,4 +1,3 @@
-import { iso } from 'zod';
 import {
 	_default,
 	array,
@@ -6,6 +5,7 @@ import {
 	coerce,
 	extend,
 	int32,
+	iso,
 	maxLength,
 	minLength,
 	nullish,

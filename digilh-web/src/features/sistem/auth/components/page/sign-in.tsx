@@ -1,5 +1,3 @@
-'use client';
-
 import { SITE_NAME } from '@/shared/config/app-config';
 import { SignInForm } from '../form/sign-in';
 

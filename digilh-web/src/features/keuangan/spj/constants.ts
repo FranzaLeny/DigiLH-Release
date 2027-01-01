@@ -1,5 +1,7 @@
 import type { SpjExcelSettings } from './types/excel';
 
+export const TITLES = { laporan: 'Laporan SPJ' } as const;
+
 export const QUERY_KEYS = {
 	all: ['keuangan-spj'] as const,
 	list: (params?: Record<string, unknown>) => [...QUERY_KEYS.all, 'list', params] as const

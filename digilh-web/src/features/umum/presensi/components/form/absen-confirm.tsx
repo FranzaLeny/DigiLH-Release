@@ -109,7 +109,7 @@ export const AbsenConfirmForm = ({ data, action, onClose }: AbsenConfirmFormProp
 				</p>
 				<p className='text-sm font-bold'>Apakah Anda Yakin?</p>
 			</div>
-			<div className='confirm-actions mt-4 flex justify-end gap-3 border-t pt-4'>
+			<div className='confirm-actions mt-4 gap-3 border-t pt-4'>
 				<Button disabled={isPending} onClick={handleClose} variant='destructive'>
 					Kembali
 				</Button>

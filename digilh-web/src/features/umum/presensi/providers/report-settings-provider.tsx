@@ -468,12 +468,10 @@ export const PresensiReportSettingsSheet = () => {
 					</div>
 				</div>
 				<div className='sticky bottom-0 flex justify-end gap-2 border-t p-4 backdrop-blur-sm'>
-					<Button className='cursor-pointer' onClick={handleReset} variant='outline'>
+					<Button onClick={handleReset} variant='outline'>
 						Reset Default
 					</Button>
-					<Button className='cursor-pointer' onClick={handleApply}>
-						Terapkan
-					</Button>
+					<Button onClick={handleApply}>Terapkan</Button>
 				</div>
 			</SheetContent>
 		</Sheet>

@@ -1,11 +1,12 @@
 'use client';
 
-import { ArrowLeftIcon, LockIcon, UsersIcon, WalletIcon } from 'lucide-react';
+import { ArrowLeftIcon, LockIcon, UsersIcon } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
 import { Button } from '@/shared/components/ui/shadcn/button';
 import { formatCurrency } from '@/shared/utils/number';
 import type { RkaSkpdDetail } from '../../types';
+import { PaguProgressBar, PaguSummaryCard } from '../common/pagu-summary-card';
 
 type RkaSkpdDetailFormProps = { skpdData: RkaSkpdDetail; onClose?: () => void };
 
@@ -30,71 +31,44 @@ export const RkaSkpdDetailForm = ({ skpdData, onClose }: RkaSkpdDetailFormProps)
 			</div>
 
 			<div className='grid gap-4 md:grid-cols-3'>
-				<div className='bg-card space-y-2 rounded-lg border p-4 shadow-sm'>
-					<div className='text-muted-foreground flex items-center justify-between text-xs font-medium uppercase'>
-						<span>Batasan Pagu SKPD</span>
-						<WalletIcon className='text-primary h-4 w-4' />
-					</div>
-					<div className='text-card-foreground text-lg font-bold'>{formatCurrency(batasanPaguVal)}</div>
-				</div>
-
-				<div className='bg-card space-y-2 rounded-lg border p-4 shadow-sm'>
-					<div className='text-muted-foreground flex items-center justify-between text-xs font-medium uppercase'>
-						<span>Total Pagu Sub Kegiatan</span>
-						<WalletIcon className='h-4 w-4 text-emerald-500' />
-					</div>
-					<div className='text-card-foreground text-lg font-bold'>{formatCurrency(paguSubGiatVal)}</div>
-					<div className='text-muted-foreground text-xs'>
-						Terdistribusi: {pctSubGiat.toFixed(1)}% dari batasan pagu
-					</div>
-				</div>
-
-				<div className='bg-card space-y-2 rounded-lg border p-4 shadow-sm'>
-					<div className='text-muted-foreground flex items-center justify-between text-xs font-medium uppercase'>
-						<span>Total Pagu Rincian Belanja</span>
-						<WalletIcon className='h-4 w-4 text-blue-500' />
-					</div>
-					<div className='text-card-foreground text-lg font-bold'>{formatCurrency(paguRincianVal)}</div>
-					<div className='text-muted-foreground text-xs'>
-						Terdistribusi: {pctRincian.toFixed(1)}% dari batasan pagu
-					</div>
-				</div>
+				<PaguSummaryCard
+					iconClassName='text-primary'
+					title='Batasan Pagu SKPD'
+					value={formatCurrency(batasanPaguVal)}
+				/>
+				<PaguSummaryCard
+					iconClassName='text-emerald-500'
+					subtitle={`Terdistribusi: ${pctSubGiat.toFixed(1)}% dari batasan pagu`}
+					title='Total Pagu Sub Kegiatan'
+					value={formatCurrency(paguSubGiatVal)}
+				/>
+				<PaguSummaryCard
+					iconClassName='text-blue-500'
+					subtitle={`Terdistribusi: ${pctRincian.toFixed(1)}% dari batasan pagu`}
+					title='Total Pagu Rincian Belanja'
+					value={formatCurrency(paguRincianVal)}
+				/>
 			</div>
 
 			{/* Progress Bars */}
-			<div className='bg-card space-y-6 rounded-lg border p-6 shadow-sm'>
+			<div className='card space-y-6 p-6'>
 				<h3 className='border-b pb-2 text-sm font-semibold'>Visual Progress Alokasi Anggaran</h3>
 
-				<div className='space-y-2'>
-					<div className='flex justify-between text-xs font-medium'>
-						<span>Pagu Sub Kegiatan terhadap Batasan Pagu SKPD</span>
-						<span>{pctSubGiat.toFixed(1)}%</span>
-					</div>
-					<div className='bg-muted h-3 w-full overflow-hidden rounded-full'>
-						<div
-							className='h-full rounded-full bg-emerald-500 transition-all duration-500'
-							style={{ width: `${pctSubGiat}%` }}
-						/>
-					</div>
-				</div>
-
-				<div className='space-y-2'>
-					<div className='flex justify-between text-xs font-medium'>
-						<span>Pagu Rincian Belanja terhadap Batasan Pagu SKPD</span>
-						<span>{pctRincian.toFixed(1)}%</span>
-					</div>
-					<div className='bg-muted h-3 w-full overflow-hidden rounded-full'>
-						<div
-							className='h-full rounded-full bg-blue-500 transition-all duration-500'
-							style={{ width: `${pctRincian}%` }}
-						/>
-					</div>
-				</div>
+				<PaguProgressBar
+					barClassName='bg-emerald-500'
+					label='Pagu Sub Kegiatan terhadap Batasan Pagu SKPD'
+					percentage={pctSubGiat}
+				/>
+				<PaguProgressBar
+					barClassName='bg-blue-500'
+					label='Pagu Rincian Belanja terhadap Batasan Pagu SKPD'
+					percentage={pctRincian}
+				/>
 			</div>
 
 			{/* Detail Informasi */}
 			<div className='grid gap-4 md:grid-cols-2'>
-				<div className='bg-card space-y-4 rounded-lg border p-6 shadow-sm'>
+				<div className='card space-y-4 p-6'>
 					<h3 className='flex items-center gap-2 border-b pb-2 text-sm font-semibold'>
 						<LockIcon className='h-4 w-4' />
 						Status Kunci Sub Kegiatan
@@ -115,7 +89,7 @@ export const RkaSkpdDetailForm = ({ skpdData, onClose }: RkaSkpdDetailFormProps)
 					</div>
 				</div>
 
-				<div className='bg-card space-y-4 rounded-lg border p-6 shadow-sm'>
+				<div className='card space-y-4 p-6'>
 					<h3 className='flex items-center gap-2 border-b pb-2 text-sm font-semibold'>
 						<UsersIcon className='h-4 w-4' />
 						Informasi TAPD

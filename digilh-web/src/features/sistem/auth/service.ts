@@ -54,12 +54,29 @@ export const {
 	checkRolePermission
 } = authClient.admin;
 
+export const parseRoles = (role?: string | null): string[] => {
+	if (!role) return [];
+	return role
+		.split(',')
+		.map((r) => r.trim())
+		.filter(Boolean);
+};
+
+export const hasRole = (role: string | null | undefined, target: Role | readonly Role[]) => {
+	const userRoleKeys = parseRoles(role);
+	if (userRoleKeys.length === 0) return false;
+	const targets = Array.isArray(target) ? target : [target];
+	return userRoleKeys.some((r) => targets.includes(r));
+};
+
+export const isAdminRole = (role?: string | null) => hasRole(role, adminRoles);
+
 export const getPermissions = <T extends Project>(project: T, role?: string | null) => {
 	if (!role) return new Set<Statement<T>>();
 
-	const userRoleKeys = role.split(',');
+	const userRoleKeys = parseRoles(role);
 	const userRoles = userRoleKeys.map((r) => roles[r as keyof typeof roles]).filter(Boolean);
-	const isAdmin = userRoleKeys.some((r) => r === adminRoles);
+	const isAdmin = isAdminRole(role);
 	if (isAdmin) {
 		return new Set(statements[project]);
 	}

@@ -2,6 +2,43 @@
 
 Seluruh perubahan penting pada ekosistem DigiLH dicatat di dokumen ini mengikuti format [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan [Semantic Versioning](https://semver.org/lang/id/).
 
+## [v0.2.6] - 2027-01-01
+
+Rilis v0.2.6 membawa peningkatan fitur pada pengelolaan form RAK perencanaan, penyelarasan struktur modular pada digilh-api dan digilh-web, serta penguatan stabilitas melalui penambahan error boundary dan unit testing. Rilis ini juga mengaktifkan alur kerja back-merge otomatis untuk menjaga konsistensi antara branch main dan dev.
+
+### Ditambahkan
+- Endpoint dan fitur ekspor Excel untuk form RAK perencanaan
+- Error boundary dan halaman not-found pada digilh-web
+- Unit test untuk utils dan RBAC menggunakan Bun
+- Baseline dokumentasi OpenAPI untuk modul sipd-sync, surat-masuk, presensi, penomoran, dan layanan
+
+### Diubah
+- Penyelarasan struktur modular dan konsistensi penggunaan zod/mini di digilh-api
+- Migrasi komponen Tabs ke Base UI yang lebih responsif
+- Sentralisasi helper format angka dan data di shared utils
+- Pemisahan file panjang menjadi modul-modul yang lebih terfokus
+- Pembaruan versi aplikasi digilh-api, digilh-web, dan root
+
+### Diperbaiki
+- Pembersihan kelas duplikat dengan mengaktifkan rule noDuplicateClasses
+- Perbaikan kepatuhan rules pada rbac, query keys, dan struktur komponen
+- Penyelesaian cakupan uji withZeroData pada form RAK
+- Perbaikan spesifikasi izin akses pada endpoint sipd-sync keuangan
+
+### Dihapus
+- Komponen legacy tabs di digilh-web/src/shared/components/ui/shadcn/tabs.tsx
+
+### Keamanan
+- Pemberlakuan permission syncSipd: ['keuangan'] pada endpoint PATCH keuangan
+
+### Pemeliharaan
+- Pengaktifan workflow back-merge otomatis dari main ke dev
+- Pemecahan file integration test API menjadi sub-suite terisolasi
+
+### Breaking Changes
+- Endpoint PATCH /sipd-sync/keuangan/{dpa-register,rak,rak-skpd,spj} kini memerlukan permission syncSipd: ['keuangan'].
+- Penghapusan komponen tabs lama; seluruh penggunaan harus bermigrasi ke @/shared/components/ui/tabs.
+
 ## [v0.2.5] - 2026-12-30
 
 Rilis v0.2.5 menghapus fallback data TAPD dummy pada digilh-api dan memperkenalkan dialog konfirmasi TAPD default serta filter tahun jadwal TAPD pada digilh-web untuk meningkatkan akurasi pelaporan RKA.

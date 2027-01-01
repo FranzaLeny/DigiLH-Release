@@ -65,8 +65,15 @@
 				],
 				"type": "object"
 			}
-		}
+		},
+		"securitySchemes": { "bearerAuth": { "bearerFormat": "JWT", "scheme": "bearer", "type": "http" } }
 	},
+	"info": {
+		"description": "API Reference for Program Module",
+		"title": "Program API",
+		"version": "1.0.0"
+	},
+	"openapi": "3.1.0",
 	"paths": {
 		"/layanan/program": {
 			"get": {
@@ -92,6 +99,12 @@
 							}
 						},
 						"description": "Daftar program unggulan"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
 					}
 				},
 				"summary": "List Program Unggulan",
@@ -182,6 +195,12 @@
 							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
 						},
 						"description": "Data not found"
+					},
+					"422": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "PROGRAM_LOCKED"
 					}
 				},
 				"security": [{ "bearerAuth": [] }],

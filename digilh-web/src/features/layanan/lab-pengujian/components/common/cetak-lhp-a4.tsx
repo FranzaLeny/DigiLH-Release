@@ -31,6 +31,7 @@ import { formatNip } from '@/shared/utils/nip';
 import {
 	formatCSSPage,
 	formatCSSVariable,
+	PAPER_SIZE_OPTIONS,
 	PAPER_SIZES,
 	type PaperSizeKey
 } from '@/shared/utils/print-css';
@@ -53,11 +54,6 @@ const FONT_FAMILIES = [
 	{ value: 'times new roman', label: 'Times New Roman' },
 	{ value: 'default', label: 'Default' }
 ];
-
-const PAPER_SIZE_OPTIONS = (Object.keys(PAPER_SIZES) as PaperSizeKey[]).map((key) => ({
-	value: key,
-	label: PAPER_SIZES[key].label
-}));
 
 type MarginConfig = { top: number; bottom: number; left: number; right: number };
 const DEFAULT_MARGIN: MarginConfig = { top: 1.5, bottom: 1.5, left: 1.5, right: 1.5 };
@@ -338,7 +334,7 @@ export const CetakLhpA4 = ({ data, canUpdate = false }: CetakLhpA4Props) => {
 						</table>
 
 						{/* 4. Tabel Hasil Pengujian 7 Kolom */}
-						<table className='table-print max-w-full min-w-full table-auto border-collapse [&_td]:px-1 [&_td]:py-0.5 [&_th]:px-1 [&_th]:py-0.5'>
+						<table className='table-print max-w-full table-auto border-collapse [&_td]:px-1 [&_td]:py-0.5 [&_th]:px-1 [&_th]:py-0.5'>
 							<thead>
 								<tr className='bg-neutral-200 text-center font-bold text-neutral-900'>
 									<th>NO.</th>

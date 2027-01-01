@@ -18,7 +18,7 @@ import {
 	SelectItem,
 	SelectTrigger
 } from '@/shared/components/ui/shadcn/select';
-import { Tabs, TabsList, TabsTrigger } from '@/shared/components/ui/shadcn/tabs';
+import { Tabs, TabsList, TabsTrigger } from '@/shared/components/ui/tabs';
 import { useGetPresensiReportBulanan } from '../../hooks';
 import { ReportBulananTable } from '../common/report-bulanan/report-bulanan-table';
 

@@ -19,7 +19,8 @@ export const QUERY_KEYS = {
 	all: ['auth'] as const,
 	mePegawai: () => [...QUERY_KEYS.all, 'me', 'pegawai'] as const,
 	sessions: (id?: string) => [...QUERY_KEYS.all, 'sessions', id] as const,
-	userList: () => [...QUERY_KEYS.all, 'admin-user-list'] as const
+	userList: () => [...QUERY_KEYS.all, 'admin-user-list'] as const,
+	userDetail: (id: string) => [...QUERY_KEYS.all, 'user', id] as const
 } as const;
 
 export type UserAction = (typeof ACTIONS)[number];
@@ -35,7 +36,10 @@ export const ACTIONS_PERMISSION: Record<UserAction, Statement<typeof ACCESS>> = 
 	impersonate: 'impersonate'
 } as const;
 
-export const TITLES: Record<UserAction | 'confirm', string> = {
+export const TITLES: Record<
+	UserAction | 'confirm' | 'signIn' | 'forgetPassword' | 'profile',
+	string
+> = {
 	create: 'Tambah User',
 	edit: 'Ubah User',
 	list: 'Data User',
@@ -44,7 +48,10 @@ export const TITLES: Record<UserAction | 'confirm', string> = {
 	ban: 'Blokir User',
 	unban: 'Buka Blokir User',
 	view: 'Detail User',
-	confirm: 'Konfirmasi Pengguna'
+	confirm: 'Konfirmasi Pengguna',
+	signIn: 'Sign In',
+	forgetPassword: 'Lupa Kata Sandi',
+	profile: 'Profile'
 };
 
 export const PATHNAME: Route = '/auth/user';

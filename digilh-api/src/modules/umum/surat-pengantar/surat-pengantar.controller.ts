@@ -3,16 +3,12 @@ import { authMiddleware } from '@core/middlewares/auth';
 import { zValidator } from '@core/middlewares/zod-validator';
 
 import {
-	assignSuratPengantarRegisterNumber,
 	createSuratPengantar,
-	getSuratPengantarAgenda,
 	getSuratPengantarById,
 	getSuratPengantarCount,
 	getSuratPengantarList,
 	modifySuratPengantar,
-	recordSuratPengantarTerima,
-	removeSuratPengantar,
-	revokeSuratPengantarRegisterNumber
+	removeSuratPengantar
 } from './surat-pengantar.service';
 import {
 	PaginationSchema,
@@ -23,6 +19,12 @@ import {
 	SuratPengantarTerimaSchema,
 	SuratPengantarUpdateSchema
 } from './surat-pengantar.validator';
+import {
+	assignSuratPengantarRegisterNumber,
+	getSuratPengantarAgenda,
+	recordSuratPengantarTerima,
+	revokeSuratPengantarRegisterNumber
+} from './surat-pengantar-register.service';
 
 export const getSuratPengantarListHandler = factory.createHandlers(
 	authMiddleware({ surat_pengantar: ['list'] }),

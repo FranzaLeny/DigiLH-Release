@@ -6,13 +6,13 @@ import { useMemo } from 'react';
 import { SelectRkaJadwal } from '@/features/perencanaan/rka-jadwal/components/common/field-rka-jadwal';
 import { SelectRkaSkpd } from '@/features/perencanaan/rka-skpd/components/common/field-rka-skpd';
 import { TahunSearchParam } from '@/shared/components/field/tahun';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/components/ui/shadcn/tabs';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/components/ui/tabs';
 import { DownloadExcelButton } from '../common/download-excel-button';
 import { SettingsSheet } from '../common/settings-sheet';
-import { BlSkpd } from './bl-skpd';
-import { BlSubGiat } from './bl-sub-giat';
-import { PendapatanSkpd } from './pendapatan-skpd';
-import { RingkasanSkpd } from './ringkasan-skpd';
+import { BlSkpdPage } from './bl-skpd';
+import { BlSubGiatPage } from './bl-sub-giat';
+import { PendapatanSkpdPage } from './pendapatan-skpd';
+import { RingkasanSkpdPage } from './ringkasan-skpd';
 
 export const LaporanRkaPage = () => {
 	const router = useRouter();
@@ -89,7 +89,7 @@ export const LaporanRkaPage = () => {
 						value={rkaSkpdId}
 					/>
 					<div className='ml-auto'>
-						<DownloadExcelButton jadwalId={jadwalId} rkaSkpdId={rkaSkpdId} />
+						<DownloadExcelButton jadwalId={jadwalId} rkaSkpdId={rkaSkpdId} tahun={tahun} />
 					</div>
 				</div>
 			</section>
@@ -100,7 +100,7 @@ export const LaporanRkaPage = () => {
 				render={<section />}
 				value={activeTab}
 			>
-				<TabsList className='sticky top-13 left-1/2 -translate-x-1/2 not-md:flex not-md:h-fit! not-md:w-full not-md:flex-row not-md:flex-wrap not-md:*:h-fit! md:mx-auto print:hidden'>
+				<TabsList className='bg-card/85 sticky top-13 z-1 mx-auto backdrop-blur print:hidden'>
 					<TabsTrigger value='bl-sub-giat'>Belanja Sub Kegiatan</TabsTrigger>
 					<TabsTrigger value='pendapatan-skpd'>Pendapatan SKPD</TabsTrigger>
 					<TabsTrigger value='bl-skpd'>Rekap Belanja SKPD</TabsTrigger>
@@ -108,16 +108,16 @@ export const LaporanRkaPage = () => {
 				</TabsList>
 
 				<TabsContent className='contents' value='bl-sub-giat'>
-					<BlSubGiat />
+					<BlSubGiatPage />
 				</TabsContent>
 				<TabsContent className='contents' value='pendapatan-skpd'>
-					<PendapatanSkpd />
+					<PendapatanSkpdPage />
 				</TabsContent>
 				<TabsContent className='contents' value='bl-skpd'>
-					<BlSkpd />
+					<BlSkpdPage />
 				</TabsContent>
 				<TabsContent className='contents' value='ringkasan-skpd'>
-					<RingkasanSkpd />
+					<RingkasanSkpdPage />
 				</TabsContent>
 			</Tabs>
 

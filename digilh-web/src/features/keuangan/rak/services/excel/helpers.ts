@@ -21,7 +21,8 @@ export const sanitizeSheetName = (raw: string): string => {
 	return raw
 		.replace(/[<>:"/\\|?*[\]]/g, '_')
 		.trim()
-		.substring(0, 31);
+		.substring(0, 31)
+		.trim();
 };
 
 export const COLS = {

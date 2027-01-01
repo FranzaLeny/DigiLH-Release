@@ -1,28 +1,9 @@
 import { cn } from '@/shared/utils/css';
+import { formatPagu, formatSelisih, formatTax } from '@/shared/utils/number';
 import { useReportSettings } from '../../../hooks';
 import type { LapRkaSubGiatRinciItem, ReportSettings } from '../../../types';
-import { formatNumber } from '../../../utils';
 
 type RincianTableProps = { rincian: LapRkaSubGiatRinciItem[]; isJadwalPerubahan: boolean };
-
-const formatTax = (tax: number, hasValue: number): string => {
-	if (!hasValue) return '-';
-	if (!tax) return '0%';
-	return `${tax}%`;
-};
-
-const formatPagu = (pagu: number, hasValue?: boolean) => {
-	const check = typeof hasValue === 'boolean' ? hasValue : pagu;
-	if (!check) return '-';
-	return formatNumber(pagu);
-};
-
-const formatSelisih = (selisih: number, hasValue: boolean): string => {
-	if (!hasValue) return '-';
-	if (selisih === 0) return '0';
-	const formatted = formatNumber(Math.abs(selisih));
-	return selisih < 0 ? `(${formatted})` : formatted;
-};
 
 const getIndentationClass = (group: number, settings: ReportSettings) => {
 	const isFontArial = settings.fontFamily?.toLocaleLowerCase().includes('arial');

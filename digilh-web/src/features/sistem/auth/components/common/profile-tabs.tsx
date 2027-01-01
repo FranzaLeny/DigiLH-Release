@@ -1,6 +1,4 @@
-﻿'use client';
-
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/components/ui/tabs';
+﻿import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/components/ui/tabs';
 import { UpdateEmailForm } from '../form/update-email';
 import { UpdatePasswordForm } from '../form/update-password';
 import { UpdateProfileForm } from '../form/update-profile';

@@ -3,7 +3,7 @@ import { cacheTag } from 'next/cache';
 import { getServerOrganisasi } from '@/features/sistem/organisasi/server';
 import type { SubOrganisasiRow } from '@/features/sistem/organisasi/types';
 import { Badge } from '@/shared/components/ui/shadcn/badge';
-import { FeatureCard } from '../feature-card';
+import { FeatureCard } from './feature-card';
 
 type FeaturesSectionProps = {
 	subOrganisasi?: SubOrganisasiRow[];

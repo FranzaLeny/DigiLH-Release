@@ -33,9 +33,8 @@ export const useGetSkpdPrerequisites = (
 	opt?: { enabled?: boolean }
 ) => {
 	const { enabled = true } = opt || {};
-	const queryKey = id ? QUERY_KEYS.detail(id) : QUERY_KEYS.all;
 	return useQuery({
-		queryKey: ['prerequisites', ...queryKey, params],
+		queryKey: QUERY_KEYS.prerequisites(id, params),
 		queryFn: ({ signal }) => getSkpdPrerequisites(id as string, params, signal),
 		enabled: Boolean(id) && enabled
 	});

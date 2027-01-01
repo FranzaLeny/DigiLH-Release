@@ -9,7 +9,7 @@ import { FormPenomoranField } from '@/features/umum/penomoran/components/common/
 import type { PenomoranListItem } from '@/features/umum/penomoran/types';
 import { FormDateField } from '@/shared/components/field/date';
 import { ReadonlyField } from '@/shared/components/field/readonly';
-import { TabsContent } from '@/shared/components/ui/shadcn/tabs';
+import { TabsContent } from '@/shared/components/ui/tabs';
 import { STATUS } from '@/shared/constants/status';
 import { resolveNomorSuratPreview } from '@/shared/utils/format';
 import { useGetOpsiPenomoranNotaDinas } from '../../../hooks';

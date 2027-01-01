@@ -108,6 +108,12 @@
 							}
 						},
 						"description": "Daftar indikator kinerja aktif"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
 					}
 				},
 				"summary": "List Indikator Kinerja",
@@ -174,6 +180,12 @@
 						},
 						"description": "Indikator kinerja berhasil dihapus"
 					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
 					"401": {
 						"content": {
 							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
@@ -191,6 +203,12 @@
 							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
 						},
 						"description": "Data not found"
+					},
+					"422": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "KINERJA_LOCKED"
 					}
 				},
 				"security": [{ "bearerAuth": [] }],
@@ -212,6 +230,12 @@
 							"application/json": { "schema": { "$ref": "#/components/schemas/KinerjaRow" } }
 						},
 						"description": "Detail indikator kinerja"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
 					},
 					"404": {
 						"content": {

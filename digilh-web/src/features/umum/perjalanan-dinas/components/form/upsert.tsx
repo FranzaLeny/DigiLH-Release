@@ -385,12 +385,7 @@ export const UpsertForm = ({
 				<Tabs onValueChange={handleTabChange} value={STEPS[currentStep].id}>
 					<TabsList>
 						{STEPS.map((step) => (
-							<TabsTrigger
-								className='data-[state=active]:bg-muted-foreground/20 max-lg:border-border'
-								disabled={isPending || isSubmitting}
-								key={step.id}
-								value={step.id}
-							>
+							<TabsTrigger disabled={isPending || isSubmitting} key={step.id} value={step.id}>
 								{step.title}
 							</TabsTrigger>
 						))}

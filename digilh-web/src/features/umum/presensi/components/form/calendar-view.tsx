@@ -1,5 +1,3 @@
-'use client';
-
 import type { DayPickerProps } from '@daypicker/react';
 import { id as localeId } from 'date-fns/locale';
 

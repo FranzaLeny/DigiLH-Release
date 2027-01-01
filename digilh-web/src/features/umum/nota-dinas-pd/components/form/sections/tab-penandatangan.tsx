@@ -1,12 +1,10 @@
-'use client';
-
 import type { Control, UseFormSetValue } from 'react-hook-form';
 
 import { FormPangkatField } from '@/features/umum/pangkat-golongan/components/common/field-pangkat';
 import { FormPegawaiField } from '@/features/umum/pegawai/components/common/field-pegawai';
 import type { PegawaiListItem } from '@/features/umum/pegawai/types';
 import { FormTextField } from '@/shared/components/field/text';
-import { TabsContent } from '@/shared/components/ui/shadcn/tabs';
+import { TabsContent } from '@/shared/components/ui/tabs';
 import type { InputNotaDinasSchema, OutputNotaDinasSchema } from '../../../schema';
 
 type TabPenandatanganProps = {

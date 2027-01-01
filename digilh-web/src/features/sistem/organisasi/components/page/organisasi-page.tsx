@@ -5,7 +5,7 @@ import { notFound } from 'next/navigation';
 
 import { useSessionContext } from '@/features/sistem/auth/providers/session-provider';
 import { PageLoading } from '@/shared/components/ui/loading';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/components/ui/shadcn/tabs';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/components/ui/tabs';
 import { TITLES } from '../../constants';
 import { useGetOrganisasi } from '../../hooks';
 import { getOrganisasiActions } from '../../service';

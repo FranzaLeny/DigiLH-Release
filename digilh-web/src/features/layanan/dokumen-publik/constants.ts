@@ -15,6 +15,14 @@ export const QUERY_KEYS = {
 } as const;
 
 export const ACCESS = 'dokumen_publik';
+export const ACCESS_KATEGORI = 'kategori_dokumen' as const;
+
+export const KATEGORI_ACTIONS = ['create', 'list', 'view', 'edit', 'delete'] as const;
+export type KategoriDokumenAction = (typeof KATEGORI_ACTIONS)[number];
+export const KATEGORI_ACTIONS_PERMISSION: Record<
+	KategoriDokumenAction,
+	Statement<'kategori_dokumen'>
+> = { create: 'create', list: 'list', view: 'get', edit: 'update', delete: 'delete' };
 
 export const ACTIONS = [
 	'create',

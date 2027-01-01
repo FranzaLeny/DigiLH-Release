@@ -11,7 +11,7 @@ import type { RkaSubGiatListItem } from '@/features/perencanaan/rka-sub-kegiatan
 import { useGetSkpdDetail } from '@/features/umum/skpd/hooks';
 import { FormTextField } from '@/shared/components/field/text';
 import { FormTextareaField } from '@/shared/components/field/textarea';
-import { TabsContent } from '@/shared/components/ui/shadcn/tabs';
+import { TabsContent } from '@/shared/components/ui/tabs';
 import type { InputNotaDinasSchema, OutputNotaDinasSchema } from '../../../schema';
 
 type TabAnggaranProps = {

@@ -166,7 +166,7 @@ export const TandaTerimaContainer = ({ data }: TandaTerimaContainerProps) => {
 
 	return (
 		<div className='space-y-4'>
-			<div className='bg-card flex flex-wrap items-center justify-between gap-2 rounded-lg border p-4 shadow-xs print:hidden print:hidden'>
+			<div className='bg-card flex flex-wrap items-center justify-between gap-2 rounded-lg border p-4 shadow-xs print:hidden'>
 				<Button nativeButton={false} render={<Link href={PATHNAME} />} variant='outline'>
 					<ArrowLeftIcon className='mr-2 size-4' />
 					Kembali

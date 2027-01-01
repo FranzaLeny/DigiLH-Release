@@ -131,24 +131,26 @@ export const getRekapGroupFormula = ({
 	return `SUM(${directChildRows.map((r) => `${colLetter}${r}`).join(',')})`;
 };
 
-export const generateSheetRakRekapBelanja = (
+export const generateSheetRakRekapBelanja = async (
 	workbook: Workbook,
 	groups: LaporanRakGroup[],
 	tahun: number,
-	settings?: ReportSettings
-): Worksheet => {
+	settings?: ReportSettings,
+	options?: { subTahapLabel?: string; protectPassword?: string }
+): Promise<Worksheet> => {
 	const ws = workbook.addWorksheet('Rekapitulasi Belanja');
 	ws.columns = Object.values(REKAP_COLS);
 
 	const formulaType = settings?.excelFormulaType || 'subtotal';
 	const namaSkpd = groups[0]?.skpd || 'DINAS LINGKUNGAN HIDUP';
+	const subTahapLabel = options?.subTahapLabel || 'PERGESERAN APBD';
 	const flatTree = buildRakRekapTree(groups);
 
 	// 1. Header (Row 1 merged A1:P1)
 	const r1 = ws.addRow([]);
 	r1.height = 95;
 	const cellA1 = r1.getCell(REKAP_COLS.kode.number);
-	cellA1.value = `RENCANA ANGGARAN KAS\nSATUAN KERJA PERANGKAT DAERAH\n\nPERGESERAN APBD\nTAHUN ${tahun}\n${namaSkpd.toUpperCase()}`;
+	cellA1.value = `RENCANA ANGGARAN KAS\nSATUAN KERJA PERANGKAT DAERAH\n\n${subTahapLabel}\nTAHUN ${tahun}\n${namaSkpd.toUpperCase()}`;
 	cellA1.font = { ...FONT, size: 12, bold: true };
 	setHorizontal(cellA1, 'center');
 	setVertical(cellA1, 'middle');
@@ -210,13 +212,14 @@ export const generateSheetRakRekapBelanja = (
 		const rIdx = row.number;
 		const isGroup = item.isGroup;
 
-		// Column A: Kode
+		// Column A: Kode (gunakan formula HYPERLINK agar kompatibel lintas Excel tanpa TargetMode="External")
 		const cellKode = row.getCell(REKAP_COLS.kode.number);
 		if (item.level === 6 && item.sheetLink) {
+			const escapedSheet = item.sheetLink.replace(/'/g, "''");
+			const escapedText = item.kode.replace(/"/g, '""');
 			cellKode.value = {
-				text: item.kode,
-				hyperlink: `#'${item.sheetLink}'!A1`,
-				tooltip: 'Klik untuk menuju Sheet Sub Kegiatan'
+				formula: `HYPERLINK("#'${escapedSheet}'!A1","${escapedText}")`,
+				result: item.kode
 			};
 		} else {
 			cellKode.value = item.kode;
@@ -282,6 +285,11 @@ export const generateSheetRakRekapBelanja = (
 			maxCol: REKAP_COLS.bln12.number
 		});
 
+		// Styling tautan hyperlink agar terlihat jelas dapat diklik
+		if (item.level === 6 && item.sheetLink) {
+			cellKode.font = { ...FONT, bold: true, underline: true, color: { argb: 'FF0563C1' } };
+		}
+
 		// Apply fill color for groups
 		const fill = getLevelFill(item.level);
 		if (fill) {
@@ -299,8 +307,156 @@ export const generateSheetRakRekapBelanja = (
 	});
 
 	const lastDataRow = ws.rowCount;
+	const hasDataRows = lastDataRow >= startDataRow;
 
-	// 4. Footer Row: JUMLAH
+	const urusanRows: number[] = [];
+	flatTree.forEach((it, idx) => {
+		if (it.level === 0) urusanRows.push(startDataRow + idx);
+	});
+	const getTotalFormula = (colLetter: string) => {
+		if (!hasDataRows) return '0';
+		if (formulaType === 'subtotal') {
+			return `SUBTOTAL(9,${colLetter}${startDataRow}:${colLetter}${lastDataRow})`;
+		}
+		return urusanRows.length > 0
+			? `SUM(${urusanRows.map((r) => `${colLetter}${r}`).join(',')})`
+			: '0';
+	};
+
+	// 4. Footer Rows: Bulanan, Triwulan, Semester, lalu JUMLAH
+	// 4.1 Per Bulan
+	const fBulan = ws.addRow([]);
+	fBulan.height = 22;
+	fBulan.getCell(REKAP_COLS.kode.number).value = 'JUMLAH ALOKASI KAS PER BULAN';
+	ws.mergeCellsWithoutStyle(
+		fBulan.number,
+		REKAP_COLS.kode.number,
+		fBulan.number,
+		REKAP_COLS.uraian.number
+	);
+	fBulan.getCell(REKAP_COLS.anggaran.number).value = {
+		formula: getTotalFormula(REKAP_COLS.anggaran.letter)
+	};
+	fBulan.getCell(REKAP_COLS.totalRak.number).value = {
+		formula: getTotalFormula(REKAP_COLS.totalRak.letter)
+	};
+	REKAP_MONTH_COLS.forEach((col) => {
+		fBulan.getCell(col.number).value = { formula: getTotalFormula(col.letter) };
+	});
+	applyRowBorder({
+		row: fBulan,
+		bold: true,
+		isFirstRow: true,
+		isLastRow: false,
+		wrap: [REKAP_COLS.kode.number],
+		maxCol: REKAP_COLS.bln12.number
+	});
+
+	// 4.2 Per Triwulan
+	const fTriwulan = ws.addRow([]);
+	fTriwulan.height = 22;
+	fTriwulan.getCell(REKAP_COLS.kode.number).value = 'JUMLAH ALOKASI KAS BELANJA PER TRIWULAN';
+	ws.mergeCellsWithoutStyle(
+		fTriwulan.number,
+		REKAP_COLS.kode.number,
+		fTriwulan.number,
+		REKAP_COLS.uraian.number
+	);
+	fTriwulan.getCell(REKAP_COLS.anggaran.number).value = {
+		formula: `=${REKAP_COLS.anggaran.letter}${fBulan.number}`
+	};
+	fTriwulan.getCell(REKAP_COLS.totalRak.number).value = {
+		formula: `=SUM(${REKAP_COLS.bln01.letter}${fTriwulan.number}:${REKAP_COLS.bln12.letter}${fTriwulan.number})`
+	};
+	fTriwulan.getCell(REKAP_COLS.bln01.number).value = {
+		formula: `=SUM(${REKAP_COLS.bln01.letter}${fBulan.number}:${REKAP_COLS.bln03.letter}${fBulan.number})`
+	};
+	fTriwulan.getCell(REKAP_COLS.bln04.number).value = {
+		formula: `=SUM(${REKAP_COLS.bln04.letter}${fBulan.number}:${REKAP_COLS.bln06.letter}${fBulan.number})`
+	};
+	fTriwulan.getCell(REKAP_COLS.bln07.number).value = {
+		formula: `=SUM(${REKAP_COLS.bln07.letter}${fBulan.number}:${REKAP_COLS.bln09.letter}${fBulan.number})`
+	};
+	fTriwulan.getCell(REKAP_COLS.bln10.number).value = {
+		formula: `=SUM(${REKAP_COLS.bln10.letter}${fBulan.number}:${REKAP_COLS.bln12.letter}${fBulan.number})`
+	};
+	ws.mergeCellsWithoutStyle(
+		fTriwulan.number,
+		REKAP_COLS.bln01.number,
+		fTriwulan.number,
+		REKAP_COLS.bln03.number
+	);
+	ws.mergeCellsWithoutStyle(
+		fTriwulan.number,
+		REKAP_COLS.bln04.number,
+		fTriwulan.number,
+		REKAP_COLS.bln06.number
+	);
+	ws.mergeCellsWithoutStyle(
+		fTriwulan.number,
+		REKAP_COLS.bln07.number,
+		fTriwulan.number,
+		REKAP_COLS.bln09.number
+	);
+	ws.mergeCellsWithoutStyle(
+		fTriwulan.number,
+		REKAP_COLS.bln10.number,
+		fTriwulan.number,
+		REKAP_COLS.bln12.number
+	);
+	applyRowBorder({
+		row: fTriwulan,
+		bold: true,
+		isFirstRow: false,
+		isLastRow: false,
+		wrap: [REKAP_COLS.kode.number],
+		maxCol: REKAP_COLS.bln12.number
+	});
+
+	// 4.3 Per Semester
+	const fSemester = ws.addRow([]);
+	fSemester.height = 22;
+	fSemester.getCell(REKAP_COLS.kode.number).value = 'JUMLAH ALOKASI KAS BELANJA PER SEMESTER';
+	ws.mergeCellsWithoutStyle(
+		fSemester.number,
+		REKAP_COLS.kode.number,
+		fSemester.number,
+		REKAP_COLS.uraian.number
+	);
+	fSemester.getCell(REKAP_COLS.anggaran.number).value = {
+		formula: `=${REKAP_COLS.anggaran.letter}${fBulan.number}`
+	};
+	fSemester.getCell(REKAP_COLS.totalRak.number).value = {
+		formula: `=SUM(${REKAP_COLS.bln01.letter}${fSemester.number}:${REKAP_COLS.bln12.letter}${fSemester.number})`
+	};
+	fSemester.getCell(REKAP_COLS.bln01.number).value = {
+		formula: `=SUM(${REKAP_COLS.bln01.letter}${fBulan.number}:${REKAP_COLS.bln06.letter}${fBulan.number})`
+	};
+	fSemester.getCell(REKAP_COLS.bln07.number).value = {
+		formula: `=SUM(${REKAP_COLS.bln07.letter}${fBulan.number}:${REKAP_COLS.bln12.letter}${fBulan.number})`
+	};
+	ws.mergeCellsWithoutStyle(
+		fSemester.number,
+		REKAP_COLS.bln01.number,
+		fSemester.number,
+		REKAP_COLS.bln06.number
+	);
+	ws.mergeCellsWithoutStyle(
+		fSemester.number,
+		REKAP_COLS.bln07.number,
+		fSemester.number,
+		REKAP_COLS.bln12.number
+	);
+	applyRowBorder({
+		row: fSemester,
+		bold: true,
+		isFirstRow: false,
+		isLastRow: true,
+		wrap: [REKAP_COLS.kode.number],
+		maxCol: REKAP_COLS.bln12.number
+	});
+
+	// 4.4 JUMLAH
 	const fRow = ws.addRow([]);
 	fRow.height = 24;
 	fRow.getCell(REKAP_COLS.kode.number).value = 'JUMLAH';
@@ -310,48 +466,29 @@ export const generateSheetRakRekapBelanja = (
 		fRow.number,
 		REKAP_COLS.uraian.number
 	);
-	if (formulaType === 'subtotal') {
-		fRow.getCell(REKAP_COLS.anggaran.number).value = {
-			formula: `=SUBTOTAL(9,${REKAP_COLS.anggaran.letter}${startDataRow}:${REKAP_COLS.anggaran.letter}${lastDataRow})`
-		};
-		fRow.getCell(REKAP_COLS.totalRak.number).value = {
-			formula: `=SUBTOTAL(9,${REKAP_COLS.totalRak.letter}${startDataRow}:${REKAP_COLS.totalRak.letter}${lastDataRow})`
-		};
-		REKAP_MONTH_COLS.forEach((col) => {
-			fRow.getCell(col.number).value = {
-				formula: `=SUBTOTAL(9,${col.letter}${startDataRow}:${col.letter}${lastDataRow})`
-			};
-		});
-	} else {
-		// For SUM: sum direct Urusan rows (level 0)
-		const urusanRows: number[] = [];
-		flatTree.forEach((it, idx) => {
-			if (it.level === 0) urusanRows.push(startDataRow + idx);
-		});
-		const sumRange = (colLetter: string) =>
-			urusanRows.length > 0 ? `SUM(${urusanRows.map((r) => `${colLetter}${r}`).join(',')})` : '0';
-
-		fRow.getCell(REKAP_COLS.anggaran.number).value = {
-			formula: sumRange(REKAP_COLS.anggaran.letter)
-		};
-		fRow.getCell(REKAP_COLS.totalRak.number).value = {
-			formula: sumRange(REKAP_COLS.totalRak.letter)
-		};
-		REKAP_MONTH_COLS.forEach((col) => {
-			fRow.getCell(col.number).value = { formula: sumRange(col.letter) };
-		});
-	}
-
-	REKAP_CURRENCY_COLS.forEach((col) => {
-		const cell = fRow.getCell(col.number);
-		cell.numFmt = CURRENCY_FORMAT;
-		setHorizontal(cell, 'right');
+	fRow.getCell(REKAP_COLS.anggaran.number).value = {
+		formula: `=${REKAP_COLS.anggaran.letter}${fBulan.number}`
+	};
+	fRow.getCell(REKAP_COLS.totalRak.number).value = {
+		formula: `=${REKAP_COLS.totalRak.letter}${fBulan.number}`
+	};
+	REKAP_MONTH_COLS.forEach((col) => {
+		fRow.getCell(col.number).value = { formula: `=${col.letter}${fBulan.number}` };
 	});
+
 	applyRowBorder({
 		row: fRow,
 		isHeader: true,
 		wrap: [REKAP_COLS.uraian.number],
 		maxCol: REKAP_COLS.bln12.number
+	});
+
+	[fBulan, fTriwulan, fSemester, fRow].forEach((footerRow) => {
+		REKAP_CURRENCY_COLS.forEach((col) => {
+			const cell = footerRow.getCell(col.number);
+			cell.numFmt = CURRENCY_FORMAT;
+			setHorizontal(cell, 'right');
+		});
 	});
 	ws.eachRow((row) => {
 		if (row.number >= startDataRow) {
@@ -386,6 +523,22 @@ export const generateSheetRakRekapBelanja = (
 		orientation: 'landscape',
 		lastColumn: REKAP_COLS.bln12.number
 	});
+
+	if (options?.protectPassword) {
+		await ws.protect(options.protectPassword, {
+			selectLockedCells: true,
+			selectUnlockedCells: true,
+			formatCells: false,
+			formatColumns: false,
+			formatRows: false,
+			insertColumns: false,
+			insertRows: false,
+			deleteColumns: false,
+			deleteRows: false,
+			sort: false,
+			autoFilter: false
+		});
+	}
 
 	return ws;
 };

@@ -1,5 +1,3 @@
-'use client';
-
 import { SITE_NAME } from '@/shared/config/app-config';
 import { ForgetPasswordForm } from '../form/forget-password';
 

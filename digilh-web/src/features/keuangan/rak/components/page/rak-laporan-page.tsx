@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { SelectRkaJadwal } from '@/features/perencanaan/rka-jadwal/components/common/field-rka-jadwal';
 import { SelectSkpd } from '@/features/umum/skpd/components/common/field-skpd';
 import { TahunSearchParam } from '@/shared/components/field/tahun';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/components/ui/shadcn/tabs';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/components/ui/tabs';
 import { RakBlSkpdTab } from '../common/bl-skpd';
 import { RakBlSubGiatTab } from '../common/bl-sub-giat';
 import { DownloadExcelButton } from '../common/download-excel-button';
@@ -91,7 +91,7 @@ export const RakLaporanPage = () => {
 			{/* Navigation Tabs */}
 			<Tabs className='contents' onValueChange={handleTabChange} value={activeTab}>
 				<div className='sticky top-14 left-0 flex w-full justify-center'>
-					<TabsList className='flex h-fit! w-fit max-w-full flex-wrap bg-transparent shadow *:backdrop-blur print:hidden'>
+					<TabsList className='bg-card/85 backdrop-blur print:hidden'>
 						<TabsTrigger value='rak-pendapatan'>Pendapatan</TabsTrigger>
 						<TabsTrigger value='rak-bl-sub-giat'>Belanja Sub Kegiatan</TabsTrigger>
 						<TabsTrigger value='rak-bl-skpd'>Blanja SKPD</TabsTrigger>

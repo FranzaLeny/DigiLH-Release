@@ -1,4 +1,3 @@
-'use client';
 import { ChevronRightIcon, FolderIcon } from 'lucide-react';
 
 import { cn } from '@/shared/utils/css';

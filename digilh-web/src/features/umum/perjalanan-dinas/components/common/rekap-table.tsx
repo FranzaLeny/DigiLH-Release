@@ -102,7 +102,7 @@ export const RekapPerjalananDinasTable = ({
 							return (
 								<div className='space-y-1' key={rowKey}>
 									<button
-										className='bg-muted/60 hover:bg-muted flex w-full cursor-pointer break-after-avoid items-center justify-between border px-3 py-2 text-left font-semibold transition-colors print:cursor-default print:border-black print:bg-gray-100 print:px-2 print:py-1'
+										className='bg-muted/60 hover:bg-muted flex w-full break-after-avoid items-center justify-between border px-3 py-2 text-left font-semibold transition-colors print:cursor-default print:border-black print:bg-gray-100 print:px-2 print:py-1'
 										onClick={() => toggleRow(rowKey)}
 										type='button'
 									>

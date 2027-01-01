@@ -3,6 +3,7 @@
 	"assist": {
 		"actions": {
 			"source": {
+				"noDuplicateClasses": "on",
 				"organizeImports": {
 					"level": "on",
 					"options": {
@@ -23,6 +24,7 @@
 		},
 		"enabled": true
 	},
+
 	"css": {
 		"formatter": { "enabled": true },
 		"parser": { "cssModules": true, "tailwindDirectives": true }
@@ -105,6 +107,7 @@
 			}
 		}
 	},
+
 	"overrides": [
 		{
 			"includes": ["./**/*.d.ts"],

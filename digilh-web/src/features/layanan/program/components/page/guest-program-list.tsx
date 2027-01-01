@@ -147,7 +147,7 @@ export const GuestProgramListPage = () => {
 						<span className='text-muted-foreground mr-1 text-xs font-semibold'>Kategori:</span>
 						{categories.map((cat) => (
 							<button
-								className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 ${
+								className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 ${
 									selectedKategori === cat.value
 										? 'bg-emerald-800 text-white dark:bg-emerald-700'
 										: 'border-border/80 bg-background text-muted-foreground hover:bg-muted hover:text-foreground border'
@@ -227,29 +227,19 @@ export const GuestProgramListPage = () => {
 									<PaginationContent>
 										{page > 1 && (
 											<PaginationItem>
-												<PaginationPrevious
-													className='cursor-pointer'
-													onClick={() => setPage((p) => Math.max(1, p - 1))}
-												/>
+												<PaginationPrevious onClick={() => setPage((p) => Math.max(1, p - 1))} />
 											</PaginationItem>
 										)}
 										{Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
 											<PaginationItem key={p}>
-												<PaginationLink
-													className='cursor-pointer'
-													isActive={p === page}
-													onClick={() => setPage(p)}
-												>
+												<PaginationLink isActive={p === page} onClick={() => setPage(p)}>
 													{p}
 												</PaginationLink>
 											</PaginationItem>
 										))}
 										{page < totalPages && (
 											<PaginationItem>
-												<PaginationNext
-													className='cursor-pointer'
-													onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-												/>
+												<PaginationNext onClick={() => setPage((p) => Math.min(totalPages, p + 1))} />
 											</PaginationItem>
 										)}
 									</PaginationContent>

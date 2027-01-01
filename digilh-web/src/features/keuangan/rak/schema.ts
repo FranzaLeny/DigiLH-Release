@@ -5,12 +5,13 @@ export const laporanRakItemSchema = object({
 	isGroup: boolean(),
 	jadwalId: string(),
 	kodeAkun: string(),
-	kodeGiat: string(),
-	kodeProgram: string(),
-	kodeSubGiat: string(),
-	kodeSubSkpd: string(),
+	kodeGiat: optional(string()),
+	kodeProgram: optional(string()),
+	kodeSkpd: optional(string()),
+	kodeSubGiat: optional(string()),
+	kodeSubSkpd: optional(string()),
 	namaAkun: string(),
-	namaSubGiat: string(),
+	namaSubGiat: optional(string()),
 	nilai: number(),
 	nilaiRak: number(),
 	rak: array(number()),
@@ -28,7 +29,9 @@ export const laporanRakGroupSchema = object({
 	program: optional(string()),
 	kegiatan: optional(string()),
 	subKegiatan: optional(string()),
-	nilaiAnggaran: optional(number())
+	nilaiAnggaran: optional(number()),
+	tahun: optional(number()),
+	isPerubahan: optional(number())
 });
 
 export const laporanRakResponseSchema = object({ items: array(laporanRakGroupSchema) });

@@ -9,6 +9,7 @@
 			"LaporanRakGroup": {
 				"properties": {
 					"bidangUrusan": { "type": "string" },
+					"isPerubahan": { "type": "integer" },
 					"kegiatan": { "type": "string" },
 					"laporan": { "items": { "$ref": "#/components/schemas/LaporanRakItem" }, "type": "array" },
 					"nilaiAnggaran": { "type": "number" },
@@ -17,6 +18,7 @@
 					"subGiatId": { "format": "uuid", "type": "string" },
 					"subKegiatan": { "type": "string" },
 					"subSkpd": { "type": "string" },
+					"tahun": { "type": "integer" },
 					"urusan": { "type": "string" }
 				},
 				"required": [
@@ -41,6 +43,7 @@
 					"kodeAkun": { "type": "string" },
 					"kodeGiat": { "type": "string" },
 					"kodeProgram": { "type": "string" },
+					"kodeSkpd": { "type": "string" },
 					"kodeSubGiat": { "type": "string" },
 					"kodeSubSkpd": { "type": "string" },
 					"namaAkun": { "type": "string" },
@@ -99,6 +102,73 @@
 	},
 	"openapi": "3.1.0",
 	"paths": {
+		"/keuangan/rak/form-perencanaan": {
+			"get": {
+				"parameters": [
+					{
+						"in": "query",
+						"name": "jadwalId",
+						"required": false,
+						"schema": { "format": "uuid", "type": "string" }
+					},
+					{
+						"in": "query",
+						"name": "skpdId",
+						"required": false,
+						"schema": { "format": "uuid", "type": "string" }
+					},
+					{
+						"in": "query",
+						"name": "rkaSkpdId",
+						"required": false,
+						"schema": { "format": "uuid", "type": "string" }
+					},
+					{
+						"in": "query",
+						"name": "rkaSubGiatId",
+						"required": false,
+						"schema": { "format": "uuid", "type": "string" }
+					},
+					{
+						"in": "query",
+						"name": "withZeroData",
+						"required": false,
+						"schema": { "default": false, "type": "boolean" }
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"items": { "items": { "$ref": "#/components/schemas/LaporanRakGroup" }, "type": "array" }
+									},
+									"required": ["items"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "Data struktur Form RAK dari perencanaan"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Get Form RAK from Perencanaan",
+				"tags": ["Keuangan - RAK"]
+			}
+		},
 		"/keuangan/rak/laporan": {
 			"get": {
 				"parameters": [

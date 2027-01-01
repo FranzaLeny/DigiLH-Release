@@ -21,7 +21,7 @@ export const TablePageSkeleton = ({ rowCount = 8, className }: TablePageSkeleton
 			</section>
 
 			{/* Table Section */}
-			<section className='table-container border-border/60 bg-card overflow-hidden rounded-lg border p-2 shadow-xs'>
+			<section className='table-container border-border/60 overflow-hidden border p-2 shadow-xs'>
 				{/* Table Header */}
 				<div className='bg-muted/40 border-border/40 grid grid-cols-[60px_1fr_180px_140px_80px] items-center gap-4 border-b px-4 py-3'>
 					<Skeleton className='h-4 w-6' />

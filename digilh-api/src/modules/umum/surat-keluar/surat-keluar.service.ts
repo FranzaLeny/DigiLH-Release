@@ -9,7 +9,7 @@ import {
 	incrementPenomoranNomorUrut
 } from '@modules/umum/penomoran/penomoran.repository';
 import {
-	formatTemplatePenomoran,
+	formatNomorSuratAgenda,
 	resolveTemplatePenomoran
 } from '@modules/umum/penomoran/penomoran.service';
 
@@ -303,33 +303,6 @@ export const revokeSuratKeluarRegisterNumber = async (id: string, userId: string
 			id,
 			dataName: 'Surat Keluar'
 		});
-	});
-};
-
-const formatNomorSuratAgenda = (params: {
-	noTemplate: string | null;
-	penomoranTemplate: string | null;
-	noUrut: number;
-	tanggal: string;
-	klasifikasiKode: string | null;
-	penomoranKode: string | null;
-	kodeSkpd: string | null;
-	sifat: string | null;
-}): string => {
-	const template = params.noTemplate || params.penomoranTemplate;
-	if (!template || template.trim().length === 0) {
-		return String(params.noUrut);
-	}
-	return formatTemplatePenomoran({
-		template,
-		context: {
-			tanggal: params.tanggal,
-			klasifikasiKode: params.klasifikasiKode,
-			kode: params.penomoranKode,
-			kodeSkpd: params.kodeSkpd,
-			sifat: params.sifat,
-			noUrut: params.noUrut
-		}
 	});
 };
 

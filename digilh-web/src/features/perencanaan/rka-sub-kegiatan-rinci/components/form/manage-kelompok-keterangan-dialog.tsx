@@ -13,7 +13,7 @@ import {
 	DialogHeader,
 	DialogTitle
 } from '@/shared/components/ui/shadcn/dialog';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/components/ui/shadcn/tabs';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/components/ui/tabs';
 import { useReactQuery } from '@/shared/hooks/use-react-query';
 import { getResponseError } from '@/shared/lib/api-client';
 import { QUERY_KEYS } from '../../constants';
@@ -92,7 +92,7 @@ export const ManageKelompokKeteranganDialog = ({
 					</DialogHeader>
 
 					<Tabs defaultValue='kelompok'>
-						<TabsList className='grid w-full grid-cols-2'>
+						<TabsList className='w-full'>
 							<TabsTrigger value='kelompok'>Kelompok / Paket</TabsTrigger>
 							<TabsTrigger value='keterangan'>Keterangan</TabsTrigger>
 						</TabsList>

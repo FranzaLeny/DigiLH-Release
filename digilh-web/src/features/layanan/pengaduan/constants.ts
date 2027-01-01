@@ -7,7 +7,8 @@ export const API_PATH = '/layanan/pengaduan';
 export const QUERY_KEYS = {
 	all: ['pengaduan'] as const,
 	list: () => [...QUERY_KEYS.all, 'list'] as const,
-	detail: (id: string) => [...QUERY_KEYS.all, 'detail', id] as const
+	detail: (id: string) => [...QUERY_KEYS.all, 'detail', id] as const,
+	qrCode: (key: string) => [...QUERY_KEYS.all, 'qr-code', key] as const
 } as const;
 
 export const ACCESS = 'pengaduan';
@@ -37,7 +38,10 @@ export type PengaduanAction = (typeof ACTIONS)[number];
 
 export const TITLE = 'Pengaduan';
 
-export const TITLES: Record<PengaduanAction | 'list' | 'confirm', string> = {
+export const TITLES: Record<
+	PengaduanAction | 'list' | 'confirm' | 'guestList' | 'guestForm',
+	string
+> = {
 	list: `Daftar ${TITLE}`,
 	create: `Buat ${TITLE}`,
 	view: `Detail ${TITLE}`,
@@ -47,7 +51,9 @@ export const TITLES: Record<PengaduanAction | 'list' | 'confirm', string> = {
 	archive: `Arsipkan ${TITLE}`,
 	restore: `Kembalikan ${TITLE}`,
 	print: `Cetak ${TITLE}`,
-	confirm: `Konfirmasi ${TITLE}`
+	confirm: `Konfirmasi ${TITLE}`,
+	guestList: 'Layanan Pengaduan',
+	guestForm: 'Pengaduan Lingkungan'
 };
 
 export const PATHNAME = '/layanan/pengaduan';

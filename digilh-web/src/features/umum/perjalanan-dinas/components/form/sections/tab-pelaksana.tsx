@@ -18,7 +18,7 @@ import {
 	type OutputCreateSchema
 } from '@/features/umum/perjalanan-dinas/schema';
 import { Button } from '@/shared/components/ui/shadcn/button';
-import { TabsContent } from '@/shared/components/ui/shadcn/tabs';
+import { TabsContent } from '@/shared/components/ui/tabs';
 import { STATUS } from '@/shared/constants/status';
 import { cn } from '@/shared/utils/css';
 import { formatDate } from '@/shared/utils/date';

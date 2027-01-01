@@ -14,7 +14,7 @@ import { useReactQuery } from '@/shared/hooks/use-react-query';
 import { getFieldErrors } from '@/shared/lib/api-client';
 import { resetFormEmpty } from '@/shared/utils/form';
 import { zodResolver } from '@/shared/utils/zod';
-import { revalidateProgram } from '../../action';
+import { revalidateProgram } from '../../actions';
 import { INITIAL_DEFAULT_VALUES, QUERY_KEYS } from '../../constants';
 import { type InputCreateSchema, type OutputCreateSchema, ProgramCreateSchema } from '../../schema';
 import { createProgram } from '../../service';

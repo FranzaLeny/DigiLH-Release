@@ -9,8 +9,8 @@ import { Link } from '@/shared/components/ui/link';
 import { Button } from '@/shared/components/ui/shadcn/button';
 import { Sheet, SheetClose, SheetContent, SheetFooter } from '@/shared/components/ui/shadcn/sheet';
 import { APP_CONFIG } from '@/shared/config/app-config';
-import { ModeToggle } from '../mode-toggle';
 import { AppLogo } from './app-logo';
+import { ModeToggle } from './mode-toggle';
 
 const navLinks = [
 	{ href: '/', label: 'Beranda', sectionId: 'home' },
@@ -165,7 +165,7 @@ export const GuestHeader = ({ organisasi }: { organisasi: OrganisasiDetail }) =>
 						>
 							{/* Live status badge with animated ping dot */}
 							<span
-								className='border-primary/30 bg-primary/15 text-primary inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-0.5 py-0.5 text-[10px] font-semibold tracking-wide uppercase shadow-2xs'
+								className='border-primary/30 bg-primary/15 text-primary inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10px] font-semibold tracking-wide uppercase shadow-2xs'
 								ref={badgeRef}
 							>
 								<span className='relative flex size-1.5'>

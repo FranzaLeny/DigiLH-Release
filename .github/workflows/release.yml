@@ -121,8 +121,7 @@ jobs:
           TAG="${{ steps.pack.outputs.tag }}"
           BUILT_ITEMS="${{ steps.pack.outputs.built }}"
           MOBILE_CHANGED="${{ steps.pack.outputs.mobile_changed }}"
-          RAW_TITLE=$(git log -1 --pretty=%s "$TAG" 2>/dev/null | tr -d '\r\n' || true)
-          RELEASE_TITLE="${RAW_TITLE:-DigiLH ${TAG}}"
+          RELEASE_TITLE="${TAG}"
           CHANGELOG=$(git log -1 --pretty=%b "$TAG" 2>/dev/null || true)
           CHANGELOG_TRIMMED="$(printf '%s' "$CHANGELOG" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
 

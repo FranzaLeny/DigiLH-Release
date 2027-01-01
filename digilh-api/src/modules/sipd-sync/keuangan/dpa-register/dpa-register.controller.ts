@@ -7,7 +7,7 @@ import { SyncDpaRegisterUpsertSchema } from './dpa-register.validator';
 
 export const syncDpaRegisterFromSipdHandler = factory.createHandlers(
 	zValidator('json', SyncDpaRegisterUpsertSchema, 'Sinkronisasi Data DPA Register dari SIPD'),
-	authMiddleware(),
+	authMiddleware({ syncSipd: ['keuangan'] }),
 	async (c) => {
 		const session = c.get('session');
 		const items = c.req.valid('json');

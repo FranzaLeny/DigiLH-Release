@@ -1,7 +1,3 @@
-export const formatNumber = (value: number | null | undefined): string => {
-	return new Intl.NumberFormat('id-ID').format(Number(value || 0));
-};
-
 export const getMonthName = (monthNumber: number): string => {
 	const months = [
 		'Januari',

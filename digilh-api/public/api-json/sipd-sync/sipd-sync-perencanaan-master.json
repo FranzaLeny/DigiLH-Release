@@ -1,0 +1,575 @@
+{
+	"components": {
+		"schemas": {
+			"ErrorResponse": {
+				"properties": { "error": { "type": "string" }, "message": { "type": "string" } },
+				"required": ["error", "message"],
+				"type": "object"
+			},
+			"Meta": {
+				"properties": {
+					"currentPage": { "type": "integer" },
+					"limit": { "type": "integer" },
+					"nextPage": { "type": ["integer", "null"] },
+					"prevPage": { "type": ["integer", "null"] },
+					"total": { "type": "integer" },
+					"totalPages": { "type": "integer" }
+				},
+				"required": ["total", "totalPages", "currentPage", "nextPage", "prevPage", "limit"],
+				"type": "object"
+			},
+			"SipdSyncAkunItem": {
+				"properties": {
+					"deskripsi": { "maxLength": 255, "type": ["string", "null"] },
+					"id": { "format": "uuid", "type": "string" },
+					"isBagiHasil": { "minimum": 0, "type": "integer" },
+					"isBankeuKhusus": { "minimum": 0, "type": "integer" },
+					"isBankeuUmum": { "minimum": 0, "type": "integer" },
+					"isBarjas": { "minimum": 0, "type": "integer" },
+					"isBl": { "minimum": 0, "type": "integer" },
+					"isBos": { "minimum": 0, "type": "integer" },
+					"isBtt": { "minimum": 0, "type": "integer" },
+					"isBunga": { "minimum": 0, "type": "integer" },
+					"isGajiAsn": { "minimum": 0, "type": "integer" },
+					"isHibahBrg": { "minimum": 0, "type": "integer" },
+					"isHibahUang": { "minimum": 0, "type": "integer" },
+					"isLocked": { "minimum": 0, "type": "integer" },
+					"isModalTanah": { "minimum": 0, "type": "integer" },
+					"isPembiayaan": { "minimum": 0, "type": "integer" },
+					"isPendapatan": { "minimum": 0, "type": "integer" },
+					"isSosialBrg": { "minimum": 0, "type": "integer" },
+					"isSosialUang": { "minimum": 0, "type": "integer" },
+					"isSubsidi": { "minimum": 0, "type": "integer" },
+					"isTkdn": { "minimum": 0, "type": "integer" },
+					"kodeAkun": { "maxLength": 63, "minLength": 1, "type": "string" },
+					"level": { "maximum": 7, "minimum": 1, "type": "integer" },
+					"namaAkun": { "maxLength": 511, "minLength": 1, "type": "string" },
+					"parentId": { "format": "uuid", "type": ["string", "null"] },
+					"setInput": { "minimum": 0, "type": "integer" },
+					"setKabKota": { "minimum": 0, "type": "integer" },
+					"setLokus": { "maxLength": 63, "type": ["string", "null"] },
+					"setProv": { "minimum": 0, "type": "integer" },
+					"sipdDaerahId": { "type": ["integer", "null"] },
+					"sipdId": { "type": "integer" },
+					"sipdJnsDanaId": { "type": ["integer", "null"] }
+				},
+				"required": ["id", "sipdId", "kodeAkun", "namaAkun", "level"],
+				"type": "object"
+			},
+			"SipdSyncIdResult": {
+				"properties": { "id": { "format": "uuid", "type": "string" } },
+				"required": ["id"],
+				"type": "object"
+			},
+			"SipdSyncMapAkunTahunItem": {
+				"properties": {
+					"akunId": { "format": "uuid", "type": "string" },
+					"tahun": { "minimum": 1, "type": "integer" }
+				},
+				"required": ["tahun", "akunId"],
+				"type": "object"
+			},
+			"SipdSyncMapStandarHargaAkunItem": {
+				"properties": {
+					"akunId": { "format": "uuid", "type": "string" },
+					"standarHargaId": { "format": "uuid", "type": "string" }
+				},
+				"required": ["standarHargaId", "akunId"],
+				"type": "object"
+			},
+			"SipdSyncMapSumberDanaTahunItem": {
+				"properties": {
+					"sumberDanaId": { "format": "uuid", "type": "string" },
+					"tahun": { "minimum": 1, "type": "integer" }
+				},
+				"required": ["tahun", "sumberDanaId"],
+				"type": "object"
+			},
+			"SipdSyncSatuanItem": {
+				"properties": {
+					"id": { "format": "uuid", "type": "string" },
+					"namaSatuan": { "maxLength": 255, "minLength": 1, "type": "string" },
+					"sipdId": { "type": "integer" },
+					"status": { "type": "integer" }
+				},
+				"required": ["id", "namaSatuan", "sipdId"],
+				"type": "object"
+			},
+			"SipdSyncStandarHargaItem": {
+				"properties": {
+					"harga": { "default": 0, "minimum": 0, "type": "number" },
+					"id": { "format": "uuid", "type": "string" },
+					"isPdn": { "default": 1, "type": "integer" },
+					"isSipd": { "default": 1, "type": "integer" },
+					"kelompok": { "type": "integer" },
+					"kodeKelStandarHarga": { "maxLength": 63, "minLength": 1, "type": "string" },
+					"kodeStandarHarga": { "maxLength": 63, "minLength": 1, "type": "string" },
+					"namaKelStandarHarga": { "maxLength": 511, "minLength": 1, "type": "string" },
+					"namaStandarHarga": { "maxLength": 511, "minLength": 1, "type": "string" },
+					"nilaiTkdn": { "default": 0, "minimum": 0, "type": "number" },
+					"satuan": { "maxLength": 63, "minLength": 1, "type": "string" },
+					"sipdDaerahId": { "type": ["integer", "null"] },
+					"sipdId": { "type": "integer" },
+					"sipdKelStandarHargaId": { "type": ["integer", "null"] },
+					"spek": { "maxLength": 511, "type": ["string", "null"] },
+					"status": { "type": "integer" },
+					"tahun": { "minimum": 1, "type": "integer" },
+					"tipeStandarHarga": { "maxLength": 31, "minLength": 1, "type": "string" }
+				},
+				"required": [
+					"id",
+					"kelompok",
+					"kodeKelStandarHarga",
+					"kodeStandarHarga",
+					"namaKelStandarHarga",
+					"namaStandarHarga",
+					"satuan",
+					"tahun",
+					"tipeStandarHarga",
+					"sipdId"
+				],
+				"type": "object"
+			},
+			"SipdSyncSumberDanaItem": {
+				"properties": {
+					"id": { "format": "uuid", "type": "string" },
+					"kodeDana": { "maxLength": 63, "minLength": 1, "type": "string" },
+					"level": { "default": 1, "minimum": 0, "type": "integer" },
+					"namaDana": { "maxLength": 511, "minLength": 1, "type": "string" },
+					"setInput": { "default": 0, "type": "integer" },
+					"setKabKota": { "default": 0, "type": "integer" },
+					"setProv": { "default": 0, "type": "integer" },
+					"sipdDaerahId": { "type": ["integer", "null"] },
+					"sipdId": { "type": "integer" },
+					"sipdJnsDanaId": { "type": ["integer", "null"] },
+					"sipdTypeDanaId": { "type": ["integer", "null"] },
+					"status": { "default": 1, "type": "integer" }
+				},
+				"required": ["id", "kodeDana", "namaDana", "sipdId"],
+				"type": "object"
+			},
+			"SipdSyncTahapanItem": {
+				"properties": {
+					"id": { "format": "uuid", "type": "string" },
+					"namaTahap": { "maxLength": 255, "minLength": 1, "type": "string" },
+					"status": { "type": "integer" },
+					"statusTahap": { "maxLength": 63, "type": ["string", "null"] },
+					"tipeTahap": { "maxLength": 63, "type": ["string", "null"] }
+				},
+				"required": ["id", "namaTahap"],
+				"type": "object"
+			}
+		},
+		"securitySchemes": { "bearerAuth": { "bearerFormat": "JWT", "scheme": "bearer", "type": "http" } }
+	},
+	"info": {
+		"description": "API Reference for SIPD Perencanaan Master Data Synchronization Endpoints",
+		"title": "SIPD Sync Perencanaan Master API",
+		"version": "1.0.0"
+	},
+	"openapi": "3.1.0",
+	"paths": {
+		"/sipd-sync/perencanaan/akun": {
+			"patch": {
+				"description": "Sinkronisasi data bagan akun standar (BAS). Memerlukan permission prnc_akun:update.",
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"items": { "$ref": "#/components/schemas/SipdSyncAkunItem" },
+								"maxItems": 100,
+								"minItems": 1,
+								"type": "array"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": { "items": { "$ref": "#/components/schemas/SipdSyncIdResult" }, "type": "array" }
+							}
+						},
+						"description": "Data berhasil disinkronkan"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Sync Akun SIPD",
+				"tags": ["SIPD Sync"]
+			}
+		},
+		"/sipd-sync/perencanaan/akun/tahun": {
+			"patch": {
+				"description": "Sinkronisasi pemetaan akun per tahun. Memerlukan permission prnc_akun:update.",
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"items": { "$ref": "#/components/schemas/SipdSyncMapAkunTahunItem" },
+								"maxItems": 100,
+								"minItems": 1,
+								"type": "array"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"items": { "$ref": "#/components/schemas/SipdSyncMapAkunTahunItem" },
+									"type": "array"
+								}
+							}
+						},
+						"description": "Data berhasil disinkronkan"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Sync Map Akun Tahun SIPD",
+				"tags": ["SIPD Sync"]
+			}
+		},
+		"/sipd-sync/perencanaan/satuan": {
+			"patch": {
+				"description": "Sinkronisasi data satuan ukuran. Memerlukan permission prnc_satuan:update.",
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"items": { "$ref": "#/components/schemas/SipdSyncSatuanItem" },
+								"maxItems": 100,
+								"minItems": 1,
+								"type": "array"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": { "items": { "$ref": "#/components/schemas/SipdSyncIdResult" }, "type": "array" }
+							}
+						},
+						"description": "Data berhasil disinkronkan"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Sync Satuan SIPD",
+				"tags": ["SIPD Sync"]
+			}
+		},
+		"/sipd-sync/perencanaan/standar-harga": {
+			"patch": {
+				"description": "Sinkronisasi SSH / SBU / HSPK / ASB. Memerlukan permission prnc_standar_harga:update.",
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"items": { "$ref": "#/components/schemas/SipdSyncStandarHargaItem" },
+								"maxItems": 100,
+								"minItems": 1,
+								"type": "array"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": { "items": { "$ref": "#/components/schemas/SipdSyncIdResult" }, "type": "array" }
+							}
+						},
+						"description": "Data berhasil disinkronkan"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Sync Standar Harga SIPD",
+				"tags": ["SIPD Sync"]
+			}
+		},
+		"/sipd-sync/perencanaan/standar-harga/akun": {
+			"patch": {
+				"description": "Sinkronisasi pemetaan standar harga ke akun. Memerlukan permission prnc_standar_harga:update.",
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"items": { "$ref": "#/components/schemas/SipdSyncMapStandarHargaAkunItem" },
+								"maxItems": 100,
+								"minItems": 1,
+								"type": "array"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"items": { "$ref": "#/components/schemas/SipdSyncMapStandarHargaAkunItem" },
+									"type": "array"
+								}
+							}
+						},
+						"description": "Data berhasil disinkronkan"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Sync Map Standar Harga Akun SIPD",
+				"tags": ["SIPD Sync"]
+			}
+		},
+		"/sipd-sync/perencanaan/sumber-dana": {
+			"patch": {
+				"description": "Sinkronisasi data sumber dana. Memerlukan permission prnc_sumber_dana:update.",
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"items": { "$ref": "#/components/schemas/SipdSyncSumberDanaItem" },
+								"maxItems": 100,
+								"minItems": 1,
+								"type": "array"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": { "items": { "$ref": "#/components/schemas/SipdSyncIdResult" }, "type": "array" }
+							}
+						},
+						"description": "Data berhasil disinkronkan"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Sync Sumber Dana SIPD",
+				"tags": ["SIPD Sync"]
+			}
+		},
+		"/sipd-sync/perencanaan/sumber-dana/tahun": {
+			"patch": {
+				"description": "Sinkronisasi pemetaan sumber dana per tahun. Memerlukan permission prnc_sumber_dana:update.",
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"items": { "$ref": "#/components/schemas/SipdSyncMapSumberDanaTahunItem" },
+								"maxItems": 100,
+								"minItems": 1,
+								"type": "array"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"items": { "$ref": "#/components/schemas/SipdSyncMapSumberDanaTahunItem" },
+									"type": "array"
+								}
+							}
+						},
+						"description": "Data berhasil disinkronkan"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Sync Map Sumber Dana Tahun SIPD",
+				"tags": ["SIPD Sync"]
+			}
+		},
+		"/sipd-sync/perencanaan/tahapan": {
+			"patch": {
+				"description": "Sinkronisasi tahapan penganggaran. Memerlukan permission prnc_tahapan:update.",
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"items": { "$ref": "#/components/schemas/SipdSyncTahapanItem" },
+								"maxItems": 100,
+								"minItems": 1,
+								"type": "array"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": { "items": { "$ref": "#/components/schemas/SipdSyncIdResult" }, "type": "array" }
+							}
+						},
+						"description": "Data berhasil disinkronkan"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					}
+				},
+				"security": [{ "bearerAuth": [] }],
+				"summary": "Sync Tahapan SIPD",
+				"tags": ["SIPD Sync"]
+			}
+		}
+	},
+	"tags": [{ "description": "SIPD Synchronization Bridge", "name": "SIPD Sync" }]
+}

@@ -56,7 +56,7 @@ export const sendVerificationOTP = async ({
 `
 			})
 			.catch((error) => {
-				console.error(`[Resend] Gagal mengirim OTP email ke ${email}:`, error);
+				console.error(`[Resend] Failed to send OTP email (${type}):`, error);
 			});
 	}
 };

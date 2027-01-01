@@ -375,16 +375,10 @@ export const UpsertForm = ({
 		<>
 			<LoadingOverlay isLoading={isLoading || isSubmitting} />
 			<Tabs onValueChange={handleTabChange} render={<section />} value={STEPS[currentStep].id}>
-				<TabsList className='sticky top-13 z-1 mx-auto size-fit *:backdrop-blur-2xl'>
-					{STEPS.map((step, i) => (
-						<TabsTrigger
-							className='backdrop-blur-2xl not-sm:size-9 not-sm:min-w-fit! not-sm:px-0!'
-							disabled={isPending || isSubmitting}
-							key={step.id}
-							value={step.id}
-						>
-							<div className='not-md:hidden'>{step.title}</div>
-							<div className='md:hidden'>{i + 1}</div>
+				<TabsList className='bg-card/85 sticky top-13 z-1 mx-auto backdrop-blur'>
+					{STEPS.map((step) => (
+						<TabsTrigger disabled={isPending || isSubmitting} key={step.id} value={step.id}>
+							{step.title}
 						</TabsTrigger>
 					))}
 				</TabsList>

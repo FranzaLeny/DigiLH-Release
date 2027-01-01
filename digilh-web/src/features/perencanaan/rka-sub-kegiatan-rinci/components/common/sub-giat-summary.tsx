@@ -1,5 +1,3 @@
-'use client';
-
 import type { RkaSubGiat } from '@/features/perencanaan/rka-sub-kegiatan/types';
 import { Badge } from '@/shared/components/ui/shadcn/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/components/ui/shadcn/card';

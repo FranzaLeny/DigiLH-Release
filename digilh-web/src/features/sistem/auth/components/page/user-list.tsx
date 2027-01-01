@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 
 import { useSessionContext } from '@/features/sistem/auth/providers/session-provider';
-import { getUserActions, listUsers } from '@/features/sistem/auth/service';
+import { getUserActions, isAdminRole, listUsers } from '@/features/sistem/auth/service';
 import { PageTransition } from '@/shared/components/template/page-transition';
 import { Loading } from '@/shared/components/ui/loading';
 import { Badge } from '@/shared/components/ui/shadcn/badge';
@@ -27,7 +27,7 @@ import {
 } from '@/shared/components/ui/table-data';
 import type { PaginationOpt } from '@/shared/hooks/use-pagination-query';
 import { useSafeSearchParams } from '@/shared/hooks/use-safe-search-params';
-import { adminRoles, roleOptions } from '../../auth-access';
+import { roleOptions } from '../../auth-access';
 import { PATHNAME, QUERY_KEYS, TITLES, type UserAction } from '../../constants';
 import type { AuthUser } from '../../types';
 
@@ -42,8 +42,7 @@ const ACTION_ICONS: { key: UserAction; Icon: LucideIcon; isConfirm?: boolean }[]
 const getActionItems = (props: { user?: AuthUser } & AuthUser) => {
 	const { id, banned, role, user: currentUser } = props;
 	const actions = getUserActions({ userRole: currentUser?.role });
-	const roles = role?.split(',') || [];
-	const isSuperAdmin = roles.includes(adminRoles);
+	const isSuperAdmin = isAdminRole(role);
 	const canImpersonate = id !== currentUser?.id && !isSuperAdmin;
 	const canDelete = id !== currentUser?.id && !isSuperAdmin;
 	const canBan = id !== currentUser?.id && !banned;

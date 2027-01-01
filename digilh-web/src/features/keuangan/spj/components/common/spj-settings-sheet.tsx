@@ -342,12 +342,10 @@ export const SpjSettingsSheet = ({
 				</div>
 
 				<div className='mt-4 flex justify-end gap-2 border-t pt-6 pb-4'>
-					<Button className='cursor-pointer' onClick={handleReset} variant='outline'>
+					<Button onClick={handleReset} variant='outline'>
 						Reset Default
 					</Button>
-					<Button className='cursor-pointer' onClick={handleApply}>
-						Terapkan
-					</Button>
+					<Button onClick={handleApply}>Terapkan</Button>
 				</div>
 			</SheetContent>
 		</Sheet>

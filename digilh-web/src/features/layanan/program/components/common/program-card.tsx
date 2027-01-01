@@ -88,7 +88,7 @@ export const ProgramCard = ({
 				<div className='border-border/60 bg-muted/20 border-t px-5 py-3'>
 					{onActionClick ? (
 						<button
-							className='flex w-full cursor-pointer items-center justify-between text-xs font-semibold text-emerald-800 transition-colors hover:text-emerald-900 dark:text-emerald-400 dark:hover:text-emerald-300'
+							className='flex w-full items-center justify-between text-xs font-semibold text-emerald-800 transition-colors hover:text-emerald-900 dark:text-emerald-400 dark:hover:text-emerald-300'
 							onClick={onActionClick}
 							type='button'
 						>

@@ -21,10 +21,7 @@ import {
 	deletePdTujuanByPdId,
 	deletePerjalananDinas,
 	type FindManyPerjalananDinasOptions,
-	findManyPelaksana,
 	findManyPerjalananDinas,
-	findManyPerjalananDinasRekap,
-	findPdReportByPelaksana,
 	findPerjalananDinasById,
 	insertPdDasar,
 	insertPdPelaksana,
@@ -33,6 +30,11 @@ import {
 	updatePerjalananDinas
 } from './perjalanan-dinas.repository';
 import { fillNomorSurat, formatPangkat } from './perjalanan-dinas-laporan.service';
+import {
+	findManyPelaksana,
+	findPdReportByPelaksana
+} from './perjalanan-dinas-pelaksana.repository';
+import { findManyPerjalananDinasRekap } from './perjalanan-dinas-register.repository';
 
 export type GetPerjalananDinasListOptions = FindManyPerjalananDinasOptions & { page?: number };
 

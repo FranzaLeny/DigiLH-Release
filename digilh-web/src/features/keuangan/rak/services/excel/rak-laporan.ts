@@ -6,16 +6,50 @@ import type { LaporanRakGroup } from '../../schema';
 import { generateSheetRakBlSubGiat } from './rak-bl-sub-giat';
 import { generateSheetRakRekapBelanja } from './rak-rekap-belanja';
 
-export const generateRakWorkbook = (
+export type RakExportOptions = {
+	emptyMonths?: boolean;
+	protectPassword?: string;
+	subTahapLabel?: string;
+};
+
+const PASSWORD_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+const generateRandomProtectPassword = (minLength = 3, maxLength = 6): string => {
+	const range = maxLength - minLength + 1;
+	const lengthBytes = new Uint32Array(1);
+	crypto.getRandomValues(lengthBytes);
+	const length = minLength + (lengthBytes[0] % range);
+
+	const charBytes = new Uint32Array(length);
+	crypto.getRandomValues(charBytes);
+	return Array.from(charBytes, (value) => PASSWORD_CHARS[value % PASSWORD_CHARS.length]).join('');
+};
+
+export const generateRakWorkbook = async (
 	workbook: Workbook,
 	groups: LaporanRakGroup[],
 	tahun: number,
-	settings?: ReportSettings
+	settings?: ReportSettings,
+	options?: RakExportOptions
 ) => {
-	// 1. Sheet SETTINGS
-	generateSheetSettings({
+	const validGroups = groups.filter((group) => group.laporan.some((item) => !item.isGroup));
+	const effectiveGroups = validGroups.length > 0 ? validGroups : groups;
+	const firstGroup = effectiveGroups[0];
+	const effectivePassword = options?.emptyMonths
+		? options.protectPassword || generateRandomProtectPassword(3, 6)
+		: options?.protectPassword;
+	const subTahapLabel =
+		options?.subTahapLabel ??
+		(firstGroup?.isPerubahan !== undefined
+			? firstGroup.isPerubahan === 1
+				? 'PERGESERAN'
+				: 'RAK'
+			: 'PERGESERAN APBD');
+
+	// 1. Sheet SETTINGS (paling pertama, sekaligus menyimpan password proteksi jika form)
+	await generateSheetSettings({
 		workbook,
-		namaSkpd: groups[0]?.skpd,
+		namaSkpd: firstGroup?.skpd,
 		tahun,
 		tanggalTtd: settings?.tanggalTtd,
 		jabatanTtd: settings?.jabatanKepalaSkpd,
@@ -23,16 +57,29 @@ export const generateRakWorkbook = (
 		nipTtd: settings?.nipKepalaSkpd,
 		pangkatTtd: settings?.pangkatKepalaSkpd,
 		lokasiTtd: settings?.lokasiTtd,
-		withTapd: false
+		withTapd: false,
+		docKey: 'rak',
+		protectPassword: effectivePassword
 	});
 
 	// 2. Sheet Rekapitulasi RAK Belanja (jika ada data)
-	if (groups.length > 0) {
-		generateSheetRakRekapBelanja(workbook, groups, tahun, settings);
+	if (validGroups.length > 0) {
+		await generateSheetRakRekapBelanja(workbook, validGroups, tahun, settings, {
+			subTahapLabel,
+			protectPassword: effectivePassword
+		});
 	}
 
 	// 3. Sheets per Sub Kegiatan (Belanja Sub Kegiatan)
-	groups.forEach((group, index) => {
-		generateSheetRakBlSubGiat({ workbook, group, index, tahun, settings });
-	});
+	for (let index = 0; index < validGroups.length; index++) {
+		await generateSheetRakBlSubGiat({
+			workbook,
+			group: validGroups[index],
+			index,
+			tahun,
+			settings,
+			emptyMonths: options?.emptyMonths,
+			protectPassword: effectivePassword
+		});
+	}
 };

@@ -152,6 +152,24 @@
 							}
 						},
 						"description": "List of log presensi items"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
 					}
 				},
 				"security": [{ "bearerAuth": [] }],
@@ -221,6 +239,24 @@
 							}
 						},
 						"description": "Log presensi sync output"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"422": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "API_KEY_NOT_FOUND atau INVALID_SIGNATURE"
 					}
 				},
 				"security": [{ "bearerAuth": [] }],
@@ -250,6 +286,30 @@
 							}
 						},
 						"description": "Log presensi deleted successfully"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Data not found"
 					}
 				},
 				"security": [{ "bearerAuth": [] }],
@@ -271,6 +331,30 @@
 							"application/json": { "schema": { "$ref": "#/components/schemas/PresensiLogRow" } }
 						},
 						"description": "Log presensi detail"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Data not found"
 					}
 				},
 				"security": [{ "bearerAuth": [] }],
@@ -294,6 +378,30 @@
 							"application/json": { "schema": { "$ref": "#/components/schemas/PresensiLogRow" } }
 						},
 						"description": "Verification canceled"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Data not found"
 					}
 				},
 				"security": [{ "bearerAuth": [] }],
@@ -330,6 +438,30 @@
 							"application/json": { "schema": { "$ref": "#/components/schemas/PresensiLogRow" } }
 						},
 						"description": "Log presensi verified"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Data not found"
 					}
 				},
 				"security": [{ "bearerAuth": [] }],
@@ -363,11 +495,23 @@
 						},
 						"description": "Paginated list of pengaturan presensi"
 					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
 					"401": {
 						"content": {
 							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
 						},
 						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
 					}
 				},
 				"security": [{ "bearerAuth": [] }],
@@ -423,7 +567,7 @@
 					"required": true
 				},
 				"responses": {
-					"201": {
+					"200": {
 						"content": {
 							"application/json": { "schema": { "$ref": "#/components/schemas/PresensiPengaturanRow" } }
 						},
@@ -434,6 +578,18 @@
 							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
 						},
 						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
 					}
 				},
 				"security": [{ "bearerAuth": [] }],
@@ -463,6 +619,30 @@
 							}
 						},
 						"description": "Deleted successfully"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Data not found"
 					}
 				},
 				"security": [{ "bearerAuth": [] }],
@@ -484,6 +664,24 @@
 							"application/json": { "schema": { "$ref": "#/components/schemas/PresensiPengaturanRow" } }
 						},
 						"description": "Detail of pengaturan presensi"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
 					},
 					"404": {
 						"content": {
@@ -550,6 +748,30 @@
 						},
 						"description": "Pengaturan updated successfully"
 					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Data not found"
+					},
 					"409": {
 						"content": {
 							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
@@ -602,6 +824,30 @@
 							}
 						},
 						"description": "List of pegawai under specific pengaturan"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Data not found"
 					}
 				},
 				"security": [{ "bearerAuth": [] }],
@@ -654,6 +900,30 @@
 							}
 						},
 						"description": "Pegawai mapping updated successfully"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Data not found"
 					}
 				},
 				"security": [{ "bearerAuth": [] }],
@@ -678,6 +948,24 @@
 						},
 						"description": "Active pengaturan presensi detail"
 					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					},
 					"404": {
 						"content": {
 							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
@@ -690,53 +978,6 @@
 				"tags": ["Presensi"]
 			}
 		},
-		"/umum/presensi/presigned-url": {
-			"post": {
-				"requestBody": {
-					"content": {
-						"application/json": {
-							"schema": {
-								"properties": {
-									"contentType": {
-										"enum": ["image/jpeg", "image/png", "image/jpg", "image/webp"],
-										"type": "string"
-									},
-									"tanggal": { "format": "date", "type": "string" },
-									"tipePresensi": {
-										"enum": ["masuk", "pulang", "mulai-istirahat", "selesai-istirahat"],
-										"type": "string"
-									}
-								},
-								"required": ["contentType", "tipePresensi", "tanggal"],
-								"type": "object"
-							}
-						}
-					},
-					"required": true
-				},
-				"responses": {
-					"200": {
-						"content": {
-							"application/json": {
-								"schema": {
-									"properties": {
-										"fileName": { "type": "string" },
-										"publicUrl": { "type": "string" },
-										"uploadUrl": { "type": "string" }
-									},
-									"required": ["uploadUrl", "publicUrl", "fileName"],
-									"type": "object"
-								}
-							}
-						},
-						"description": "Presigned upload URL response"
-					}
-				},
-				"security": [{ "bearerAuth": [] }],
-				"summary": "Generate Presigned URL",
-				"tags": ["Presensi"]
-			}
-		},
 		"/umum/presensi/report/bulanan": {
 			"get": {
 				"parameters": [
@@ -745,7 +986,33 @@
 					{ "in": "query", "name": "bulan", "schema": { "type": "integer" } },
 					{ "in": "query", "name": "tahun", "schema": { "type": "integer" } }
 				],
-				"responses": { "200": { "description": "Monthly report response object" } },
+				"responses": {
+					"200": { "description": "Monthly report response object" },
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Data not found"
+					}
+				},
 				"security": [{ "bearerAuth": [] }],
 				"summary": "Report Bulanan",
 				"tags": ["Presensi"]
@@ -758,7 +1025,33 @@
 					{ "in": "query", "name": "pengaturanId", "schema": { "format": "uuid", "type": "string" } },
 					{ "in": "query", "name": "tanggal", "schema": { "format": "date", "type": "string" } }
 				],
-				"responses": { "200": { "description": "Daily report response object" } },
+				"responses": {
+					"200": { "description": "Daily report response object" },
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Validation error"
+					},
+					"401": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						},
+						"description": "Data not found"
+					}
+				},
 				"security": [{ "bearerAuth": [] }],
 				"summary": "Report Harian",
 				"tags": ["Presensi"]

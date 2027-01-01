@@ -1,14 +1,7 @@
+import { formatAccountingNumber } from '@/shared/utils/number';
 import type { LaporanRakGroup } from '../../../schema';
 
 type BlSubGiatMetadataProps = { group: LaporanRakGroup; totalPagu: number };
-
-const formatRp = (val: number | undefined | null) => {
-	if (!val) return '-';
-	if (val < 0) {
-		return `(${Math.abs(val).toLocaleString('id-ID')})`;
-	}
-	return val.toLocaleString('id-ID');
-};
 
 export const BlSubGiatMetadata = ({ group, totalPagu }: BlSubGiatMetadataProps) => {
 	const firstItem = group.laporan[0];
@@ -57,7 +50,7 @@ export const BlSubGiatMetadata = ({ group, totalPagu }: BlSubGiatMetadataProps) 
 				<tr>
 					<td>Nilai Anggaran</td>
 					<td>:</td>
-					<td>Rp{formatRp(group.nilaiAnggaran ?? totalPagu)}</td>
+					<td>Rp{formatAccountingNumber(group.nilaiAnggaran ?? totalPagu)}</td>
 				</tr>
 			</tbody>
 		</table>

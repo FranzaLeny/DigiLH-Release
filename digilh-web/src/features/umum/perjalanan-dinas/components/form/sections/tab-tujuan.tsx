@@ -11,7 +11,7 @@ import { FormTextField } from '@/shared/components/field/text';
 import { FormTextareaField } from '@/shared/components/field/textarea';
 import { Button } from '@/shared/components/ui/shadcn/button';
 import { TableCell } from '@/shared/components/ui/shadcn/table';
-import { TabsContent } from '@/shared/components/ui/shadcn/tabs';
+import { TabsContent } from '@/shared/components/ui/tabs';
 import { cn } from '@/shared/utils/css';
 import { formatDate, getYear } from '@/shared/utils/date';
 import { terbilang } from '@/shared/utils/number';

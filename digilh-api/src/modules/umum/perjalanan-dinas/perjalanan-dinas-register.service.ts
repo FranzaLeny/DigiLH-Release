@@ -1,39 +1,41 @@
 import { randomUUIDv7 } from 'node:crypto';
 
 import { STATUS } from '@core/constants/status';
-import { getRoleAccess } from '@core/lib/auth-access';
 import db, { type DbTransaction } from '@core/lib/db';
-import type { SessionUser } from '@core/lib/hono/types';
-import { forbidden, resolveOrThrow, unprocessableEntity } from '@core/utils/error';
+import { resolveOrThrow, unprocessableEntity } from '@core/utils/error';
 import type { PerjalananDinasInsert } from '@modules/schema';
 import {
 	decrementPenomoranNomorUrut,
 	findPenomoranByIdForUpdate,
 	incrementPenomoranNomorUrut
 } from '@modules/umum/penomoran/penomoran.repository';
-import {
-	formatTemplatePenomoran,
-	resolveTemplatePenomoran
-} from '@modules/umum/penomoran/penomoran.service';
+import { resolveTemplatePenomoran } from '@modules/umum/penomoran/penomoran.service';
 import { deleteAbsen, insertManyAbsen } from '@modules/umum/presensi/presensi-absen.repository';
 import { formatDate } from '@/core/utils/date';
 
 import {
-	findLatestPerjalananDinasByPenomoran,
-	findLatestPerjalananDinasBySpdPenomoran,
-	findManyPelaksana,
-	findManyPerjalananDinasRegister,
-	findPelaksanaByPerjalananDinasId,
 	findPerjalananDinasById,
 	findPerjalananDinasByIdForUpdate,
 	updatePerjalananDinas
 } from './perjalanan-dinas.repository';
+import {
+	findManyPelaksana,
+	findPelaksanaByPerjalananDinasId
+} from './perjalanan-dinas-pelaksana.repository';
+import {
+	findLatestPerjalananDinasByPenomoran,
+	findLatestPerjalananDinasBySpdPenomoran
+} from './perjalanan-dinas-register.repository';
 
-type PerjalananDinasForUpdate = NonNullable<
+export type PerjalananDinasForUpdate = NonNullable<
 	Awaited<ReturnType<typeof findPerjalananDinasByIdForUpdate>>
 >;
 
-const checkOverlap = async (id: string, current: PerjalananDinasForUpdate, tx: DbTransaction) => {
+export const checkOverlap = async (
+	id: string,
+	current: PerjalananDinasForUpdate,
+	tx: DbTransaction
+) => {
 	const pelaksana = await findPelaksanaByPerjalananDinasId({ perjalananDinasId: id, client: tx });
 	const pegawaiIds = pelaksana.map((p) => p.pegawaiId).filter((id): id is string => !!id);
 
@@ -408,383 +410,4 @@ export const registerPerjalananDinas = async (
 			dataName: 'Perjalanan Dinas'
 		});
 	});
-};
-
-const validatePenomoranTanggalTerakhir = async (params: {
-	penomoranId: string;
-	registerDate: string;
-	docLabel: string;
-	actionLabel: string;
-	tx: DbTransaction;
-}) => {
-	const { penomoranId, registerDate, docLabel, actionLabel, tx } = params;
-	const penomoran = await resolveOrThrow(
-		() => findPenomoranByIdForUpdate({ id: penomoranId, client: tx }),
-		{ id: penomoranId, dataName: `Penomoran ${docLabel}` }
-	);
-
-	if (penomoran.tanggalTerakhir && registerDate < penomoran.tanggalTerakhir) {
-		return unprocessableEntity(
-			`Maaf tanggal ${docLabel} tidak dapat di-${actionLabel}, ${docLabel} pada tanggal ${formatDate(
-				penomoran.tanggalTerakhir
-			)} sudah terdaftar.`
-		);
-	}
-};
-
-const proposeSt = async (
-	id: string,
-	current: PerjalananDinasForUpdate,
-	userId: string,
-	tx: DbTransaction
-) => {
-	if (current.status === STATUS.REGISTERED) {
-		return unprocessableEntity('Surat Tugas sudah diregister.', 'ALREADY_REGISTERED');
-	}
-	if (current.status === STATUS.PENDING) {
-		return unprocessableEntity('Surat Tugas sudah dalam status pengajuan.', 'ALREADY_PENDING');
-	}
-
-	await checkOverlap(id, current, tx);
-	await validatePenomoranTanggalTerakhir({
-		penomoranId: current.penomoranId,
-		registerDate: current.tanggal,
-		docLabel: 'Surat Tugas',
-		actionLabel: 'ajukan',
-		tx
-	});
-
-	await resolveOrThrow(
-		() =>
-			updatePerjalananDinas({ id, data: { status: STATUS.PENDING, updatedBy: userId }, client: tx }),
-		{ id, dataName: 'Perjalanan Dinas' }
-	);
-};
-
-const proposeSpd = async (
-	id: string,
-	current: PerjalananDinasForUpdate,
-	userId: string,
-	tx: DbTransaction
-) => {
-	if (!current.withSpd) {
-		return unprocessableEntity('Perjalanan Dinas tidak memiliki SPD.', 'NOT_HAVE_SPD');
-	}
-	if (!current.spdPenomoranId) {
-		return unprocessableEntity('Penomoran SPD belum diatur.', 'SPD_PENOMORAN_NOT_FOUND');
-	}
-	if (current.spdStatus === STATUS.REGISTERED) {
-		return unprocessableEntity('SPD sudah diregister.', 'ALREADY_REGISTERED');
-	}
-	if (current.spdStatus === STATUS.PENDING) {
-		return unprocessableEntity('SPD sudah dalam status pengajuan.', 'ALREADY_PENDING');
-	}
-
-	await checkOverlap(id, current, tx);
-	await validatePenomoranTanggalTerakhir({
-		penomoranId: current.spdPenomoranId,
-		registerDate: current.spdTanggal || current.tanggal,
-		docLabel: 'SPD',
-		actionLabel: 'ajukan',
-		tx
-	});
-
-	await resolveOrThrow(
-		() =>
-			updatePerjalananDinas({
-				id,
-				data: { spdStatus: STATUS.PENDING, updatedBy: userId },
-				client: tx
-			}),
-		{ id, dataName: 'Perjalanan Dinas' }
-	);
-};
-
-const cancelProposeSt = async (
-	id: string,
-	current: PerjalananDinasForUpdate,
-	userId: string,
-	tx: DbTransaction
-) => {
-	if (current.status !== STATUS.PENDING) {
-		return unprocessableEntity(
-			'Pengajuan Surat Tugas tidak dalam status menunggu verifikasi.',
-			'NOT_PENDING'
-		);
-	}
-
-	await validatePenomoranTanggalTerakhir({
-		penomoranId: current.penomoranId,
-		registerDate: current.tanggal,
-		docLabel: 'Surat Tugas',
-		actionLabel: 'batalkan pengajuan',
-		tx
-	});
-
-	await resolveOrThrow(
-		() =>
-			updatePerjalananDinas({ id, data: { status: STATUS.DRAFT, updatedBy: userId }, client: tx }),
-		{ id, dataName: 'Perjalanan Dinas' }
-	);
-};
-
-const cancelProposeSpd = async (
-	id: string,
-	current: PerjalananDinasForUpdate,
-	userId: string,
-	tx: DbTransaction
-) => {
-	if (!current.withSpd) {
-		return unprocessableEntity('Perjalanan Dinas tidak memiliki SPD.', 'NOT_HAVE_SPD');
-	}
-	if (!current.spdPenomoranId) {
-		return unprocessableEntity('Penomoran SPD belum diatur.', 'SPD_PENOMORAN_NOT_FOUND');
-	}
-	if (current.spdStatus !== STATUS.PENDING) {
-		return unprocessableEntity(
-			'Pengajuan SPD tidak dalam status menunggu verifikasi.',
-			'NOT_PENDING'
-		);
-	}
-
-	await validatePenomoranTanggalTerakhir({
-		penomoranId: current.spdPenomoranId,
-		registerDate: current.spdTanggal || current.tanggal,
-		docLabel: 'SPD',
-		actionLabel: 'batalkan pengajuan',
-		tx
-	});
-
-	await resolveOrThrow(
-		() =>
-			updatePerjalananDinas({ id, data: { spdStatus: STATUS.DRAFT, updatedBy: userId }, client: tx }),
-		{ id, dataName: 'Perjalanan Dinas' }
-	);
-};
-
-const rejectSt = async (
-	id: string,
-	current: PerjalananDinasForUpdate,
-	userId: string,
-	tx: DbTransaction
-) => {
-	if (current.status !== STATUS.PENDING) {
-		return unprocessableEntity(
-			'Pengajuan Surat Tugas tidak dalam status menunggu verifikasi.',
-			'NOT_PENDING'
-		);
-	}
-
-	await resolveOrThrow(
-		() =>
-			updatePerjalananDinas({ id, data: { status: STATUS.REJECTED, updatedBy: userId }, client: tx }),
-		{ id, dataName: 'Perjalanan Dinas' }
-	);
-};
-
-const rejectSpd = async (
-	id: string,
-	current: PerjalananDinasForUpdate,
-	userId: string,
-	tx: DbTransaction
-) => {
-	if (!current.withSpd) {
-		return unprocessableEntity('Perjalanan Dinas tidak memiliki SPD.', 'NOT_HAVE_SPD');
-	}
-	if (current.spdStatus !== STATUS.PENDING) {
-		return unprocessableEntity(
-			'Pengajuan SPD tidak dalam status menunggu verifikasi.',
-			'NOT_PENDING'
-		);
-	}
-
-	await resolveOrThrow(
-		() =>
-			updatePerjalananDinas({
-				id,
-				data: { spdStatus: STATUS.REJECTED, updatedBy: userId },
-				client: tx
-			}),
-		{ id, dataName: 'Perjalanan Dinas' }
-	);
-};
-
-export const proposePerjalananDinas = async (
-	id: string,
-	data: { documentType?: 'st' | 'spd'; action?: 'propose' | 'cancel' | 'reject' },
-	session: SessionUser
-) => {
-	const { documentType, action = 'propose' } = data;
-	const canRegister = getRoleAccess(session.role, { perjalanan_dinas: ['register'] }).hasPermission;
-
-	if (action === 'reject' && !canRegister) {
-		return forbidden();
-	}
-
-	return await db.transaction(async (tx) => {
-		const current = await resolveOrThrow(() => findPerjalananDinasByIdForUpdate({ id, client: tx }), {
-			id,
-			dataName: 'Perjalanan Dinas'
-		});
-
-		if (
-			(action === 'propose' || action === 'cancel') &&
-			session.role !== 'admin' &&
-			current.createdBy !== session.userId
-		) {
-			return forbidden();
-		}
-
-		const handlers = {
-			propose: { st: proposeSt, spd: proposeSpd },
-			cancel: { st: cancelProposeSt, spd: cancelProposeSpd },
-			reject: { st: rejectSt, spd: rejectSpd }
-		} as const;
-
-		const target = handlers[action];
-
-		if (documentType === 'st') {
-			await target.st(id, current, session.userId, tx);
-		} else if (documentType === 'spd') {
-			await target.spd(id, current, session.userId, tx);
-		} else {
-			await target.st(id, current, session.userId, tx);
-			if (current.withSpd) {
-				await target.spd(id, current, session.userId, tx);
-			}
-		}
-
-		return resolveOrThrow(() => findPerjalananDinasById({ id, client: tx }), {
-			id,
-			dataName: 'Perjalanan Dinas'
-		});
-	});
-};
-
-export interface GetPerjalananDinasRegisterOptions {
-	skpdId: string;
-	tahun: number;
-	nomorUrut?: number;
-}
-
-export const getPerjalananDinasRegister = async (options: GetPerjalananDinasRegisterOptions) => {
-	const { skpdId, tahun, nomorUrut } = options;
-
-	const rows = await findManyPerjalananDinasRegister({ options: { skpdId, tahun, nomorUrut } });
-
-	const entries: {
-		id: string;
-		noUrut: number;
-		spdNoUrut: number;
-		noTemplate: string | null;
-		spdNoTemplate: string | null;
-		klasifikasiKode: string | null;
-		spdKlasifikasiKode: string | null;
-		kode: string | null;
-		kodeSkpd: string | null;
-		spdKode: string | null;
-		spdKodeSkpd: string | null;
-		hasSt: boolean;
-		hasSpd: boolean;
-		tanggalSt: string | null;
-		tanggalSpd: string | null;
-		pelaksana: { nama: string; nip: string | null }[];
-		tujuan: string;
-		maksud: string;
-		tanggalBerangkat: string;
-		tanggalKembali: string;
-		keterangan: string;
-	}[] = [];
-
-	for (const row of rows) {
-		const hasSt =
-			row.status === STATUS.REGISTERED && (nomorUrut === undefined || row.noUrut > nomorUrut);
-		const hasSpd =
-			row.withSpd === 1 &&
-			row.spdStatus === STATUS.REGISTERED &&
-			(nomorUrut === undefined || (row.spdNoUrut || 0) > nomorUrut);
-
-		if (!hasSt && !hasSpd) continue;
-
-		entries.push({
-			id: row.id,
-			noUrut: hasSt ? row.noUrut : 0,
-			spdNoUrut: hasSpd ? row.spdNoUrut || 0 : 0,
-			noTemplate: row.noTemplate || row.penomoran?.template || null,
-			spdNoTemplate: row.spdNoTemplate || row.spdPenomoran?.template || null,
-			klasifikasiKode: row.klasifikasi?.kode ?? null,
-			spdKlasifikasiKode: row.spdKlasifikasi?.kode ?? row.klasifikasi?.kode ?? null,
-			kode: row.penomoran?.kode ?? null,
-			kodeSkpd: row.penomoran?.kodeSkpd ?? null,
-			spdKode: row.spdPenomoran?.kode ?? row.penomoran?.kode ?? null,
-			spdKodeSkpd: row.spdPenomoran?.kodeSkpd ?? row.penomoran?.kodeSkpd ?? null,
-			hasSt,
-			hasSpd,
-			tanggalSt: hasSt ? row.tanggal : null,
-			tanggalSpd: hasSpd ? row.spdTanggal : null,
-			pelaksana: row.pelaksana.map((p) => ({ nama: p.nama, nip: p.nip })),
-			tujuan: row.tempatTujuan,
-			maksud: row.maksudPd,
-			tanggalBerangkat: row.tanggalBerangkat,
-			tanggalKembali: row.tanggalPulang,
-			keterangan:
-				row.pelaksana
-					.map((p) => p.keterangan)
-					.filter(Boolean)
-					.join('; ') || ''
-		});
-	}
-
-	entries.sort((a, b) => {
-		const dateA = a.tanggalSt || a.tanggalSpd || '';
-		const dateB = b.tanggalSt || b.tanggalSpd || '';
-		if (dateA !== dateB) {
-			return dateA.localeCompare(dateB);
-		}
-		const valA = a.noUrut || a.spdNoUrut;
-		const valB = b.noUrut || b.spdNoUrut;
-		return valA - valB;
-	});
-
-	const mappedEntries = entries.map((entry, idx) => ({
-		nomorUrut: idx + 1,
-		id: entry.id,
-		nomorSt:
-			entry.hasSt && entry.noTemplate
-				? formatTemplatePenomoran({
-						template: entry.noTemplate,
-						context: {
-							tanggal: entry.tanggalSt,
-							klasifikasiKode: entry.klasifikasiKode,
-							kode: entry.kode,
-							kodeSkpd: entry.kodeSkpd,
-							sifat: 'B',
-							noUrut: entry.noUrut
-						}
-					})
-				: null,
-		tanggalSt: entry.tanggalSt,
-		nomorSpd: entry.hasSpd
-			? formatTemplatePenomoran({
-					template: entry.spdNoTemplate,
-					context: {
-						tanggal: entry.tanggalSpd,
-						klasifikasiKode: entry.spdKlasifikasiKode,
-						kode: entry.spdKode,
-						kodeSkpd: entry.spdKodeSkpd,
-						sifat: 'B',
-						noUrut: entry.spdNoUrut
-					}
-				})
-			: null,
-		tanggalSpd: entry.tanggalSpd,
-		pelaksana: entry.pelaksana,
-		tujuan: entry.tujuan,
-		maksud: entry.maksud,
-		tanggalBerangkat: entry.tanggalBerangkat,
-		tanggalKembali: entry.tanggalKembali,
-		keterangan: entry.keterangan
-	}));
-
-	return { items: mappedEntries };
 };

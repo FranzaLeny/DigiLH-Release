@@ -7,8 +7,8 @@ import { useEffect, useState } from 'react';
 import { useSearchModal } from '@/features/sistem/search/providers/search-provider';
 import { SidebarTrigger } from '@/shared/components/ui/shadcn/sidebar';
 import { cn } from '@/shared/utils/css';
-import { ModeToggle } from '../mode-toggle';
-import { UserDropdown } from '../user-dropdown';
+import { ModeToggle } from './mode-toggle';
+import { UserDropdown } from './user-dropdown';
 
 export const AppHeader = ({ className, style }: React.ComponentProps<'header'>) => {
 	const [title, setTitle] = useState('');

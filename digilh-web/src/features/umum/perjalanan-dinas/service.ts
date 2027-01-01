@@ -1,4 +1,4 @@
-import { getPermissions } from '@/features/sistem/auth/service';
+import { getPermissions, isAdminRole } from '@/features/sistem/auth/service';
 import { STATUS } from '@/shared/constants/status';
 import { apiDelete, apiGet, apiPatch, apiPost } from '@/shared/lib/api-client';
 import {
@@ -194,7 +194,7 @@ export const getPerjalananDinasActions = (args: {
 	}
 
 	const isOwner = Boolean(userId && createdBy && userId === createdBy);
-	const isAdmin = userRole === 'admin';
+	const isAdmin = isAdminRole(userRole);
 
 	// Pengajuan & pembatalan pengajuan oleh pegawai dan admin_kepegawaian hanya untuk dokumen miliknya sendiri
 	if (!isAdmin && !isOwner) {

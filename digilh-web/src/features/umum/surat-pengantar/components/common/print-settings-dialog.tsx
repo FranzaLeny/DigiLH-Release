@@ -18,7 +18,7 @@ import {
 	SheetTitle
 } from '@/shared/components/ui/shadcn/sheet';
 import { STATUS } from '@/shared/constants/status';
-import { PAPER_SIZES, type PaperSizeKey } from '@/shared/utils/print-css';
+import { PAPER_SIZE_OPTIONS, type PaperSizeKey } from '@/shared/utils/print-css';
 
 export type SuratPengantarPrintSettings = {
 	paperSize: PaperSizeKey;
@@ -45,11 +45,6 @@ export const DEFAULT_SURAT_PENGANTAR_PRINT_SETTINGS: SuratPengantarPrintSettings
 	marginRightCm: 2,
 	zoom: 100
 };
-
-const PAPER_SIZE_OPTIONS = (Object.keys(PAPER_SIZES) as PaperSizeKey[]).map((key) => ({
-	value: key,
-	label: PAPER_SIZES[key].label
-}));
 
 const FONT_OPTIONS = [
 	{ value: 'Arial, sans-serif', label: 'Arial (Standar Permendagri 1/2023)' },
